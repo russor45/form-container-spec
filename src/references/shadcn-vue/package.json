@@ -1,0 +1,27 @@
+{
+  "name": "shadcn-vue-blocks",
+  "version": "1.0.0",
+  "description": "A Vue 3 project using ShadCN components: Form, Sheet, Dialog, Drawer",
+  "scripts": {
+"dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "typecheck": "vue-tsc -b",
+    "typecheck:registry": "vue-tsc -p tsconfig.registry.json",
+    "build:registry": "tsx ./scripts/build-registry.ts",
+    "docs:gen": "tsx ./scripts/autogen.ts"
+  },
+  "dependencies": {
+    "vue": "^3.4.0",
+    "shadcn-vue": "^0.5.0",
+    "vaul-vue": "^0.2.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.2",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^3.4.1",
+    "vite": "^5.0.10"
+  }
+}

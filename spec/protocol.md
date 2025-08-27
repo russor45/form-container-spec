@@ -315,6 +315,8 @@ Implementations SHOULD follow their framework's conventions while maintaining co
 | `footer`        | ❌ No       | Primary and secondary action elements    |
 | `notifications` | ❌ No       | Reserved area for inline status messages |
 
+The footer slot MUST be placed inside the form element.
+
 ---
 
 ## 12. Versioning

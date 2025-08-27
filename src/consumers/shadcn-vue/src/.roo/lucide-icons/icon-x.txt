@@ -1,0 +1,8 @@
+X
+XCircle
+XCircleIcon
+XIcon
+XOctagon
+XOctagonIcon
+XSquare
+XSquareIcon

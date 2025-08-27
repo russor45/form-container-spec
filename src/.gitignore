@@ -1,0 +1,39 @@
+# Node modules
+node_modules/
+
+# Build output
+dist/
+*.local
+
+# Vite cache
+.vite/
+
+# Tailwind JIT cache
+.tailwind/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE/editor settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Optional: lockfiles (if you want to ignore them)
+# Uncomment if you're not committing lockfiles
+# pnpm-lock.yaml
+# package-lock.json
+# yarn.lock
