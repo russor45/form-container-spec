@@ -170,10 +170,10 @@ interface FormContainerProps {
 
 | Reason | Cause |
 | --- | --- |
-| `cancel` | The default footer's cancel button (§8.1), or another control the implementation designates as cancelling |
+| `cancel` | The default footer's cancel button (§8.1), a `requestClose('cancel')` call (§7, Actions), or another control the implementation designates as cancelling |
 | `escape` | The Escape key |
 | `outside` | Pointer interaction outside the container, such as a backdrop click |
-| `close-button` | A close control in the header region |
+| `close-button` | A close control in the header region, or a `requestClose('close-button')` call |
 | `success` | A `success` result with `closeOnSuccess=true` |
 
 ---
@@ -240,7 +240,15 @@ A submission is in progress for as long as the value returned by `onSubmit` is a
 
 ### Submit Data
 
-The `data` argument passed to `onSubmit` is the form's current values: the named control values of the container's `<form>`, as `FormData` produces them. When several controls share a name, their values are collected into an array. An implementation that integrates a form library MAY pass that library's values instead. It MUST then use the same source for dirty tracking (§8, Dirty Tracking).
+The `data` argument passed to `onSubmit` is the form's current values: the entries that `new FormData(form)` produces for the container's `<form>`, constructed without a submitter, so button names and values are not included. `data` has one key for each entry name:
+
+- If a name has exactly one entry, its value is that entry's value (a string or a `File`).
+- If a name has two or more entries, its value is an array of their values, in entry order.
+- A name with no entries, such as a group of unchecked checkboxes, has no key.
+
+The shape depends only on the number of entries, not on the controls that produced them. For example, a checkbox group or a `<select multiple>` yields a single value when one option is selected and an array when several are.
+
+An implementation that integrates a form library MAY pass that library's values instead. It MUST then use the same source for dirty tracking (§8, Dirty Tracking).
 
 ### Result Handling
 
@@ -299,11 +307,12 @@ Implementations MUST make these states available to slot content (§11) as well 
 
 ### Actions
 
-Implementations MUST expose the following action to the consumer, through the same patterns, and to slot content (§11):
+Implementations MUST expose the following actions to the consumer, through the same patterns, and to slot content (§11):
 
 | Action                 | Description                                                                                                                   |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `resetDirtyBaseline()` | Recaptures the dirty baseline from the current form values, so `isDirty` becomes `false` (§8, Dirty Tracking). For example, call it after loading values into an open container. |
+| `requestClose(reason: 'cancel' \| 'close-button')` | Issues a close request with the given reason (§8, Control Model). It is subject to the same guards and transitions as any other close request, and has no effect in `closing` and `closed`. For example, call it from a cancel button in a custom footer. |
 
 ---
 
@@ -314,7 +323,7 @@ This section defines the container's behavior as a state machine. Appendix J ill
 ### Control Model
 
 - `open` is controlled by the consumer. The container MUST NOT change its own visibility.
-- A **close request** is a user action the container interprets as intent to close: Cancel, Escape, outside interaction, or a header close control (`CloseReason` values other than `success`). A close request that passes its guards results in a call to `onOpenChange(false, { reason })`. The consumer applies it by setting `open` to `false`.
+- A **close request** is an expression of intent to close: Cancel, Escape, outside interaction, a header close control, or a `requestClose` call (§7, Actions). Its reason is a `CloseReason` value other than `success`. A close request that passes its guards results in a call to `onOpenChange(false, { reason })`. The consumer applies it by setting `open` to `false`.
 - When the consumer sets `open` to `false`, the container MUST close without evaluating close guards. Guards apply only to close requests.
 - A successful submission with `closeOnSuccess=true` calls `onOpenChange(false, { reason: 'success' })` without evaluating close guards, because no changes remain unsaved.
 - The container MUST NOT call `onOpenChange(true)`.
@@ -339,9 +348,11 @@ When the container mounts, it is in `closed`. If `open` is `true` at mount, tran
 ### Dirty Tracking
 
 - The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result and when `resetDirtyBaseline()` is called.
-- `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**:
+- `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**, except as described below for `reset`:
   - an `input`, `change`, or `reset` event dispatched within the container's `<form>`, or
   - a value change made through the implementation's API or, when one is integrated (§6, Submit Data), the form library's API.
+- A `reset` event is dispatched before the control values are restored, and it can be canceled. Implementations MUST NOT rely on the values read while the event is being dispatched. Instead, they MUST update `isDirty` in a task queued from the event (for example with `setTimeout(update, 0)`), which runs after any reset has been applied. A microtask is not sufficient: when the user activates a reset button, microtasks can run before the values are restored.
+- Values are compared by value. Two sets of form values are equal when they have the same names and each name has equal entries in the same order. Strings are equal when they are identical. Files are equal when their name, size, type, and last-modified time match; their contents need not be read. Any two files with an empty name and a size of zero, which represent a file input with no selection, are equal. An implementation that uses a form library's values MUST also compare them by value, not by object identity.
 - Assigning a control's value directly from script (for example `input.value = 'x'`) dispatches no event, so it is not an observable value change. Implementations are not required to detect it before the next observable value change. Consumers that change values from script SHOULD do so through one of the APIs above, or dispatch an `input` event on the control afterwards.
 - `resetDirtyBaseline()` (§7, Actions) recaptures the baseline from the current form values:
   - It takes effect in `idle` and `confirmingClose`. Implementations MUST ignore it in `submitting`, where the submission's outcome determines the baseline (#8–#10), and in `closing` and `closed`.
@@ -436,6 +447,7 @@ container element          role="dialog" (positioned) or a wrapper element (inli
 - When the `header` slot is provided, the slot content renders the title, so the following apply:
   - Implementations MUST provide `titleId` to the `header` slot (§11). Alternatively, they MAY provide a title component that renders a native heading with `id="{titleId}"`. Implementations that do so MUST still expose `titleId`.
   - Consumers that supply a `header` slot MUST render exactly one native heading element with `id="{titleId}"`, either directly or through the implementation's title component.
+- A close control in a consumer-supplied `header` slot SHOULD call `requestClose('close-button')` (§7, Actions). Setting `open` to `false` directly bypasses the close guards (§8, Control Model).
 
 ### Content Region
 - The content region contains the `content` slot and lies within the `<form>` element.
@@ -448,6 +460,7 @@ container element          role="dialog" (positioned) or a wrapper element (inli
 
 ### Footer Region
 - The `footer` slot is optional.
+- A cancel button in a consumer-supplied `footer` slot SHOULD be a non-submitting button (`type="button"`) that calls `requestClose('cancel')` (§7, Actions). Setting `open` to `false` directly bypasses the close guards (§8, Control Model).
 - If the `footer` slot is absent, implementations MUST render a default footer region containing exactly two buttons:
   - A primary **submit button**, which MUST be a submit button (`type="submit"`) for the container's `<form>`.
   - A secondary **cancel button**, which MUST be a non-submitting button (`type="button"`) and MUST issue a close request with reason `cancel` (§8). It does not bypass close guards. A `<button>` without a `type` attribute defaults to `type="submit"`, so omitting it would make the cancel button submit the form.
@@ -578,6 +591,7 @@ Implementations MUST provide the following to slot content, in the way that is i
 | `titleId` | `header` (MUST); other slots (MAY) | Labelling the container with the slot's title heading (§8.1, Header Region) |
 | `isDirty`, `isSubmitting`, `submitResult` | All slots | Rendering state, such as disabling buttons while submitting or showing field errors from `submitResult` (§6, §7) |
 | `resetDirtyBaseline` | All slots | Recapturing the dirty baseline after loading values (§7, Actions; §8, Dirty Tracking) |
+| `requestClose` | All slots | Closing from a custom cancel or close control without bypassing close guards (§7, Actions; §8, Control Model) |
 
 ---
 

@@ -1,8 +1,10 @@
-## Appendix B: Common Patterns
+## Appendix B: Implementation Examples
+
+These examples use an illustrative React-style API, in which slots are props and slot data is passed to render functions. The protocol does not prescribe this API (protocol §11).
 
 ### Settings Form
 
-```typescript
+```tsx
 <FormContainer
   position="center"
   open={showSettings}
@@ -10,32 +12,44 @@
   onSubmit={handleSettingsSubmit}
   closeOnSuccess={true}
   footerPlacement="outsideForm"
+  header={({ titleId }) => <h2 id={titleId}>Application Settings</h2>}
+  footer={({ formId, requestClose }) => (
+    <>
+      <button type="submit" form={formId}>Save Settings</button>
+      <button type="button" onClick={() => requestClose('cancel')}>
+        Cancel
+      </button>
+    </>
+  )}
 >
-  <template #header>
-    Application Settings
-  </template>
   <FormContainerContent>
-    <input name="theme" type="select" />
-    <input name="language" type="select" />
-    <input name="notifications" type="checkbox" />
+    <label>
+      Theme
+      <select name="theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </label>
+    <label>
+      Language
+      <select name="language">
+        <option value="en">English</option>
+        <option value="fr">French</option>
+      </select>
+    </label>
+    <label>
+      <input name="notifications" type="checkbox" />
+      Notifications
+    </label>
   </FormContainerContent>
-  <template #footer="{ formId }">
-    <button type="submit" form={formId}>Save Settings</button>
-    <button type="button" onClick={() => setShowSettings(false)}>
-      Cancel
-    </button>
-  </template>
-    <button type="submit">Save Settings</button>
-    <button type="button" onClick={() => setShowSettings(false)}>
-      Cancel
-    </button>
-  </FormFooter>
 </FormContainer>
 ```
 
 ### Responsive User Profile Panel
 
-```typescript
+With `preventCloseWhenDirty`, close requests are rejected while there are unsaved changes.
+
+```tsx
 <FormContainer
   position="right"
   mobilePosition="bottom"
@@ -43,34 +57,30 @@
   onOpenChange={setShowProfile}
   onSubmit={handleProfileUpdate}
   preventCloseWhenDirty={true}
-  onCloseStart={handleUnsavedChanges}
+  header={({ titleId }) => <h2 id={titleId}>Edit Profile</h2>}
+  footer={({ requestClose }) => (
+    <>
+      <button type="submit">Update Profile</button>
+      <button type="button" onClick={() => requestClose('cancel')}>
+        Cancel
+      </button>
+    </>
+  )}
 >
-  <template #header>
-    Edit Profile
-  </template>
   <FormContainerContent>
-    <input name="firstName" />
-    <input name="lastName" />
-    <input name="email" type="email" />
-    <textarea name="bio" />
+    <label>First name <input name="firstName" /></label>
+    <label>Last name <input name="lastName" /></label>
+    <label>Email <input name="email" type="email" /></label>
+    <label>Bio <textarea name="bio" /></label>
   </FormContainerContent>
-  <template #footer>
-    <button type="submit">Update Profile</button>
-    <button type="button" onClick={() => setShowProfile(false)}>
-      Cancel
-    </button>
-  </template>
-    <button type="submit">Update Profile</button>
-    <button type="button" onClick={() => setShowProfile(false)}>
-      Cancel
-    </button>
-  </FormFooter>
 </FormContainer>
 ```
 
 ### Filter Drawer
 
-```typescript
+`handleClearFilters` changes the values through the implementation's API, or dispatches an `input` event afterwards, so that dirty tracking observes the change (protocol §8, Dirty Tracking).
+
+```tsx
 <FormContainer
   position="bottom"
   open={showFilters}
@@ -78,48 +88,53 @@
   onSubmit={handleApplyFilters}
   closeOnSuccess={false}
   lazy={true}
+  header={({ titleId }) => <h2 id={titleId}>Filter Results</h2>}
+  footer={() => (
+    <>
+      <button type="submit">Apply Filters</button>
+      <button type="button" onClick={handleClearFilters}>
+        Clear All
+      </button>
+    </>
+  )}
 >
-  <template #header>
-    Filter Results
-  </template>
   <FormContainerContent>
-    <select name="category">
-      <option value="">All Categories</option>
-      <option value="electronics">Electronics</option>
-      <option value="clothing">Clothing</option>
-    </select>
-    <input name="minPrice" type="number" placeholder="Min Price" />
-    <input name="maxPrice" type="number" placeholder="Max Price" />
+    <label>
+      Category
+      <select name="category">
+        <option value="">All Categories</option>
+        <option value="electronics">Electronics</option>
+        <option value="clothing">Clothing</option>
+      </select>
+    </label>
+    <label>Minimum price <input name="minPrice" type="number" /></label>
+    <label>Maximum price <input name="maxPrice" type="number" /></label>
   </FormContainerContent>
-  <template #footer>
-    <button type="submit">Apply Filters</button>
-    <button type="button" onClick={handleClearFilters}>
-      Clear All
-    </button>
-  </template>
-    <button type="submit">Apply Filters</button>
-    <button type="button" onClick={handleClearFilters}>
-      Clear All
-    </button>
-  </FormFooter>
 </FormContainer>
 ```
 
 ### Inline Edit Form (Default Header/Footer, Dedicated Content Component)
 
-```typescript
+To ask the user before discarding changes, use `onCloseStart` without `preventCloseWhenDirty`. A dirty form with `preventCloseWhenDirty` rejects the request before `onCloseStart` is called. Here, `containerRef` is the way this illustrative API exposes state to the consumer (protocol §7).
+
+```tsx
 <FormContainer
+  ref={containerRef}
   position="inline"
   open={isEditing}
   onOpenChange={setIsEditing}
   onSubmit={handleSaveChanges}
-  preventCloseWhenDirty={true}
-  onCloseStart={confirmDiscardChanges}
+  onCloseStart={() =>
+    !containerRef.current?.isDirty || window.confirm('Discard changes?')
+  }
 >
   {/* No header slot provided: default header will be rendered */}
   <FormContainerContent>
-    <input name="title" defaultValue={item.title} />
-    <textarea name="description" defaultValue={item.description} />
+    <label>Title <input name="title" defaultValue={item.title} /></label>
+    <label>
+      Description
+      <textarea name="description" defaultValue={item.description} />
+    </label>
   </FormContainerContent>
   {/* No footer slot provided: the default submit and cancel buttons are rendered */}
 </FormContainer>
@@ -127,7 +142,7 @@
 
 ### Quick Action Form
 
-```typescript
+```tsx
 <FormContainer
   position="top"
   mobilePosition="bottom"
@@ -135,23 +150,18 @@
   onOpenChange={setShowQuickAction}
   onSubmit={handleQuickSubmit}
   closeOnSuccess={true}
+  header={({ titleId }) => <h2 id={titleId}>Quick Add</h2>}
+  footer={({ requestClose }) => (
+    <>
+      <button type="submit">Add</button>
+      <button type="button" onClick={() => requestClose('cancel')}>
+        Cancel
+      </button>
+    </>
+  )}
 >
-  <template #header>
-    Quick Add
-  </template>
   <FormContainerContent>
-    <input name="name" placeholder="Enter name" autoFocus />
+    <label>Name <input name="name" autoFocus /></label>
   </FormContainerContent>
-  <template #footer>
-    <button type="submit">Add</button>
-    <button type="button" onClick={() => setShowQuickAction(false)}>
-      Cancel
-    </button>
-  </template>
-    <button type="submit">Add</button>
-    <button type="button" onClick={() => setShowQuickAction(false)}>
-      Cancel
-    </button>
-  </FormFooter>
 </FormContainer>
 ```

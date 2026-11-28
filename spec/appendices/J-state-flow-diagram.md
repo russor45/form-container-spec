@@ -10,11 +10,11 @@
 
 - **Control model**
   - `open` is controlled by the consumer. The container requests closure with `onOpenChange(false, { reason })` and never opens itself.
-  - Close guards apply only to close requests (Cancel, Escape, outside interaction, header close control). When the consumer sets `open=false` directly, the container closes without consulting them.
+  - Close guards apply only to close requests (Cancel, Escape, outside interaction, header close control, `requestClose`). When the consumer sets `open=false` directly, the container closes without consulting them.
   - The container mounts in `closed`. Mounting with `open=true` opens it immediately, exactly as setting `open` to `true` would.
 - **Dirty tracking**
   - The dirty baseline is captured on open and recaptured after a `success` result or a `resetDirtyBaseline()` call (for example after loading values into an open edit form).
-  - `isDirty` updates immediately. `onDirtyChange` is debounced by `debounceMs` and fires only when the value changes.
+  - `isDirty` updates immediately, except after a `reset` event, where it updates in a following task, once the values are restored. `onDirtyChange` is debounced by `debounceMs` and fires only when the value changes.
 - **Close guards** (evaluated in order)
   1. While `submitting` or `confirmingClose`, close requests are rejected.
   2. If `preventCloseWhenDirty=true` and `isDirty=true`, the request is rejected and `onCloseStart` is not called.

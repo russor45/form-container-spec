@@ -59,7 +59,7 @@ describe('FormContainer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
 
     await waitFor(() => {
-      expect(handleOpenChange).toHaveBeenCalledWith(false)
+      expect(handleOpenChange).toHaveBeenCalledWith(false, { reason: 'success' })
     })
   })
 })
@@ -105,7 +105,10 @@ describe('FormContainer Integration', () => {
 
     // Make form dirty
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'test' } })
-    expect(screen.getByTestId('dirty-state')).toHaveTextContent('dirty')
+    // onDirtyChange is debounced (debounceMs, default 300)
+    await waitFor(() => {
+      expect(screen.getByTestId('dirty-state')).toHaveTextContent('dirty')
+    })
 
     // Submit form
     fireEvent.click(screen.getByText('Submit'))
@@ -138,7 +141,7 @@ describe('FormContainer Accessibility', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true')
   })
 
-  it('should manage focus properly', () => {
+  it('should manage focus properly', async () => {
     render(
       <FormContainer
         position="center"
@@ -152,7 +155,9 @@ describe('FormContainer Accessibility', () => {
     )
 
     // First focusable element should receive focus
-    expect(screen.getByDisplayValue('')).toHaveFocus()
+    await waitFor(() => {
+      expect(screen.getAllByRole('textbox')[0]).toHaveFocus()
+    })
   })
 })
 ```
