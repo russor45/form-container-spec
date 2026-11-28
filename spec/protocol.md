@@ -297,6 +297,14 @@ Implementations MUST expose these states through their standard state management
 
 Implementations MUST make these states available to slot content (§11) as well as to the consumer.
 
+### Actions
+
+Implementations MUST expose the following action to the consumer, through the same patterns, and to slot content (§11):
+
+| Action                 | Description                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `resetDirtyBaseline()` | Recaptures the dirty baseline from the current form values, so `isDirty` becomes `false` (§8, Dirty Tracking). For example, call it after loading values into an open container. |
+
 ---
 
 ## 8. Container Lifecycle
@@ -324,13 +332,21 @@ This section defines the container's behavior as a state machine. Appendix J ill
 
 \* If the container closes during a submission, `isSubmitting` stays `true` until the submission settles or the container reopens, whichever comes first (see Submission Tracking).
 
+### Initial State
+
+When the container mounts, it is in `closed`. If `open` is `true` at mount, transition #1 applies immediately: the dirty baseline is captured, state is initialized, and focus moves as for any other opening. No callback fires because of the mount itself.
+
 ### Dirty Tracking
 
-- The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result.
+- The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result and when `resetDirtyBaseline()` is called.
 - `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**:
   - an `input`, `change`, or `reset` event dispatched within the container's `<form>`, or
   - a value change made through the implementation's API or, when one is integrated (§6, Submit Data), the form library's API.
 - Assigning a control's value directly from script (for example `input.value = 'x'`) dispatches no event, so it is not an observable value change. Implementations are not required to detect it before the next observable value change. Consumers that change values from script SHOULD do so through one of the APIs above, or dispatch an `input` event on the control afterwards.
+- `resetDirtyBaseline()` (§7, Actions) recaptures the baseline from the current form values:
+  - It takes effect in `idle` and `confirmingClose`. Implementations MUST ignore it in `submitting`, where the submission's outcome determines the baseline (#8–#10), and in `closing` and `closed`.
+  - The captured values MUST include every value change the consumer made before the call, including changes the framework has not yet written to the DOM. An implementation MAY defer the capture until pending renders are applied, for example to the next tick. `isDirty` becomes `false` when the capture happens.
+  - Consumers that set form values after the container opens, for example values loaded asynchronously into an edit form, SHOULD call `resetDirtyBaseline()` once those values are in place. Otherwise `isDirty` compares against the values present when the container opened.
 - `onDirtyChange` is called with the current `isDirty` once `isDirty` has remained unchanged for `debounceMs` milliseconds. It MUST NOT be called with the same value it was last called with. The initial last-notified value is `false`.
 - When the baseline is recaptured, any pending `onDirtyChange` notification is cancelled. If the last-notified value was `true`, `onDirtyChange(false)` is called immediately.
 - On entering `closing`, any pending `onDirtyChange` notification is cancelled.
@@ -340,7 +356,7 @@ This section defines the container's behavior as a state machine. Appendix J ill
 | # | From | Event | Condition | Actions | To |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Discard any current submission (Submission Tracking). Set `isSubmitting=false`, `isDirty=false`, and `submitResult=null`. Capture the dirty baseline. Move focus (§8.1, Accessibility). | `idle` |
-| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Set `isSubmitting=true` and `submitResult=null`. Collect `data`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
+| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Cancel the native submission (Native Submission). Set `isSubmitting=true` and `submitResult=null`. Collect `data`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
 | 3 | `idle` | Close request | `preventCloseWhenDirty=true` and `isDirty=true` | Reject the request. | `idle` |
 | 4 | `idle` | Close request | Not rejected by #3; `onCloseStart` not provided | Call `onOpenChange(false, { reason })`. | `idle`† |
 | 5 | `idle` | Close request | Not rejected by #3; `onCloseStart` provided | Call `onCloseStart(reason)`. | `confirmingClose` |
@@ -355,9 +371,14 @@ This section defines the container's behavior as a state machine. Appendix J ill
 
 † The container stays in `idle` until the consumer sets `open` to `false` (#11). If the consumer leaves `open` as `true`, the container remains open and usable.
 
+### Native Submission
+
+Implementations MUST cancel the browser's native submission (for example with `event.preventDefault()`) for every `submit` event dispatched on the container's `<form>`, in every state, whether the event triggers #2 or is ignored. Otherwise the browser submits the form itself, which navigates away from or reloads the page.
+
 ### Ignored Events
 
-- In `submitting` and `confirmingClose`, implementations MUST ignore submit events and MUST reject close requests.
+- In `submitting`, `confirmingClose`, and `closing`, implementations MUST ignore submit events. Their native submission is still cancelled (Native Submission).
+- In `submitting` and `confirmingClose`, implementations MUST reject close requests.
 - When a rejected close request comes from Escape or an outside interaction, implementations MUST prevent the default dismissal, so that the container stays visibly open.
 - An `onCloseStart` answer that arrives when the container is no longer in `confirmingClose` MUST be ignored.
 
@@ -556,6 +577,7 @@ Implementations MUST provide the following to slot content, in the way that is i
 | `formId` | `footer` (MUST); other slots (MAY) | Associating submit buttons with the form (§8.1, Footer Placement) |
 | `titleId` | `header` (MUST); other slots (MAY) | Labelling the container with the slot's title heading (§8.1, Header Region) |
 | `isDirty`, `isSubmitting`, `submitResult` | All slots | Rendering state, such as disabling buttons while submitting or showing field errors from `submitResult` (§6, §7) |
+| `resetDirtyBaseline` | All slots | Recapturing the dirty baseline after loading values (§7, Actions; §8, Dirty Tracking) |
 
 ---
 
