@@ -170,7 +170,7 @@ interface FormContainerProps {
 
 | Reason | Cause |
 | --- | --- |
-| `cancel` | The Cancel button, or another control the implementation designates as cancelling |
+| `cancel` | The default footer's cancel button (§8.1), or another control the implementation designates as cancelling |
 | `escape` | The Escape key |
 | `outside` | Pointer interaction outside the container, such as a backdrop click |
 | `close-button` | A close control in the header region |
@@ -236,7 +236,7 @@ interface ErrorDetails {
 - **`error`**: The submission failed. `errors` carries field-level and global messages.
 - **`blocked`**: The submission was intentionally prevented by business rules. `reason` is a user-presentable explanation.
 
-A submission is in progress for as long as the value returned by `onSubmit` is an unsettled promise. That period is exposed as `isSubmitting` (§7). No result value represents "in progress".
+A submission is in progress for as long as the value returned by `onSubmit` is an unsettled promise and the submission is current (§8, Submission Tracking). That period is exposed as `isSubmitting` (§7). No result value represents "in progress".
 
 ### Submit Data
 
@@ -291,7 +291,7 @@ Implementations MUST expose these states through their standard state management
 
 | State          | Type                   | Description                                                                                       |
 | -------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `isSubmitting` | `boolean`              | `true` while a value returned by `onSubmit` is an unsettled promise (§8)                          |
+| `isSubmitting` | `boolean`              | `true` while the current submission is unsettled (§8, Submission Tracking)                        |
 | `isDirty`      | `boolean`              | `true` while the form values differ from the dirty baseline (§8, Dirty Tracking)                  |
 | `submitResult` | `SubmitResult \| null` | The interpreted result of the most recent submission (§6). `null` after opening and while submitting |
 
@@ -322,12 +322,15 @@ This section defines the container's behavior as a state machine. Appendix J ill
 | `confirmingClose` | `true`  | `false`        | `onCloseStart` has been called and has not answered.       |
 | `closing`         | `false` | `false`*       | The exit transition is running.                            |
 
-\* If the container closes during a submission, `isSubmitting` stays `true` until the submission settles (see Late Settlement).
+\* If the container closes during a submission, `isSubmitting` stays `true` until the submission settles or the container reopens, whichever comes first (see Submission Tracking).
 
 ### Dirty Tracking
 
 - The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result.
-- `isDirty` is `true` while the current form values differ from the baseline. It MUST update synchronously with value changes, in every open state.
+- `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**:
+  - an `input`, `change`, or `reset` event dispatched within the container's `<form>`, or
+  - a value change made through the implementation's API or, when one is integrated (§6, Submit Data), the form library's API.
+- Assigning a control's value directly from script (for example `input.value = 'x'`) dispatches no event, so it is not an observable value change. Implementations are not required to detect it before the next observable value change. Consumers that change values from script SHOULD do so through one of the APIs above, or dispatch an `input` event on the control afterwards.
 - `onDirtyChange` is called with the current `isDirty` once `isDirty` has remained unchanged for `debounceMs` milliseconds. It MUST NOT be called with the same value it was last called with. The initial last-notified value is `false`.
 - When the baseline is recaptured, any pending `onDirtyChange` notification is cancelled. If the last-notified value was `true`, `onDirtyChange(false)` is called immediately.
 - On entering `closing`, any pending `onDirtyChange` notification is cancelled.
@@ -336,16 +339,16 @@ This section defines the container's behavior as a state machine. Appendix J ill
 
 | # | From | Event | Condition | Actions | To |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Set `isDirty=false` and `submitResult=null`. Capture the dirty baseline. Move focus (§8.1, Accessibility). | `idle` |
-| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Set `isSubmitting=true` and `submitResult=null`. Collect `data`. Call `onSubmit(data)`. | `submitting` |
+| 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Discard any current submission (Submission Tracking). Set `isSubmitting=false`, `isDirty=false`, and `submitResult=null`. Capture the dirty baseline. Move focus (§8.1, Accessibility). | `idle` |
+| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Set `isSubmitting=true` and `submitResult=null`. Collect `data`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
 | 3 | `idle` | Close request | `preventCloseWhenDirty=true` and `isDirty=true` | Reject the request. | `idle` |
 | 4 | `idle` | Close request | Not rejected by #3; `onCloseStart` not provided | Call `onOpenChange(false, { reason })`. | `idle`† |
 | 5 | `idle` | Close request | Not rejected by #3; `onCloseStart` provided | Call `onCloseStart(reason)`. | `confirmingClose` |
 | 6 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to any value other than `false` | Call `onOpenChange(false, { reason })`. | `idle`† |
 | 7 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to `false`, throws, or rejects | None. | `idle` |
-| 8 | `submitting` | `onSubmit` settles | Interpreted as `success`, and `closeOnSuccess=true` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. Call `onOpenChange(false, { reason: 'success' })`. | `idle`† |
-| 9 | `submitting` | `onSubmit` settles | Interpreted as `success`, and `closeOnSuccess=false` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. | `idle` |
-| 10 | `submitting` | `onSubmit` settles | Interpreted as `error` or `blocked` | Set `isSubmitting=false` and `submitResult`. | `idle` |
+| 8 | `submitting` | Current submission settles | Interpreted as `success`, and `closeOnSuccess=true` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. Call `onOpenChange(false, { reason: 'success' })`. | `idle`† |
+| 9 | `submitting` | Current submission settles | Interpreted as `success`, and `closeOnSuccess=false` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. | `idle` |
+| 10 | `submitting` | Current submission settles | Interpreted as `error` or `blocked` | Set `isSubmitting=false` and `submitResult`. | `idle` |
 | 11 | `idle`, `submitting`, `confirmingClose` | `open` set to `false` | — | Cancel any pending `onDirtyChange`. Begin the exit transition. | `closing` |
 | 12 | `closing` | Exit transition completes | — | Call `onCloseComplete()`. | `closed` |
 | 13 | `closing` | `open` set to `true` | — | Abort the exit transition. Perform the actions of #1. | `idle` |
@@ -358,9 +361,25 @@ This section defines the container's behavior as a state machine. Appendix J ill
 - When a rejected close request comes from Escape or an outside interaction, implementations MUST prevent the default dismissal, so that the container stays visibly open.
 - An `onCloseStart` answer that arrives when the container is no longer in `confirmingClose` MUST be ignored.
 
-### Late Settlement
+### Submission Tracking
 
-If `onSubmit` settles after the container has left `submitting`, for example because it was closed or unmounted, implementations MUST set `isSubmitting=false` if the container is still mounted. They MUST NOT apply any other action from #8–#10. A late settlement MUST NOT throw.
+Each call to `onSubmit` made by #2 is a **submission**. Implementations MUST track which submission is **current**, for example with a counter captured when `onSubmit` is called and compared when it settles.
+
+- The call made by #2 becomes the current submission.
+- On entering `idle` from `closed` or `closing` (#1, #13), any current submission is **discarded**: it is no longer current, and `isSubmitting` is set to `false`. Its settlement is ignored.
+- Only the current submission's settlement may apply #8–#10, change `isSubmitting`, or change `submitResult`.
+
+How a settlement is handled depends on whether its submission is current and on the container's state when it arrives:
+
+| Submission | Container state at settlement | Handling |
+| --- | --- | --- |
+| Current | `submitting` | Apply #8, #9, or #10. |
+| Current | `closing` or `closed` (**late settlement**) | Set `isSubmitting=false` if the container is still mounted. Apply no other action from #8–#10. |
+| Discarded | Any | Ignore. Do not change any state or call any callback. |
+
+A settlement, current or discarded, MUST NOT throw, including after the container has unmounted.
+
+> **Note:** Discarding a submission does not cancel the consumer's work. The promise returned by `onSubmit` continues to run. Its outcome is simply not applied to the reopened container.
 
 ---
 
@@ -380,16 +399,22 @@ container element          role="dialog" (positioned) or a wrapper element (inli
 └─ footer region           when footerPlacement = 'outsideForm'
 ```
 
-- Implementations MUST render the regions in the order shown.
+- Implementations MUST render the header region before the `<form>`. Within the `<form>`, the content and notifications regions MUST precede the footer region when `footerPlacement` is `insideForm`. When it is `outsideForm`, the footer region MUST follow the `<form>`.
+- Implementations SHOULD render the notifications region after the content region, as shown. They MAY render it before the content region instead, for example to show a status banner above the fields.
 - The `<form>` element MUST have an `id` that is unique within the document, referred to as `formId`.
 - The only element that is a landmark is the container itself: the dialog for positioned containers, or the labelled `<form>` for inline containers, which is exposed as a `form` landmark. The header, content, notifications, and footer regions MUST NOT be exposed as landmarks (for example `banner`, `main`, `region`, or `contentinfo`).
 - Implementations SHOULD render the regions as non-landmark elements such as `<div>`. They MAY use `<header>`, `<footer>`, or `<section>` only where the element is not exposed as a landmark. For example, a `<header>` or `<footer>` that is not nested inside a sectioning element is exposed as `banner` or `contentinfo`, and dialogs are commonly portaled directly into `<body>`.
 
 ### Header Region
 - The `header` slot is optional.
-- If the `header` slot is absent, implementations MUST render a default header region containing a title of "Form".
+- If the `header` slot is absent, implementations MUST render a default header region containing a title heading with non-empty text. That text SHOULD be "Form" or its equivalent in the user's language. Implementations MAY let consumers configure it.
 - The container's title MUST be rendered as a native heading element (`<h1>`–`<h6>`). Implementations SHOULD default to `<h2>` and MAY let consumers configure the level. The `role="heading"` and `aria-level` attributes MUST NOT be applied to the header region itself.
-- The container MUST reference the title heading through `aria-labelledby`. Positioned containers set it on the dialog element; inline containers set it on the `<form>` element.
+- Implementations MUST generate a `titleId` that is unique within the document. The title heading carries `id="{titleId}"`.
+- The container MUST reference the title heading by setting `aria-labelledby="{titleId}"`. Positioned containers set it on the dialog element; inline containers set it on the `<form>` element.
+- In the default header, implementations MUST render the title heading with `id="{titleId}"`.
+- When the `header` slot is provided, the slot content renders the title, so the following apply:
+  - Implementations MUST provide `titleId` to the `header` slot (§11). Alternatively, they MAY provide a title component that renders a native heading with `id="{titleId}"`. Implementations that do so MUST still expose `titleId`.
+  - Consumers that supply a `header` slot MUST render exactly one native heading element with `id="{titleId}"`, either directly or through the implementation's title component.
 
 ### Content Region
 - The content region contains the `content` slot and lies within the `<form>` element.
@@ -402,11 +427,16 @@ container element          role="dialog" (positioned) or a wrapper element (inli
 
 ### Footer Region
 - The `footer` slot is optional.
-- If the `footer` slot is absent, implementations MUST render a default footer region containing:
-  - A primary "Save" button, followed by a secondary "Cancel" button.
-  - Buttons MUST be ordered: primary action first, secondary action second.
-  - The "Save" button MUST be a submit button (`type="submit"`) for the container's `<form>`.
-  - The "Cancel" button MUST issue a close request with reason `cancel` (§8). It does not bypass close guards.
+- If the `footer` slot is absent, implementations MUST render a default footer region containing exactly two buttons:
+  - A primary **submit button**, which MUST be a submit button (`type="submit"`) for the container's `<form>`.
+  - A secondary **cancel button**, which MUST be a non-submitting button (`type="button"`) and MUST issue a close request with reason `cancel` (§8). It does not bypass close guards. A `<button>` without a `type` attribute defaults to `type="submit"`, so omitting it would make the cancel button submit the form.
+- Button labels:
+  - The submit button's label SHOULD be "Save", and the cancel button's label SHOULD be "Cancel", or their equivalents in the user's language.
+  - Implementations MAY let consumers configure the labels.
+  - Both labels MUST be non-empty.
+- Button order:
+  - The order of the two buttons is implementation-defined, for example to follow a platform or design-system convention.
+  - Whatever the order, the visual order of the buttons MUST match their DOM order, so that focus order follows what the user sees. Implementations MUST NOT reorder the buttons visually with CSS, such as `flex-direction: row-reverse` or `order`.
 - `role="contentinfo"` MUST NOT be applied to the footer region (see Structure).
 
 #### Footer Placement
@@ -415,14 +445,18 @@ The `footerPlacement` property controls where the footer region sits relative to
 
 - **`insideForm`** (default): The footer region MUST be a descendant of the `<form>` element.
 - **`outsideForm`**: The footer region MUST be rendered outside the `<form>` element. This supports layouts where the footer stays visible while the form content scrolls. Submit buttons outside the form must reference it through the `form` attribute (`form="{formId}"`). Without that link, clicking them does not submit the form.
-  - Implementations MUST set `form="{formId}"` on the default footer's "Save" button.
+  - Implementations MUST set `form="{formId}"` on the default footer's submit button.
   - Implementations MUST provide `formId` to the `footer` slot (§11).
   - Consumers that supply a `footer` slot MUST set `form="{formId}"` on every submit button in it.
 
 ### Accessibility
 - All regions MUST follow ARIA and keyboard navigation best practices.
 - The header, content, notifications, and footer regions MUST NOT be added to the tab sequence (no `tabindex` of `0` or greater). Interactive elements inside them are focusable as usual.
-- When a positioned container opens, it MUST move focus to the first focusable element in the content region. If there is none, it MUST focus the container element itself, which takes `tabindex="-1"`. When it closes, it SHOULD return focus to the element that opened it.
+- When a positioned container opens, it MUST move focus to an element inside the container.
+  - By default, it SHOULD focus the first focusable element in the content region.
+  - Implementations MAY let consumers choose a different initial focus target inside the container, such as the least destructive action or a static element at the top of long content.
+  - If there is no focusable target, it MUST focus the container element itself, which takes `tabindex="-1"`.
+- When a positioned container closes, it SHOULD return focus to the element that opened it.
 
 ## 9. Performance Behavior
 
@@ -520,6 +554,7 @@ Implementations MUST provide the following to slot content, in the way that is i
 | Data | Provided to | Purpose |
 | --- | --- | --- |
 | `formId` | `footer` (MUST); other slots (MAY) | Associating submit buttons with the form (§8.1, Footer Placement) |
+| `titleId` | `header` (MUST); other slots (MAY) | Labelling the container with the slot's title heading (§8.1, Header Region) |
 | `isDirty`, `isSubmitting`, `submitResult` | All slots | Rendering state, such as disabling buttons while submitting or showing field errors from `submitResult` (§6, §7) |
 
 ---

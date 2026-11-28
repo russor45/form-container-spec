@@ -121,7 +121,7 @@
     <input name="title" defaultValue={item.title} />
     <textarea name="description" defaultValue={item.description} />
   </FormContainerContent>
-  {/* No footer slot provided: default Save/Cancel buttons will be rendered in correct order */}
+  {/* No footer slot provided: the default submit and cancel buttons are rendered */}
 </FormContainer>
 ```
 

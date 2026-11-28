@@ -9,6 +9,6 @@
 
 **Implementation Guidance:**
 
-- Always ensure the `header` slot content is referenced by `aria-labelledby` on the container.
+- The container's `aria-labelledby` references `titleId`. A consumer-supplied `header` slot receives `titleId` and MUST put it on its title heading (protocol §8.1, Header Region).
 - For `notifications`, use `aria-live="polite"` for non-critical updates and `aria-live="assertive"` for errors.
 - Inline forms should avoid modal semantics entirely to preserve natural document flow.
