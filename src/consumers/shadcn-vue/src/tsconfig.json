@@ -1,17 +1,13 @@
 {
-  // https://nuxt.com/docs/guide/concepts/typescript
-  "extends": "./.nuxt/tsconfig.json",
-  "include": [
-    "app/**/*.vue",
-    "app/**/*.ts",
-    "app/**/*.js",
-    "app/**/*.tsx",
-    "app/**/*.jsx"
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
   ],
   "compilerOptions": {
-    // Added "nuxt" to types to fix defineNuxtConfig error
     "baseUrl": ".",
-    "types": ["nuxt", "vue"],
-    "strict": true
+    "paths": {
+      "@/*": ["./*"]
+    }
   }
 }

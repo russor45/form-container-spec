@@ -1,16 +1,29 @@
-## Appendix J
+## Appendix J: State Flow Diagram
+
+*This appendix is informative. The normative state machine is defined in protocol §8, and it governs where this appendix or the diagram differs.*
 
 ![Form Container Diagram](../../docs/form-container-state-flow.svg)
 
+> **Note:** The diagram predates the §8 state machine. It does not show the `confirmingClose` and `closing` states or close guards, and it still refers to `resetOnClose`, which is not part of the protocol.
+
 ### Key Transition Rules
-- Dirty Tracking  
-  - Any change from initial values sets isDirty=true and fires onDirtyChange(true).  
-  - Resetting form or closing with resetOnClose=true sets isDirty=false.
-- Prevent Close When Dirty  
-  - If preventCloseWhenDirty=true, onOpenChange(false) is ignored until isDirty=false.
-- Submission Lock  
-  - While isSubmitting=true, ignore further submit attempts and disable close unless explicitly allowed.
-- Error Handling  
-  - SubmitResult.error populates notifications slot and/or inline field errors.
-- Blocked Handling  
-  - SubmitResult.blocked keeps container open, may trigger global alerts.
+
+- **Control model**
+  - `open` is controlled by the consumer. The container requests closure with `onOpenChange(false, { reason })` and never opens itself.
+  - Close guards apply only to close requests (Cancel, Escape, outside interaction, header close control). When the consumer sets `open=false` directly, the container closes without consulting them.
+- **Dirty tracking**
+  - The dirty baseline is captured on open and recaptured after a `success` result.
+  - `isDirty` updates immediately. `onDirtyChange` is debounced by `debounceMs` and fires only when the value changes.
+- **Close guards** (evaluated in order)
+  1. While `submitting` or `confirmingClose`, close requests are rejected.
+  2. If `preventCloseWhenDirty=true` and `isDirty=true`, the request is rejected and `onCloseStart` is not called.
+  3. If `onCloseStart` is provided, it is called with the reason. A result of `false`, a throw, or a rejection keeps the container open.
+  4. Otherwise `onOpenChange(false, { reason })` is called.
+- **Submission lock**
+  - While `isSubmitting=true`, further submits are ignored and close requests are rejected.
+- **Results**
+  - `success` (or a `void` return) recaptures the baseline. With `closeOnSuccess=true`, it calls `onOpenChange(false, { reason: 'success' })` without evaluating guards.
+  - `error` and `blocked` keep the container open, set `submitResult`, and leave `isDirty` unchanged. A thrown error or rejection is treated as `error`.
+  - A result that arrives after the container has closed is discarded.
+- **Close completion**
+  - `onCloseComplete` fires once the exit transition finishes. For `inline`, that is immediately on removal.

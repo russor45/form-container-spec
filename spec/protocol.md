@@ -45,17 +45,44 @@ Implementations have freedom to:
 - ✅ Map positions to their design system's components
 - ✅ Add framework-specific developer experience features
 
-Implementations MUST maintain:
-- ❌ Consistent form lifecycle (open → dirty → submit → close)
-- ❌ Reliable state exposure (`isDirty`, `isSubmitting`)
-- ❌ Position-to-pattern mapping expectations
-- ❌ Submission contract compatibility
+Implementations must preserve (defined normatively in §3–§8):
+- Consistent form lifecycle (open → dirty → submit → close)
+- Reliable state exposure (`isDirty`, `isSubmitting`)
+- Position-to-pattern mapping expectations
+- Submission contract compatibility
+
+## 1.2. Conformance
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174)) when, and only when, they appear in all capitals, as shown here.
+
+### Conformance Classes
+
+This specification places requirements on two classes:
+
+- **Implementation**: a component or library that provides a form container, for example a `FormContainer` component for a particular framework.
+- **Consumer**: application code that uses an implementation.
+
+A requirement applies to implementations unless its subject is explicitly "consumers" or "the consumer".
+
+### Conforming Implementations
+
+An implementation conforms to this version of the specification if it satisfies every MUST and MUST NOT requirement addressed to implementations in §3–§11. An implementation that does not follow a SHOULD requirement SHOULD document the deviation and its reason.
+
+### Conforming Consumers
+
+A consumer conforms if it satisfies every requirement addressed to consumers. When a consumer violates a consumer requirement, the resulting behavior is undefined. Implementations are not required to detect the violation.
+
+### Normative and Informative Content
+
+- §3–§12 are normative, except for examples, notes, and content explicitly labeled illustrative.
+- §1, §1.1, and §2 are informative.
+- All appendices are informative. Where an appendix differs from this document, this document governs.
 
 ---
 
 ## 2. Scope
 
-- **In Scope:** Form container positioning, form lifecycle management, submission contracts, state exposure, and responsive behavior.
+- **In Scope:** Form container positioning, form lifecycle management, submission contracts, state exposure, responsive behavior, and footer placement control.
 - **Out of Scope:** Visual styling, form validation, field components, backend integration, animation specifications.
 
 ---
@@ -95,17 +122,25 @@ The `position` property MUST accept only the following six values:
 ### Core Interface
 
 ```typescript
+type CloseReason = 'cancel' | 'escape' | 'outside' | 'close-button' | 'success'
+
 interface FormContainerProps {
   // Positioning (required)
   position: 'top' | 'bottom' | 'left' | 'right' | 'center' | 'inline'
   open: boolean
-  onOpenChange: (open: boolean) => void
+  onOpenChange: (open: boolean, details?: { reason: CloseReason }) => void
   onSubmit: (
     data: Record<string, any>,
-  ) => void | SubmitResult | Promise<SubmitResult>
+  ) => void | SubmitResult | Promise<void | SubmitResult>
+
+  className?: string
+  zIndex?: number
 
   // Responsive positioning (optional)
-  mobilePosition?: 'top' | 'bottom' | 'left' | 'right' | 'center' | 'inline' // default: undefined
+  mobilePosition?: 'top' | 'bottom' | 'left' | 'right' | 'center' | 'inline' // default: derived from `position` (see §5)
+
+  // Footer placement (optional)
+  footerPlacement?: 'insideForm' | 'outsideForm' // default: 'insideForm'
 
   // Form behavior (optional)
   closeOnSuccess?: boolean // default: true
@@ -113,7 +148,7 @@ interface FormContainerProps {
 
   // Event handlers (optional)
   onDirtyChange?: (isDirty: boolean) => void // default: undefined
-  onCloseStart?: () => Promise<boolean> | boolean // default: undefined
+  onCloseStart?: (reason: Exclude<CloseReason, 'success'>) => Promise<boolean> | boolean // default: undefined
   onCloseComplete?: () => void // default: undefined
 
   // Performance hints (optional)
@@ -131,15 +166,31 @@ interface FormContainerProps {
 | `lazy`                  | `false`       | Loads content immediately when component mounts                 |
 | `debounceMs`            | `300`         | Debounce duration for dirty state change notifications         |
 
+`open` is controlled by the consumer. The container calls `onOpenChange(false, { reason })` to request closure and never calls `onOpenChange(true)`; see §8, Control Model. `CloseReason` identifies what caused a close request:
+
+| Reason | Cause |
+| --- | --- |
+| `cancel` | The Cancel button, or another control the implementation designates as cancelling |
+| `escape` | The Escape key |
+| `outside` | Pointer interaction outside the container, such as a backdrop click |
+| `close-button` | A close control in the header region |
+| `success` | A `success` result with `closeOnSuccess=true` |
+
 ---
 
 ## 5. Responsive Positioning
 
-The `mobilePosition` property MUST allow configuration of the container’s position for mobile viewports. Implementations MUST transition at the mobile breakpoint of exactly `768px`.
+The `mobilePosition` property MUST allow configuration of the container’s position for mobile viewports.
+
+### Mobile Breakpoint
+
+- A viewport is **mobile** when its width is strictly less than the mobile breakpoint, and **desktop** otherwise. The breakpoint is measured against the viewport width, not the container's width.
+- The default mobile breakpoint is `768px`. Implementations SHOULD use this default and MAY let consumers configure it, for example to match a design system's breakpoints.
+- In mobile viewports the container uses its **effective mobile position**: the value of `mobilePosition` if specified, otherwise the default mapping below. In desktop viewports it uses `position`.
 
 ### Default Mobile Mappings
 
-When `mobilePosition` is not specified, implementations SHOULD use these sensible defaults:
+When `mobilePosition` is not specified, implementations SHOULD derive the effective mobile position from this table. To keep the desktop position on mobile, consumers set `mobilePosition` equal to `position`.
 
 | Desktop Position | Default Mobile Position | Rationale                           |
 | ---------------- | ----------------------- | ----------------------------------- |
@@ -170,19 +221,44 @@ Implementations SHOULD validate responsive position transitions to prevent inapp
 ### SubmitResult
 
 ```typescript
-type SubmitResult = 
+type SubmitResult =
   | { status: 'success'; data?: any }
   | { status: 'error'; errors: ErrorDetails; retry?: () => void }
   | { status: 'blocked'; reason: string; allowOverride?: boolean }
-  | { status: 'pending'; progress?: number }
+
+interface ErrorDetails {
+  fields?: Record<string, string> // keyed by control name
+  global?: string[]               // messages not tied to a single field
+}
 ```
 
-- **`success`**: Indicates successful submission completion
-- **`error`**: Indicates submission failure with field-level and global error details
-- **`blocked`**: Indicates intentional prevention due to business logic constraints
-- **`pending`**: Indicates that the submission is in progress
+- **`success`**: The submission completed.
+- **`error`**: The submission failed. `errors` carries field-level and global messages.
+- **`blocked`**: The submission was intentionally prevented by business rules. `reason` is a user-presentable explanation.
 
-Container implementations SHOULD interpret these results to determine closure behavior, error display, and state management.
+A submission is in progress for as long as the value returned by `onSubmit` is an unsettled promise. That period is exposed as `isSubmitting` (§7). No result value represents "in progress".
+
+### Submit Data
+
+The `data` argument passed to `onSubmit` is the form's current values: the named control values of the container's `<form>`, as `FormData` produces them. When several controls share a name, their values are collected into an array. An implementation that integrates a form library MAY pass that library's values instead. It MUST then use the same source for dirty tracking (§8, Dirty Tracking).
+
+### Result Handling
+
+When `onSubmit` returns or its promise settles, implementations MUST interpret the outcome as follows. The resulting state transitions are defined in §8.
+
+| Outcome | Interpreted as | Container behavior |
+| --- | --- | --- |
+| Returns `undefined`, or a promise that resolves to `undefined` | `{ status: 'success' }` | Same as `success`. |
+| `success` | — | Recaptures the dirty baseline, so `isDirty` becomes `false`. If `closeOnSuccess=true`, closes with reason `success`. |
+| `error` | — | Remains open. `isDirty` is unchanged. |
+| `blocked` | — | Remains open. `isDirty` is unchanged. |
+| Throws, or returns a promise that rejects | `{ status: 'error', errors: { global: [message] } }` | Same as `error`. `message` is an implementation-defined, user-presentable string. It SHOULD NOT expose raw exception text. |
+
+In every case, implementations MUST expose the interpreted result as `submitResult` (§7) so that slot content can render field errors next to their fields.
+
+- When the `notifications` slot is not provided, implementations SHOULD render `errors.global` (for `error`) and `reason` (for `blocked`) in the notifications region (§8.1).
+- Implementations MUST NOT call `retry` themselves. If an implementation presents a retry affordance, activating it MUST call `retry`.
+- The meaning of `allowOverride` is application-defined. Implementations MAY ignore it.
 
 ### Example Usage
 
@@ -201,15 +277,11 @@ Container implementations SHOULD interpret these results to determine closure be
 
 // Blocked submission
 { status: 'blocked', reason: 'Insufficient permissions' }
-
-
-// Pending submission (e.g., awaiting server response or async validation)
-{ status: 'pending', message: 'Submitting form, please wait…' }
 ```
 
 ### Exception Handling
 
-Unhandled exceptions thrown by the `onSubmit` callback SHOULD be handled by implementation-specific behavior. Consumers SHOULD catch exceptions and return appropriate `SubmitResult` values to maintain consistent container behavior.
+Implementations MUST handle exceptions and rejections from `onSubmit` as described in Result Handling. Consumers SHOULD catch their own exceptions and return an `error` result with specific messages, rather than relying on the generic message an implementation produces.
 
 ---
 
@@ -217,37 +289,150 @@ Unhandled exceptions thrown by the `onSubmit` callback SHOULD be handled by impl
 
 Implementations MUST expose these states through their standard state management patterns:
 
-| State          | Type      | Description                                   |
-| -------------- | --------- | --------------------------------------------- |
-| `isSubmitting` | `boolean` | True while `onSubmit` callback is pending     |
-| `isDirty`      | `boolean` | True if form values differ from initial state |
+| State          | Type                   | Description                                                                                       |
+| -------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
+| `isSubmitting` | `boolean`              | `true` while a value returned by `onSubmit` is an unsettled promise (§8)                          |
+| `isDirty`      | `boolean`              | `true` while the form values differ from the dirty baseline (§8, Dirty Tracking)                  |
+| `submitResult` | `SubmitResult \| null` | The interpreted result of the most recent submission (§6). `null` after opening and while submitting |
+
+Implementations MUST make these states available to slot content (§11) as well as to the consumer.
 
 ---
 
 ## 8. Container Lifecycle
 
-1. **Initialize** — Container prepares with `isDirty=false` and `isSubmitting=false`
-2. **Open** — Applies positioning and initializes form state
-3. **Interact** — Tracks state changes and manages dirty state notifications (debounced by `debounceMs`)
-4. **Close Attempt** — Invokes `onCloseStart` callback; if it returns `false` or rejects, prevents closure
-5. **Submit** — Sets `isSubmitting=true` and invokes `onSubmit` callback
-6. **Process Result**:
-   - `success`: Closes container when `closeOnSuccess=true`
-   - `blocked`: Remains open, may trigger application notification systems
-   - `error`: Displays validation feedback within container
-7. **Close Complete** — Invokes `onCloseComplete` callback after container is fully closed
+This section defines the container's behavior as a state machine. Appendix J illustrates it informatively.
+
+### Control Model
+
+- `open` is controlled by the consumer. The container MUST NOT change its own visibility.
+- A **close request** is a user action the container interprets as intent to close: Cancel, Escape, outside interaction, or a header close control (`CloseReason` values other than `success`). A close request that passes its guards results in a call to `onOpenChange(false, { reason })`. The consumer applies it by setting `open` to `false`.
+- When the consumer sets `open` to `false`, the container MUST close without evaluating close guards. Guards apply only to close requests.
+- A successful submission with `closeOnSuccess=true` calls `onOpenChange(false, { reason: 'success' })` without evaluating close guards, because no changes remain unsaved.
+- The container MUST NOT call `onOpenChange(true)`.
+- For `inline`, `open=true` renders the container in the document flow and `open=false` removes it. There is no exit transition.
+
+### States
+
+| State             | `open`  | `isSubmitting` | Meaning                                                    |
+| ----------------- | ------- | -------------- | ---------------------------------------------------------- |
+| `closed`          | `false` | `false`        | Not shown. Content may be unmounted (§9).                  |
+| `idle`            | `true`  | `false`        | Open and accepting input.                                  |
+| `submitting`      | `true`  | `true`         | `onSubmit` has been called and has not settled.            |
+| `confirmingClose` | `true`  | `false`        | `onCloseStart` has been called and has not answered.       |
+| `closing`         | `false` | `false`*       | The exit transition is running.                            |
+
+\* If the container closes during a submission, `isSubmitting` stays `true` until the submission settles (see Late Settlement).
+
+### Dirty Tracking
+
+- The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result.
+- `isDirty` is `true` while the current form values differ from the baseline. It MUST update synchronously with value changes, in every open state.
+- `onDirtyChange` is called with the current `isDirty` once `isDirty` has remained unchanged for `debounceMs` milliseconds. It MUST NOT be called with the same value it was last called with. The initial last-notified value is `false`.
+- When the baseline is recaptured, any pending `onDirtyChange` notification is cancelled. If the last-notified value was `true`, `onDirtyChange(false)` is called immediately.
+- On entering `closing`, any pending `onDirtyChange` notification is cancelled.
+
+### Transitions
+
+| # | From | Event | Condition | Actions | To |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Set `isDirty=false` and `submitResult=null`. Capture the dirty baseline. Move focus (§8.1, Accessibility). | `idle` |
+| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Set `isSubmitting=true` and `submitResult=null`. Collect `data`. Call `onSubmit(data)`. | `submitting` |
+| 3 | `idle` | Close request | `preventCloseWhenDirty=true` and `isDirty=true` | Reject the request. | `idle` |
+| 4 | `idle` | Close request | Not rejected by #3; `onCloseStart` not provided | Call `onOpenChange(false, { reason })`. | `idle`† |
+| 5 | `idle` | Close request | Not rejected by #3; `onCloseStart` provided | Call `onCloseStart(reason)`. | `confirmingClose` |
+| 6 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to any value other than `false` | Call `onOpenChange(false, { reason })`. | `idle`† |
+| 7 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to `false`, throws, or rejects | None. | `idle` |
+| 8 | `submitting` | `onSubmit` settles | Interpreted as `success`, and `closeOnSuccess=true` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. Call `onOpenChange(false, { reason: 'success' })`. | `idle`† |
+| 9 | `submitting` | `onSubmit` settles | Interpreted as `success`, and `closeOnSuccess=false` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. | `idle` |
+| 10 | `submitting` | `onSubmit` settles | Interpreted as `error` or `blocked` | Set `isSubmitting=false` and `submitResult`. | `idle` |
+| 11 | `idle`, `submitting`, `confirmingClose` | `open` set to `false` | — | Cancel any pending `onDirtyChange`. Begin the exit transition. | `closing` |
+| 12 | `closing` | Exit transition completes | — | Call `onCloseComplete()`. | `closed` |
+| 13 | `closing` | `open` set to `true` | — | Abort the exit transition. Perform the actions of #1. | `idle` |
+
+† The container stays in `idle` until the consumer sets `open` to `false` (#11). If the consumer leaves `open` as `true`, the container remains open and usable.
+
+### Ignored Events
+
+- In `submitting` and `confirmingClose`, implementations MUST ignore submit events and MUST reject close requests.
+- When a rejected close request comes from Escape or an outside interaction, implementations MUST prevent the default dismissal, so that the container stays visibly open.
+- An `onCloseStart` answer that arrives when the container is no longer in `confirmingClose` MUST be ignored.
+
+### Late Settlement
+
+If `onSubmit` settles after the container has left `submitting`, for example because it was closed or unmounted, implementations MUST set `isSubmitting=false` if the container is still mounted. They MUST NOT apply any other action from #8–#10. A late settlement MUST NOT throw.
 
 ---
+
+## 8.1. Region Requirements
+
+### Structure
+
+A container consists of the container element, a header region, and exactly one `<form>` element. The `<form>` holds the content and notifications regions. It also holds the footer region, unless `footerPlacement` is `outsideForm`.
+
+```text
+container element          role="dialog" (positioned) or a wrapper element (inline)
+├─ header region           title heading; optional description and close control
+├─ <form id="{formId}">
+│  ├─ content region       `content` slot
+│  ├─ notifications region `notifications` slot; live region
+│  └─ footer region        when footerPlacement = 'insideForm'
+└─ footer region           when footerPlacement = 'outsideForm'
+```
+
+- Implementations MUST render the regions in the order shown.
+- The `<form>` element MUST have an `id` that is unique within the document, referred to as `formId`.
+- The only element that is a landmark is the container itself: the dialog for positioned containers, or the labelled `<form>` for inline containers, which is exposed as a `form` landmark. The header, content, notifications, and footer regions MUST NOT be exposed as landmarks (for example `banner`, `main`, `region`, or `contentinfo`).
+- Implementations SHOULD render the regions as non-landmark elements such as `<div>`. They MAY use `<header>`, `<footer>`, or `<section>` only where the element is not exposed as a landmark. For example, a `<header>` or `<footer>` that is not nested inside a sectioning element is exposed as `banner` or `contentinfo`, and dialogs are commonly portaled directly into `<body>`.
+
+### Header Region
+- The `header` slot is optional.
+- If the `header` slot is absent, implementations MUST render a default header region containing a title of "Form".
+- The container's title MUST be rendered as a native heading element (`<h1>`–`<h6>`). Implementations SHOULD default to `<h2>` and MAY let consumers configure the level. The `role="heading"` and `aria-level` attributes MUST NOT be applied to the header region itself.
+- The container MUST reference the title heading through `aria-labelledby`. Positioned containers set it on the dialog element; inline containers set it on the `<form>` element.
+
+### Content Region
+- The content region contains the `content` slot and lies within the `<form>` element.
+- Implementations MAY provide a dedicated component, such as `FormContainerContent`, for consumers to render the content region.
+
+### Notifications Region
+- The notifications region MUST be present in the DOM, even when empty, whenever the container is open. Assistive technologies announce only content that is inserted into a live region that already exists.
+- The notifications region MUST be a polite live region (`role="status"`). Implementations MAY render `error` and `blocked` messages in a nested `role="alert"` element.
+- The notifications region contains the `notifications` slot. When that slot is absent, it contains the messages described in §6, Result Handling.
+
+### Footer Region
+- The `footer` slot is optional.
+- If the `footer` slot is absent, implementations MUST render a default footer region containing:
+  - A primary "Save" button, followed by a secondary "Cancel" button.
+  - Buttons MUST be ordered: primary action first, secondary action second.
+  - The "Save" button MUST be a submit button (`type="submit"`) for the container's `<form>`.
+  - The "Cancel" button MUST issue a close request with reason `cancel` (§8). It does not bypass close guards.
+- `role="contentinfo"` MUST NOT be applied to the footer region (see Structure).
+
+#### Footer Placement
+
+The `footerPlacement` property controls where the footer region sits relative to the `<form>` element. Both placements keep the footer within the container's boundary.
+
+- **`insideForm`** (default): The footer region MUST be a descendant of the `<form>` element.
+- **`outsideForm`**: The footer region MUST be rendered outside the `<form>` element. This supports layouts where the footer stays visible while the form content scrolls. Submit buttons outside the form must reference it through the `form` attribute (`form="{formId}"`). Without that link, clicking them does not submit the form.
+  - Implementations MUST set `form="{formId}"` on the default footer's "Save" button.
+  - Implementations MUST provide `formId` to the `footer` slot (§11).
+  - Consumers that supply a `footer` slot MUST set `form="{formId}"` on every submit button in it.
+
+### Accessibility
+- All regions MUST follow ARIA and keyboard navigation best practices.
+- The header, content, notifications, and footer regions MUST NOT be added to the tab sequence (no `tabindex` of `0` or greater). Interactive elements inside them are focusable as usual.
+- When a positioned container opens, it MUST move focus to the first focusable element in the content region. If there is none, it MUST focus the container element itself, which takes `tabindex="-1"`. When it closes, it SHOULD return focus to the element that opened it.
 
 ## 9. Performance Behavior
 
 ### Lazy Loading
 
-When `lazy=true`, implementations SHOULD defer content loading until the container opens. This improves initial render performance for forms with expensive content.
+When `lazy=true`, implementations SHOULD defer rendering content until the container first enters `idle` (§8). This improves initial render performance for forms with expensive content. Implementations MAY unmount content on entering `closed`. In that case form values are not preserved between openings.
 
 ### Debounced Notifications
 
-The `debounceMs` property controls the debounce duration for `onDirtyChange` notifications. This prevents excessive callbacks during rapid user input.
+The `debounceMs` property controls the debounce duration for `onDirtyChange` notifications, as defined in §8, Dirty Tracking. It prevents excessive callbacks during rapid user input. It does not delay `isDirty`.
 
 ---
 
@@ -262,17 +447,28 @@ Implementations MUST map each position to appropriate container behavior:
 - **`top|bottom`**: Drawer-style behavior with edge-anchored positioning
 - **`inline`**: Embedded behavior within document flow
 
+### Modality of Edge-Anchored Containers
+
+The edge-anchored positions (`left`, `right`, `top`, `bottom`) MAY be rendered either as an overlay or as a non-blocking panel. The rendering mode determines the required semantics:
+
+| Rendering mode | Description | Required semantics |
+| --- | --- | --- |
+| **Overlay** | Covers page content, usually with a backdrop. The page behind it does not accept interaction. | Modal dialog: `role="dialog"`, `aria-modal="true"`, focus trapped within the container, content behind it made inert, Escape closes. |
+| **Non-blocking** | Pushes or sits beside page content. The page remains interactive. | Non-modal dialog: `role="dialog"` without `aria-modal`, no focus trap, Escape closes while focus is inside the container. |
+
+An implementation MUST NOT combine the two, for example by blocking interaction with the page while omitting `aria-modal`. The `center` position is always modal.
+
 ### Accessibility
 
-- Positioned containers (`center`, `left`, `right`, `top`, `bottom`) SHOULD implement appropriate ARIA dialog patterns
+- Positioned containers (`center`, `left`, `right`, `top`, `bottom`) MUST implement the dialog semantics defined for their rendering mode
 - Inline containers SHOULD follow standard form accessibility practices
 - Focus management SHOULD be consistent with container positioning behavior
 
 ### Form Integration
 
-- All containers MUST render a `<form>` element or equivalent semantic structure
-- State management (`isDirty`, `isSubmitting`) MUST be exposed consistently
-- Lifecycle events MUST fire reliably across all position types
+- All containers MUST render exactly one `<form>` element, structured as defined in §8.1
+- State (`isDirty`, `isSubmitting`, `submitResult`) MUST be exposed as defined in §7
+- The state machine in §8 MUST apply identically to all position types
 
 ## 10.1. Implementation Guidelines
 
@@ -283,17 +479,17 @@ Implementations MUST map positions to appropriate patterns but MAY adapt the spe
 | Position | Required Pattern | Implementation Freedom |
 |----------|-----------------|----------------------|
 | `center` | Modal-style focus management, backdrop behavior | Visual design, animation style, exact centering method |
-| `left/right` | Sidebar-style anchoring, non-blocking interaction | Overlay vs push-content, slide direction, width |
-| `top/bottom` | Drawer-style edge anchoring, dismissible behavior | Slide animation, height, backdrop treatment |
+| `left/right` | Sidebar-style anchoring; semantics matching the rendering mode (see Modality of Edge-Anchored Containers) | Overlay vs push-content, slide direction, width |
+| `top/bottom` | Drawer-style edge anchoring, dismissible behavior; semantics matching the rendering mode | Overlay vs non-blocking, slide animation, height, backdrop treatment |
 | `inline` | Embedded in content flow, no focus trap | Visual boundaries, responsive behavior |
 
 ### Responsive Adaptation Requirements
 
-When `mobilePosition` is specified, implementations MUST:
-- Transition at `768px` breakpoint
-- Maintain form state during position changes
-- Preserve form behavior across position transitions
-- Fire appropriate lifecycle events during transitions
+When the effective mobile position (see §5) differs from `position`, implementations MUST:
+- Transition when the viewport crosses the mobile breakpoint defined in §5
+- Preserve form values, `isDirty`, `isSubmitting`, `submitResult`, and the dirty baseline across the change
+- Not treat a position change as a state transition (§8): no lifecycle callback fires, and no close request is generated
+- Keep focus within the container if it was there before the change
 
 ### Framework Integration Patterns
 
@@ -308,14 +504,23 @@ Implementations SHOULD follow their framework's conventions while maintaining co
 
 ## 11. Slots
 
-| Slot            | Required: Yes/No | Description                              |
-| --------------- | -------- | ---------------------------------------- |
-| `header`        | ❌ No       | Container title and optional description |
-| `body`          | ✅ Yes      | Form fields and interactive content      |
-| `footer`        | ❌ No       | Primary and secondary action elements    |
-| `notifications` | ❌ No       | Reserved area for inline status messages |
+| Slot            | Required: Yes/No | Description                                                                                              |
+| --------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `header`        | No               | Container title and optional description; rendered in the header region                                  |
+| `content`       | Yes              | Form fields and interactive content; rendered in the content region, inside the container's `<form>`     |
+| `footer`        | No               | Primary and secondary action elements; rendered in the footer region                                     |
+| `notifications` | No               | Inline status messages; rendered in the notifications live region                                        |
 
-The footer slot MUST be placed inside the form element.
+Regions and their placement are defined in §8.1. The footer slot's position relative to the `<form>` element is governed by `footerPlacement` (see §8.1, Footer Placement).
+
+### Slot Data
+
+Implementations MUST provide the following to slot content, in the way that is idiomatic for their framework (for example scoped slot props, render-prop arguments, or a context):
+
+| Data | Provided to | Purpose |
+| --- | --- | --- |
+| `formId` | `footer` (MUST); other slots (MAY) | Associating submit buttons with the form (§8.1, Footer Placement) |
+| `isDirty`, `isSubmitting`, `submitResult` | All slots | Rendering state, such as disabling buttons while submitting or showing field errors from `submitResult` (§6, §7) |
 
 ---
 

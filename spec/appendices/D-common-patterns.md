@@ -9,7 +9,9 @@
   onOpenChange={setShowSettings}
   onSubmit={handleSettingsSubmit}
 >
-  <!-- Form content -->
+  <FormContainerContent>
+    {/* Form fields go here */}
+  </FormContainerContent>
 </FormContainer>
 ```
 
@@ -23,7 +25,9 @@
   onOpenChange={setShowProfile}
   onSubmit={handleProfileSubmit}
 >
-  <!-- Profile form -->
+  <FormContainerContent>
+    {/* Profile form fields go here */}
+  </FormContainerContent>
 </FormContainer>
 ```
 
@@ -38,8 +42,11 @@
   closeOnSuccess={false}
   lazy={true}
 >
-  <FormHeader>Filter Results</FormHeader>
-  <FormBody>
+  <template #header>
+    Filter Results
+  </template>
+  
+  <FormContainerContent>
     <select name="category">
       <option value="">All Categories</option>
       <option value="electronics">Electronics</option>
@@ -47,13 +54,15 @@
     </select>
     <input name="minPrice" type="number" placeholder="Min Price" />
     <input name="maxPrice" type="number" placeholder="Max Price" />
-  </FormBody>
-  <FormFooter>
+  </FormContainerContent>
+
+  <template #footer>
     <button type="submit">Apply Filters</button>
     <button type="button" onClick={handleClearFilters}>
       Clear All
     </button>
-  </FormFooter>
+  </template>
+   
 </FormContainer>
 ```
 
@@ -67,16 +76,18 @@
   onSubmit={handleSaveChanges}
   preventCloseWhenDirty={true}
 >
-  <FormBody>
+  <FormContainerContent>
     <input name="title" defaultValue={item.title} />
     <textarea name="description" defaultValue={item.description} />
-  </FormBody>
-  <FormFooter>
+  </FormContainerContent>
+
+  <template #footer>
     <button type="submit">Save</button>
     <button type="button" onClick={() => setIsEditing(false)}>
       Cancel
     </button>
-  </FormFooter>
+  </template>
+
 </FormContainer>
 ```
 
@@ -90,16 +101,21 @@
   onSubmit={handleQuickSubmit}
   closeOnSuccess={true}
 >
-  <FormHeader>Quick Add</FormHeader>
-  <FormBody>
+  <template #header>
+    Quick Add
+  </template>
+
+  <FormContainerContent>
     <input name="name" placeholder="Enter name" autoFocus />
-  </FormBody>
-  <FormFooter>
+  </FormContainerContent>
+
+  <template #footer>
     <button type="submit">Add</button>
     <button type="button" onClick={() => setShowQuickAction(false)}>
       Cancel
     </button>
-  </FormFooter>
+  </template>
+  
 </FormContainer>
 ```
 
@@ -123,9 +139,11 @@ const MyFormContainer = ({ onSubmit }) => {
   
   return (
     <FormContainer onSubmit={handleProtocolSubmit}>
-      <form ref={formRef}>
-        {/* Your form fields */}
-      </form>
+      <FormContainerContent>
+        <form ref={formRef}>
+          {/* Your form fields */}
+        </form>
+      </FormContainerContent>
     </FormContainer>
   )
 }

@@ -1,0 +1,4 @@
+- Always execute Bash `.sh` files using the `bash` command. For example, to run `scripts/setup-plan.sh`, use: `bash ./scripts/setup-plan.sh`.
+- Always use powershell commands one command at a time.
+- The source code is in the `src` folder.
+- The tests are in the `tests` folder.

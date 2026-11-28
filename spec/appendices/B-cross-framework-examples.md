@@ -9,14 +9,22 @@
   onOpenChange={setShowSettings}
   onSubmit={handleSettingsSubmit}
   closeOnSuccess={true}
+  footerPlacement="outsideForm"
 >
-  <FormHeader>Application Settings</FormHeader>
-  <FormBody>
+  <template #header>
+    Application Settings
+  </template>
+  <FormContainerContent>
     <input name="theme" type="select" />
     <input name="language" type="select" />
     <input name="notifications" type="checkbox" />
-  </FormBody>
-  <FormFooter>
+  </FormContainerContent>
+  <template #footer="{ formId }">
+    <button type="submit" form={formId}>Save Settings</button>
+    <button type="button" onClick={() => setShowSettings(false)}>
+      Cancel
+    </button>
+  </template>
     <button type="submit">Save Settings</button>
     <button type="button" onClick={() => setShowSettings(false)}>
       Cancel
@@ -37,14 +45,21 @@
   preventCloseWhenDirty={true}
   onCloseStart={handleUnsavedChanges}
 >
-  <FormHeader>Edit Profile</FormHeader>
-  <FormBody>
+  <template #header>
+    Edit Profile
+  </template>
+  <FormContainerContent>
     <input name="firstName" />
     <input name="lastName" />
     <input name="email" type="email" />
     <textarea name="bio" />
-  </FormBody>
-  <FormFooter>
+  </FormContainerContent>
+  <template #footer>
+    <button type="submit">Update Profile</button>
+    <button type="button" onClick={() => setShowProfile(false)}>
+      Cancel
+    </button>
+  </template>
     <button type="submit">Update Profile</button>
     <button type="button" onClick={() => setShowProfile(false)}>
       Cancel
@@ -64,8 +79,10 @@
   closeOnSuccess={false}
   lazy={true}
 >
-  <FormHeader>Filter Results</FormHeader>
-  <FormBody>
+  <template #header>
+    Filter Results
+  </template>
+  <FormContainerContent>
     <select name="category">
       <option value="">All Categories</option>
       <option value="electronics">Electronics</option>
@@ -73,8 +90,13 @@
     </select>
     <input name="minPrice" type="number" placeholder="Min Price" />
     <input name="maxPrice" type="number" placeholder="Max Price" />
-  </FormBody>
-  <FormFooter>
+  </FormContainerContent>
+  <template #footer>
+    <button type="submit">Apply Filters</button>
+    <button type="button" onClick={handleClearFilters}>
+      Clear All
+    </button>
+  </template>
     <button type="submit">Apply Filters</button>
     <button type="button" onClick={handleClearFilters}>
       Clear All
@@ -83,7 +105,7 @@
 </FormContainer>
 ```
 
-### Inline Edit Form
+### Inline Edit Form (Default Header/Footer, Dedicated Content Component)
 
 ```typescript
 <FormContainer
@@ -94,16 +116,12 @@
   preventCloseWhenDirty={true}
   onCloseStart={confirmDiscardChanges}
 >
-  <FormBody>
+  {/* No header slot provided: default header will be rendered */}
+  <FormContainerContent>
     <input name="title" defaultValue={item.title} />
     <textarea name="description" defaultValue={item.description} />
-  </FormBody>
-  <FormFooter>
-    <button type="submit">Save</button>
-    <button type="button" onClick={() => setIsEditing(false)}>
-      Cancel
-    </button>
-  </FormFooter>
+  </FormContainerContent>
+  {/* No footer slot provided: default Save/Cancel buttons will be rendered in correct order */}
 </FormContainer>
 ```
 
@@ -118,11 +136,18 @@
   onSubmit={handleQuickSubmit}
   closeOnSuccess={true}
 >
-  <FormHeader>Quick Add</FormHeader>
-  <FormBody>
+  <template #header>
+    Quick Add
+  </template>
+  <FormContainerContent>
     <input name="name" placeholder="Enter name" autoFocus />
-  </FormBody>
-  <FormFooter>
+  </FormContainerContent>
+  <template #footer>
+    <button type="submit">Add</button>
+    <button type="button" onClick={() => setShowQuickAction(false)}>
+      Cancel
+    </button>
+  </template>
     <button type="submit">Add</button>
     <button type="button" onClick={() => setShowQuickAction(false)}>
       Cancel
