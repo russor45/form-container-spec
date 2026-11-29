@@ -344,13 +344,15 @@ export function useFormContainer(props: ResolvedProps) {
     }
   }, [issue, mobilePosition])
   const wasPositioned = useRef(positioned)
+  // As rendered: by the time effects run, an `open` that changed along with the position is applied.
+  const wasShown = snapshot.state !== 'closed'
   useEffect(() => {
     if (wasPositioned.current === positioned) return
     wasPositioned.current = positioned
-    if (snapshot.state !== 'closed') {
+    if (wasShown) {
       devWarn('Changing between inline and positioned while open remounts the form and loses its values.')
     }
-  }, [positioned, snapshot])
+  }, [positioned, wasShown])
   const hasContent = props.children !== undefined
   useEffect(() => {
     if (!hasContent) devWarn('FormContainer needs a content slot (children).')
