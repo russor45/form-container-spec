@@ -18,99 +18,87 @@
       ],
       "files": [
         {
+          "path": "src/components/base/form-container/ContainerRegions.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/DefaultFooter.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/DefaultHeader.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/DefaultNotifications.vue",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/DialogIds.vue",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/base/form-container/FormContainer.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/ContainerRegions.vue",
+          "path": "src/components/base/form-container/FormContainerContent.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/DefaultFooter.vue",
+          "path": "src/components/base/form-container/FormContainerDescription.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/DefaultHeader.vue",
+          "path": "src/components/base/form-container/FormContainerForm.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/DefaultNotifications.vue",
+          "path": "src/components/base/form-container/FormContainerTitle.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/DialogIds.vue",
+          "path": "src/components/base/form-container/InlineShell.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/FormContainerContent.vue",
+          "path": "src/components/base/form-container/PositionedShell.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/FormContainerDescription.vue",
+          "path": "src/components/base/form-container/SurfaceLifetime.vue",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/FormContainerForm.vue",
+          "path": "src/components/base/form-container/context.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/FormContainerTitle.vue",
+          "path": "src/components/base/form-container/dev.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/InlineShell.vue",
+          "path": "src/components/base/form-container/devChecks.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/PositionedShell.vue",
+          "path": "src/components/base/form-container/dirtyNotifier.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/SurfaceLifetime.vue",
+          "path": "src/components/base/form-container/fieldMessages.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/components/positionVariants.ts",
+          "path": "src/components/base/form-container/focus.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/core/dev.ts",
+          "path": "src/components/base/form-container/formValues.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/core/devChecks.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/dirtyNotifier.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/fieldMessages.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/focus.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/formValues.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/ids.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/labels.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/machine.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/core/positions.ts",
+          "path": "src/components/base/form-container/ids.ts",
           "type": "registry:component"
         },
         {
@@ -118,23 +106,35 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/state/context.ts",
+          "path": "src/components/base/form-container/labels.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/state/useFormContainer.ts",
+          "path": "src/components/base/form-container/machine.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/state/useMobileViewport.ts",
+          "path": "src/components/base/form-container/positionVariants.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/state/useScrollableTabStop.ts",
+          "path": "src/components/base/form-container/positions.ts",
           "type": "registry:component"
         },
         {
           "path": "src/components/base/form-container/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/useFormContainer.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/useMobileViewport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/useScrollableTabStop.ts",
           "type": "registry:component"
         }
       ]

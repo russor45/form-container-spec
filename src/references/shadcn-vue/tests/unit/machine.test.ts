@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { FormEntries } from '../../src/components/base/form-container/core/formValues.js'
-import { createFormContainerMachine } from '../../src/components/base/form-container/core/machine.js'
+import type { FormEntries } from '../../src/components/base/form-container/formValues.js'
+import { createFormContainerMachine } from '../../src/components/base/form-container/machine.js'
 import type { CloseRequestReason, FormValues } from '../../src/components/base/form-container/types.js'
 
 function deferred<T>() {

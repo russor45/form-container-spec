@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { computed, type ComponentPublicInstance, type HTMLAttributes } from 'vue'
-import { useInternals } from '../state/context.js'
+import { useInternals } from './context.js'
 import FormContainerForm from './FormContainerForm.vue'
 
 withDefaults(defineProps<{ contentClass?: HTMLAttributes['class'] }>(), { contentClass: undefined })

@@ -4,8 +4,8 @@ import {
   POSITIONS,
   isPosition,
   resolveEffectivePosition,
-} from '../../src/components/base/form-container/core/positions.js'
-import { DEFAULT_LABELS, resolveLabels } from '../../src/components/base/form-container/core/labels.js'
+} from '../../src/components/base/form-container/positions.js'
+import { DEFAULT_LABELS, resolveLabels } from '../../src/components/base/form-container/labels.js'
 
 describe('positions', () => {
   it('accepts exactly the six protocol positions', () => {

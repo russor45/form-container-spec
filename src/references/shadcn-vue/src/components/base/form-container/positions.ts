@@ -1,4 +1,4 @@
-import type { Position } from '../types.js'
+import type { Position } from './types.js'
 
 export const POSITIONS = ['center', 'left', 'right', 'top', 'bottom', 'inline'] as const satisfies readonly Position[]
 

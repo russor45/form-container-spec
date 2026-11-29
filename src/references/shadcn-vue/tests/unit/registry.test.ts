@@ -49,13 +49,12 @@ describe('registry item form-container', () => {
     }
   })
 
-  // The CLI (2.9.0) reads a folder named after one of the consumer's aliases as that alias, and
-  // writes its files to the root of the components directory.
-  it('has no folder that the CLI would mistake for an alias', () => {
-    const reserved = ['composables', 'lib', 'utils', 'ui']
+  // The CLI (2.9.0) rebuilds each path from the consumer's aliases. With subfolders it scatters the
+  // files (for `~/` or relocated aliases, and for a folder named like an alias), which breaks the
+  // relative imports between them. One folder is kept together under every setup.
+  it('keeps every file in one folder, so the CLI cannot scatter them', () => {
     for (const file of item.files) {
-      const folders = file.path.replace('src/components/base/form-container/', '').split('/').slice(0, -1)
-      expect(folders.filter((folder) => reserved.includes(folder)), file.path).toEqual([])
+      expect(file.path.replace('src/components/base/form-container/', ''), file.path).not.toContain('/')
     }
   })
 

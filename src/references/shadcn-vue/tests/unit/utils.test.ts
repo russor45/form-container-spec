@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { devWarn } from '../../src/components/base/form-container/core/dev.js'
+import { devWarn } from '../../src/components/base/form-container/dev.js'
 import { cn } from '../../src/lib/utils.js'
 
 describe('cn', () => {

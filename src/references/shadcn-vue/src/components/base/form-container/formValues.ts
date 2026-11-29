@@ -1,4 +1,4 @@
-import type { FormValues } from '../types.js'
+import type { FormValues } from './types.js'
 
 export type FormEntries = Array<[string, FormDataEntryValue]>
 

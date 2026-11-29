@@ -10,7 +10,7 @@ import type {
   ContainerState,
   FormValues,
   SubmitResult,
-} from '../types.js'
+} from './types.js'
 import { createDirtyNotifier } from './dirtyNotifier.js'
 import { toSubmitData, valuesEqual, type FormEntries } from './formValues.js'
 
