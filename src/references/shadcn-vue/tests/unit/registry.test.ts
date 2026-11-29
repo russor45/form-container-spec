@@ -59,6 +59,12 @@ describe('registry item form-container', () => {
     }
   })
 
+  // The button also asks for `reka-ui`. The CLI only merges identical requests, and `pnpm add`
+  // given one package twice writes version ranges onto the wrong packages of the consumer.
+  it('requests reka-ui the same way the button does', () => {
+    expect(item.dependencies.filter((d) => d.startsWith('reka-ui'))).toEqual(['reka-ui'])
+  })
+
   it('declares the button it depends on', () => {
     expect(item.registryDependencies).toEqual(['button'])
   })

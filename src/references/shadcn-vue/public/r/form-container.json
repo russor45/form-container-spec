@@ -4,7 +4,7 @@
   "title": "Form Container",
   "description": "A form in a modal, sheet, drawer or inline, implementing Form Container Protocol v0.2.0.",
   "dependencies": [
-    "reka-ui@^2.5.0",
+    "reka-ui",
     "class-variance-authority",
     "@lucide/vue"
   ],

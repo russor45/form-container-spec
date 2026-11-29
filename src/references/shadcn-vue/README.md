@@ -16,7 +16,7 @@ pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-co
 A local path to [`public/r/form-container.json`](public/r/form-container.json) works in place of the URL.
 
 - The source is copied into `src/components/base/form-container/` and is yours from then on. Import from `@/components/base/form-container`.
-- The item installs `reka-ui`, `class-variance-authority`, `@lucide/vue` and the shadcn `button` component.
+- The item installs `reka-ui` (2.5 or later is required), `class-variance-authority`, `@lucide/vue` and the shadcn `button` component.
 - Tailwind generates the classes because the source is in your project. The component uses [`tw-animate-css`](https://github.com/Wombosvideo/tw-animate-css) for transitions and the shadcn color tokens (`background`, `foreground`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`); [`playground/styles.css`](playground/styles.css) is a complete example.
 
 ## Usage
