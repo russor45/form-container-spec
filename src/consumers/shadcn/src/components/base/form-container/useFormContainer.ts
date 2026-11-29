@@ -1,0 +1,401 @@
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useInsertionEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
+import type { FormContainerInternals, FormContainerWiring, RegionName } from './context'
+import { devWarn, isDev } from './dev'
+import { checkConsumerMarkup } from './devChecks'
+import { getAutofocusTarget, getInitialFocusTarget } from './focus'
+import { collectFormValues } from './formValues'
+import { claimId } from './ids'
+import { resolveLabels } from './labels'
+import { createFormContainerMachine } from './machine'
+import { isPosition, resolveEffectivePosition } from './positions'
+import { createSnapshotStore } from './store'
+import type { FormContainerHandle, FormContainerProps, FormContainerSlotProps, Position } from './types'
+import { useMobileViewport } from './useMobileViewport'
+
+type OptionalWithDefault =
+  | 'footerPlacement'
+  | 'closeOnSuccess'
+  | 'preventCloseWhenDirty'
+  | 'debounceMs'
+  | 'titleLevel'
+  | 'mobileBreakpoint'
+
+export type ResolvedProps = FormContainerProps & Required<Pick<FormContainerProps, OptionalWithDefault>>
+
+/** What the imperative parts need from the last committed render. */
+interface View {
+  effectivePosition: Position
+  formId: string
+  titleId: string
+}
+
+/**
+ * Everything that lives as long as the component does, outside React's render cycle.
+ * `props` and `view` are replaced after each commit.
+ */
+function createController(initialProps: ResolvedProps, initialView: View, requestRender: (tick: number) => void) {
+  let props = initialProps
+  let view = initialView
+  const store = createSnapshotStore()
+  const { snapshot } = store
+
+  // ── Scheduling ───────────────────────────────────────────────────────
+  // A task runs after the commit that renders its tick. The tick is a state update made in the
+  // same context as the consumer's own pending updates, so that commit includes them (§8, #8).
+  let requested = 0
+  let queue: Array<{ tick: number; run: () => void }> = []
+
+  function afterRender(run: () => void): void {
+    queue.push({ tick: ++requested, run })
+    requestRender(requested)
+  }
+
+  function drain(rendered: number): void {
+    const due = queue.filter((task) => task.tick <= rendered)
+    if (!due.length) return
+    queue = queue.filter((task) => task.tick > rendered)
+    for (const task of due) task.run()
+  }
+
+  // ── DOM elements ─────────────────────────────────────────────────────
+  let form: HTMLFormElement | null = null
+  let formOpening = 0
+  const regions: Record<RegionName, HTMLElement | null> = { header: null, content: null, footer: null }
+  /** The dialog (positioned) or wrapper (inline) that holds the regions. */
+  const containerElement = (): HTMLElement | null => form?.parentElement ?? null
+
+  let pendingReady: { openingId: number; run: () => void } | null = null
+
+  function runWhenReady(): void {
+    if (!pendingReady || !form || formOpening !== pendingReady.openingId) return
+    const { run } = pendingReady
+    pendingReady = null
+    afterRender(run)
+  }
+
+  function moveFocus(): void {
+    const container = containerElement()
+    if (!container) return
+    // React's `autoFocus` has already focused its element while committing.
+    const active = document.activeElement
+    if (active !== container && container.contains(active)) return
+    if (view.effectivePosition === 'inline') {
+      // Inline forms never take focus, except for an element the consumer marked `autofocus`.
+      if (regions.content) getAutofocusTarget(regions.content)?.focus()
+      return
+    }
+    const target = getInitialFocusTarget(container, regions.content)
+    target.focus()
+    if (document.activeElement !== target) container.focus()
+  }
+
+  function runDevChecks(): void {
+    if (!isDev()) return
+    checkConsumerMarkup({
+      ...regions,
+      form,
+      titleId: view.titleId,
+      hasHeaderSlot: props.header !== undefined,
+    })
+  }
+
+  // ── Lifecycle (§8) ───────────────────────────────────────────────────
+  const machine = createFormContainerMachine(
+    {
+      emitOpenChange: (reason) => props.onOpenChange(false, { reason }),
+      emitDirtyChange: (isDirty) => props.onDirtyChange?.(isDirty),
+      emitCloseComplete: () => props.onCloseComplete?.(),
+      callOnSubmit: (data) => props.onSubmit(data),
+      closeStartHandler: () => props.onCloseStart,
+      captureValues: () => (form ? collectFormValues(form) : null),
+      afterRender,
+      whenContentReady: (run) => {
+        pendingReady = {
+          openingId: snapshot.openingId,
+          run: () => {
+            run()
+            runDevChecks()
+          },
+        }
+        // A form from this opening may already be in place.
+        runWhenReady()
+      },
+      moveFocus,
+    },
+    {
+      closeOnSuccess: () => props.closeOnSuccess,
+      preventCloseWhenDirty: () => props.preventCloseWhenDirty,
+      debounceMs: () => props.debounceMs,
+      genericError: () => resolveLabels(props.labels).genericError,
+    },
+    snapshot,
+  )
+  // Before the first render, so that it (and server rendering) already sees an open container.
+  machine.mount(initialProps.open)
+
+  // ── The exit transition (#12) ────────────────────────────────────────
+  /** Whether a positioned surface is rendered, and will therefore report the end of its exit. */
+  let surfaceMounted = false
+
+  function setSurfaceMounted(mounted: boolean): void {
+    surfaceMounted = mounted
+    if (!mounted) afterRender(() => machine.exitComplete())
+  }
+
+  function setOpen(open: boolean): void {
+    machine.setOpen(open)
+    if (open) return
+    // Inline has no exit transition, and a surface that never rendered has none to finish.
+    afterRender(() => {
+      if (!surfaceMounted) machine.exitComplete()
+    })
+  }
+
+  // ── Editing during submission (§8) ───────────────────────────────────
+  let focusToRestore: HTMLElement | null = null
+
+  function handleSubmit(event: Event): void {
+    if (event.target !== event.currentTarget) return
+    // Cancel the native submission in every state (§8, Native Submission).
+    event.preventDefault()
+    const active = document.activeElement
+    if (!machine.submit() || snapshot.state !== 'submitting') return
+    // The content is not inert until the next render, so focus can still be moved out of it first.
+    if (active instanceof HTMLElement && regions.content?.contains(active)) {
+      focusToRestore = active
+      containerElement()?.focus()
+    }
+  }
+
+  /** Called after a commit; restores focus once the content is no longer inert. */
+  function restoreFocus(): void {
+    if (!focusToRestore || snapshot.state === 'submitting') return
+    const target = focusToRestore
+    focusToRestore = null
+    if (snapshot.state !== 'idle' || !target.isConnected) return
+    const active = document.activeElement
+    // Leave focus alone if the user moved it while waiting.
+    if (active === containerElement() || active === document.body) target.focus()
+  }
+
+  // ── Values ───────────────────────────────────────────────────────────
+  const handled = new WeakSet<Event>()
+
+  function handleValueChange(event: Event): void {
+    // A render during the event, before React's `onChange`, would overwrite the edit in a
+    // controlled field. `isDirty` is current at once; React hears of it after the event.
+    store.defer(() => machine.updateDirty())
+    // React puts a controlled field back after the event if the consumer did not accept the edit.
+    if (handled.has(event)) return
+    handled.add(event)
+    setTimeout(() => machine.updateDirty(), 0)
+  }
+
+  function handleReset(): void {
+    const opening = snapshot.openingId
+    // The event fires before values are restored, so read them in a later task.
+    setTimeout(() => {
+      if (snapshot.openingId === opening) machine.updateDirty()
+    }, 0)
+  }
+
+  // ── State exposed to the consumer (§7) ───────────────────────────────
+  const resetDirtyBaseline = (): void => machine.resetDirtyBaseline()
+  const requestClose: FormContainerSlotProps['requestClose'] = (reason) => machine.requestClose(reason)
+
+  const handle: FormContainerHandle = {
+    get isDirty() {
+      return snapshot.isDirty
+    },
+    get isSubmitting() {
+      return snapshot.isSubmitting
+    },
+    get submitResult() {
+      return snapshot.submitResult
+    },
+    get state() {
+      return snapshot.state
+    },
+    get effectivePosition() {
+      return view.effectivePosition
+    },
+    get formId() {
+      return view.formId
+    },
+    get titleId() {
+      return view.titleId
+    },
+    resetDirtyBaseline,
+    requestClose,
+  }
+
+  const wiring: Omit<FormContainerWiring, 'registerDescription'> = {
+    getForm: () => form,
+    setForm(element, openingId) {
+      form = element
+      formOpening = openingId
+      runWhenReady()
+    },
+    unsetForm(element) {
+      if (form === element) form = null
+    },
+    setRegion(name, element) {
+      regions[name] = element
+    },
+    handleSubmit,
+    handleValueChange,
+    handleReset,
+  }
+
+  return {
+    store,
+    machine,
+    handle,
+    wiring,
+    drain,
+    setOpen,
+    setSurfaceMounted,
+    restoreFocus,
+    resetDirtyBaseline,
+    requestClose,
+    commit(nextProps: ResolvedProps, nextView: View): void {
+      props = nextProps
+      view = nextView
+    },
+  }
+}
+
+/** Ids unique within the document (§8.1). A suffix is only needed when two React roots collide. */
+function useUniqueId(): string {
+  const base = useId()
+  const [claimed, setClaimed] = useState(base)
+  // Claimed in an effect: a claim made while rendering would leak under StrictMode.
+  useLayoutEffect(() => {
+    const claim = claimId(base)
+    setClaimed(claim.id)
+    return claim.release
+  }, [base])
+  return claimed
+}
+
+export function useFormContainer(props: ResolvedProps) {
+  const id = useUniqueId()
+  const formId = `${id}-form`
+  const titleId = `${id}-title`
+  const descriptionId = `${id}-description`
+
+  const labels = useMemo(() => resolveLabels(props.labels), [props.labels])
+  const title = props.title?.trim() ? props.title : labels.title
+
+  // ── Position (§3, §5) ────────────────────────────────────────────────
+  const [lastPosition, setLastPosition] = useState<Position>(() =>
+    isPosition(props.position) ? props.position : 'center')
+  if (isPosition(props.position) && props.position !== lastPosition) setLastPosition(props.position)
+  const position = isPosition(props.position) ? props.position : lastPosition
+  const isMobile = useMobileViewport(props.mobileBreakpoint)
+  const { effective: effectivePosition, issue } = resolveEffectivePosition(position, props.mobilePosition, isMobile)
+  const positioned = effectivePosition !== 'inline'
+
+  // ── Controller ───────────────────────────────────────────────────────
+  const view: View = { effectivePosition, formId, titleId }
+  const [tick, setTick] = useState(0)
+  const [controller] = useState(() => createController(props, view, setTick))
+  const { snapshot } = controller.store
+  useSyncExternalStore(controller.store.subscribe, controller.store.getVersion, controller.store.getVersion)
+  useInsertionEffect(() => controller.commit(props, view))
+  useImperativeHandle(props.ref, () => controller.handle, [controller])
+
+  // The order of these effects matters: re-arm, then apply `open`, then run what is waiting.
+  useLayoutEffect(() => {
+    // `mount(false)` only re-arms the machine after StrictMode's trial unmount.
+    controller.machine.mount(false)
+    return () => controller.machine.unmount()
+  }, [controller])
+  useLayoutEffect(() => controller.setOpen(props.open), [controller, props.open])
+  useLayoutEffect(() => controller.restoreFocus())
+  // A passive effect, so that the effects of the content (such as the focus trap) are in place first.
+  useEffect(() => controller.drain(tick))
+
+  // ── Warnings ─────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!isPosition(props.position)) devWarn(`Invalid position "${String(props.position)}"; it is ignored.`)
+  }, [props.position])
+  const mobilePosition = props.mobilePosition
+  useEffect(() => {
+    if (issue === 'mixed') {
+      devWarn('position and mobilePosition mix inline with a positioned value; the default mapping is used.')
+    } else if (issue === 'invalid-mobile') {
+      devWarn(`Invalid mobilePosition "${String(mobilePosition)}"; the default mapping is used.`)
+    }
+  }, [issue, mobilePosition])
+  const wasPositioned = useRef(positioned)
+  useEffect(() => {
+    if (wasPositioned.current === positioned) return
+    wasPositioned.current = positioned
+    if (snapshot.state !== 'closed') {
+      devWarn('Changing between inline and positioned while open remounts the form and loses its values.')
+    }
+  }, [positioned, snapshot])
+  const hasContent = props.children !== undefined
+  useEffect(() => {
+    if (!hasContent) devWarn('FormContainer needs a content slot (children).')
+  }, [hasContent])
+
+  // ── Context ──────────────────────────────────────────────────────────
+  const [descriptions, setDescriptions] = useState(0)
+  const [wiring] = useState<FormContainerWiring>(() => ({
+    ...controller.wiring,
+    registerDescription() {
+      setDescriptions((count) => count + 1)
+      return () => setDescriptions((count) => count - 1)
+    },
+  }))
+
+  const { isDirty, isSubmitting, submitResult, state, openingId } = snapshot
+  const { resetDirtyBaseline, requestClose } = controller
+  const slotProps = useMemo<FormContainerSlotProps>(
+    () => ({
+      formId,
+      titleId,
+      descriptionId,
+      isDirty,
+      isSubmitting,
+      submitResult,
+      resetDirtyBaseline,
+      requestClose,
+    }),
+    [formId, titleId, descriptionId, isDirty, isSubmitting, submitResult, resetDirtyBaseline, requestClose],
+  )
+
+  const internals: FormContainerInternals = {
+    labels,
+    title,
+    description: props.description,
+    titleLevel: props.titleLevel,
+    positioned,
+    footerPlacement: props.footerPlacement,
+    locked: state === 'submitting',
+    openingId,
+    hasDescription: descriptions > 0,
+    wiring,
+  }
+
+  return {
+    slotProps,
+    internals,
+    effectivePosition,
+    isOpen: state === 'idle' || state === 'submitting' || state === 'confirmingClose',
+    closeRequest: controller.machine.closeRequest,
+    setSurfaceMounted: controller.setSurfaceMounted,
+  }
+}

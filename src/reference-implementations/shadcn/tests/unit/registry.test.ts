@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 interface RegistryFile {
   path: string
   type: string
+  target: string
 }
 
 interface RegistryItem {
@@ -46,6 +47,13 @@ describe('registry item form-container', () => {
       for (const specifier of importsOf(join(root, file.path))) {
         if (!specifier.startsWith('.')) expect(allowed, `${file.path} imports ${specifier}`).toContain(specifier)
       }
+    }
+  })
+
+  // Without a target, the CLI (4.23.1) writes every file straight into the components directory.
+  it('targets one folder under the consumer components alias', () => {
+    for (const file of item.files) {
+      expect(file.target).toBe(file.path.replace('src/components/', '@components/'))
     }
   })
 

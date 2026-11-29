@@ -17,7 +17,7 @@ pnpm dlx shadcn@4.23.1 add https://raw.githubusercontent.com/russor45/form-conta
 
 A local path to [`public/r/form-container.json`](public/r/form-container.json) works in place of the URL.
 
-- The source is copied into your components directory, under `form-container/`, and is yours from then on. With the default `components` alias, import from `@/components/base/form-container`.
+- The source is copied into `base/form-container/` under your `components` alias, and is yours from then on. With the default alias, import from `@/components/base/form-container`.
 - The item installs `radix-ui`, `class-variance-authority`, `lucide-react` and the shadcn `button` component.
 - The component imports `cn` from `@/lib/utils`, the usual shadcn helper. If your project has none, add it.
 - Tailwind generates the classes because the source is in your project. The component uses [`tw-animate-css`](https://github.com/Wombosvideo/tw-animate-css) for transitions and the shadcn color tokens (`background`, `foreground`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`); [`playground/styles.css`](playground/styles.css) is a complete example.
