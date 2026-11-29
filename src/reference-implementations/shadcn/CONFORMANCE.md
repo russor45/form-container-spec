@@ -39,6 +39,8 @@ The edge positions are overlays, so the tests for non-blocking rendering are ski
 ## Interpretations
 
 - **When rendered slot data changes.** After a value changes, the `ref` handle shows the new `isDirty` at once. Render props and `useFormContainerContext()` receive it in the next task, because a render during the event would overwrite the user's edit in a controlled field.
+- **When the content has rendered.** The dirty baseline is captured, and focus moved, one task after the content appears, so that controls that fill in over several renders (such as a Radix `Select`) are included.
+- **Hidden trees.** While React hides a mounted container (`<Activity>`, Suspense), answers from `onSubmit` and `onCloseStart` wait, and apply when it is shown again.
 - **Toggling `open` within one batch** is not observed: React applies only the final value.
 - **`onDirtyChange` across openings.** The baseline capture at opening counts as a recapture (§8, Dirty Tracking). A consumer that closed a dirty container receives `false` when it next opens.
 - **Dirty tracking before the first capture.** `isDirty` is `false` until the content of the opening has rendered. Content that renders later, such as a lazily loaded component, needs `resetDirtyBaseline()`.

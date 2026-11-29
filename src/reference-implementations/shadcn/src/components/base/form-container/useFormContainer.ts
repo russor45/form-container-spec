@@ -68,6 +68,21 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     for (const task of due) task.run()
   }
 
+  // ── Hidden trees ─────────────────────────────────────────────────────
+  // React also runs effect cleanups when it only hides a tree (`<Activity>`, Suspense). Answers
+  // from the consumer that arrive then wait until the tree is shown; after a real unmount they
+  // wait for ever, which has no effect.
+  let shown = false
+  let waiting: Array<() => void> = []
+
+  const untilShown = (): Promise<void> =>
+    shown ? Promise.resolve() : new Promise((resolve) => void waiting.push(resolve))
+
+  function holdWhileHidden<T>(answer: T): T | Promise<unknown> {
+    const isThenable = typeof (answer as { then?: unknown } | null | undefined)?.then === 'function'
+    return isThenable ? Promise.resolve(answer).finally(untilShown) : answer
+  }
+
   // ── DOM elements ─────────────────────────────────────────────────────
   let form: HTMLFormElement | null = null
   let formOpening = 0
@@ -116,8 +131,11 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
       emitOpenChange: (reason) => props.onOpenChange(false, { reason }),
       emitDirtyChange: (isDirty) => props.onDirtyChange?.(isDirty),
       emitCloseComplete: () => props.onCloseComplete?.(),
-      callOnSubmit: (data) => props.onSubmit(data),
-      closeStartHandler: () => props.onCloseStart,
+      callOnSubmit: (data) => holdWhileHidden(props.onSubmit(data)),
+      closeStartHandler: () => {
+        const ask = props.onCloseStart
+        return ask && ((reason) => holdWhileHidden(ask(reason)))
+      },
       captureValues: () => (form ? collectFormValues(form) : null),
       afterRender,
       whenContentReady: (run) => {
@@ -273,6 +291,17 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     restoreFocus,
     resetDirtyBaseline,
     requestClose,
+    /** The component's effects are running: on mount, and again whenever it is shown. */
+    attach(): void {
+      shown = true
+      // `mount(false)` only re-arms the machine after a trial unmount or after being hidden.
+      machine.mount(false)
+      for (const resume of waiting.splice(0)) resume()
+    },
+    detach(): void {
+      shown = false
+      machine.unmount()
+    },
     commit(nextProps: ResolvedProps, nextView: View): void {
       props = nextProps
       view = nextView
@@ -322,9 +351,8 @@ export function useFormContainer(props: ResolvedProps) {
 
   // The order of these effects matters: re-arm, then apply `open`, then run what is waiting.
   useLayoutEffect(() => {
-    // `mount(false)` only re-arms the machine after StrictMode's trial unmount.
-    controller.machine.mount(false)
-    return () => controller.machine.unmount()
+    controller.attach()
+    return controller.detach
   }, [controller])
   useLayoutEffect(() => controller.setOpen(props.open), [controller, props.open])
   useLayoutEffect(() => controller.restoreFocus())
