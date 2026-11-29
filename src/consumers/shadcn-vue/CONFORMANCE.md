@@ -7,6 +7,7 @@ Each row names a test file under `tests/` and test titles in it. A title with `%
 | § | Level | Requirement | Test |
 | --- | --- | --- | --- |
 | 6 | MUST | A `notifications` slot, with the fields, presents every message as text | `component/signup.test.ts` — "shows a mismatch next to the confirm field", "shows a server error for a field next to that field", "shows global messages in the notifications region", "shows a message for %s" |
+| 6 | SHOULD | With a custom `notifications` slot, tell assistive technologies when a submission fails or is blocked | `component/signup.test.ts` — "announces that fields need attention when no other message does", "shows global messages in the notifications region", "shows a message for %s" |
 | 6 | SHOULD | Catch your own exceptions and return specific messages | `unit/submit.test.ts` — "maps an ApiError on a field to a field message", "maps an unknown failure to a connection message without its text"; `component/settings.test.ts` — "shows a server failure as text" |
 | 8 | SHOULD | Reset values you hold before the next opening | `component/record.test.ts` — "starts from the server values on every opening, not the draft" |
 | 8 | SHOULD | Change values from script through the API or events | `component/record.test.ts` — "is clean again once an edit is changed back to the loaded value". User edits reach the form as input events; the only script change, loading a record, is followed by `resetDirtyBaseline()`. |

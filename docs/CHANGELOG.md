@@ -11,7 +11,10 @@ All notable changes to the Form Container Protocol will be documented in this fi
 - `CloseReason`, passed to `onOpenChange` (second argument) and to `onCloseStart`.
 - `submitResult` state (§7), and slot data (`formId`, `isDirty`, `isSubmitting`, `submitResult`) (§11).
 - Region structure (§8.1): a single `<form>` with an `id`, no landmark roles on regions, and a persistent notifications live region.
+- A provided slot that renders nothing is not absent, so no default replaces it (§8.1).
 - `footerPlacement` (`insideForm` | `outsideForm`).
+- A consumer SHOULD: with a custom `notifications` slot, tell assistive technologies when a submission fails or is blocked (§6).
+- Appendix D pattern for loading values after opening (informative).
 
 ### Changed
 - When `mobilePosition` is unset, the default mobile mapping now applies. Set `mobilePosition` equal to `position` to opt out.

@@ -261,6 +261,7 @@ In every case, implementations MUST expose the interpreted result as `submitResu
 
 - When the `notifications` slot is not provided, implementations MUST render the following as text in the notifications region (§8.1): for `error`, every message in `errors.global` and every message in `errors.fields`, each identified with its field (for example by the field's label, or by its name if no label is available); for `blocked`, `reason`.
 - Consumers that supply a `notifications` slot MUST present every such message as text, either in that slot or next to the field it belongs to.
+- Consumers that supply a `notifications` slot SHOULD ensure that assistive technologies are told when a submission results in `error` or `blocked`, including when every message is shown next to a field. For example, they can insert a short summary into the notifications region (§8.1) or move focus to the first invalid field.
 - Implementations MUST NOT call `retry` themselves. If an implementation presents a retry affordance, activating it MUST call `retry`.
 - The meaning of `allowOverride` is application-defined. Implementations MAY ignore it.
 
@@ -453,6 +454,7 @@ container element          dialog (positioned) or a wrapper element (inline)
 
 - Implementations MUST render the header region before the `<form>`. Within the `<form>`, the content and notifications regions MUST precede the footer region when `footerPlacement` is `insideForm`. When it is `outsideForm`, the footer region MUST follow the `<form>`.
 - Implementations SHOULD render the notifications region after the content region, as shown. They MAY render it before the content region instead, for example to show a status banner above the fields.
+- A slot is absent only when the consumer does not provide it. A provided slot that renders nothing is not absent, so implementations MUST NOT show the corresponding default in its place.
 - The `<form>` element MUST have an `id` that is unique within the document, referred to as `formId`.
 - The header, content, notifications, and footer regions MUST NOT be exposed as landmarks (for example `banner`, `main`, `region`, or `contentinfo`).
 - For inline containers, the labelled `<form>` is exposed as a `form` landmark. For positioned containers, the dialog is not a landmark, and the `<form>` inside it MUST NOT be given an accessible name, so that it is not exposed as one.

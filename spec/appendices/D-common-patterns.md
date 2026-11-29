@@ -129,6 +129,78 @@ The custom cancel button calls `requestClose`, so `preventCloseWhenDirty` applie
 </FormContainer>
 ```
 
+### Loading Values After Opening
+
+An edit form often opens before its values have arrived. This pattern keeps an unfinished load from being saved, and keeps `isDirty` accurate:
+
+1. On each opening, and when the record changes, clear the previous values.
+2. Until the values arrive, render no fields, disable the submit button, and return `blocked` from `onSubmit`.
+3. Ignore the answer to a load that has been superseded, and show a message if the load fails.
+4. Apply the values, then call `resetDirtyBaseline()` (protocol §8, Dirty Tracking).
+
+Rendering the fields only after the load also prevents the reset in step 4 from treating something the user typed in the meantime as unchanged.
+
+```tsx
+const EditItemForm = ({ itemId, open, onOpenChange, loadItem, saveItem }) => {
+  const containerRef = useRef(null)
+  const [item, setItem] = useState(null)
+  const [loadFailed, setLoadFailed] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    let superseded = false
+    setItem(null)
+    setLoadFailed(false)
+
+    loadItem(itemId).then(
+      (loaded) => {
+        if (superseded) return
+        setItem(loaded)
+        // The captured baseline includes the update above, even before it is rendered.
+        containerRef.current?.resetDirtyBaseline()
+      },
+      () => {
+        if (!superseded) setLoadFailed(true)
+      },
+    )
+
+    return () => {
+      superseded = true
+    }
+  }, [open, itemId])
+
+  const handleSubmit = (data) => {
+    if (!item) return { status: 'blocked', reason: 'The item has not loaded yet.' }
+    return saveItem(itemId, data)
+  }
+
+  return (
+    <FormContainer
+      ref={containerRef}
+      position="right"
+      title="Edit item"
+      open={open}
+      onOpenChange={onOpenChange}
+      onSubmit={handleSubmit}
+      footer={({ isSubmitting, requestClose }) => (
+        <>
+          <button type="submit" disabled={!item || isSubmitting}>Save</button>
+          <button type="button" onClick={() => requestClose('cancel')}>
+            Cancel
+          </button>
+        </>
+      )}
+    >
+      <FormContainerContent>
+        {loadFailed && <p role="alert">The item could not be loaded.</p>}
+        {!loadFailed && !item && <p>Loading…</p>}
+        {item && <label>Title <input name="title" defaultValue={item.title} /></label>}
+      </FormContainerContent>
+    </FormContainer>
+  )
+}
+```
+
 ### Native Constraint Validation
 
 The container renders the only `<form>` element, so do not nest another form inside it. Put constraint attributes directly on the fields. Unless the implementation sets `novalidate` on its form, the browser checks them before it dispatches `submit`, and `onSubmit` is not called while a field is invalid. Return an `error` result for checks that attributes cannot express.
