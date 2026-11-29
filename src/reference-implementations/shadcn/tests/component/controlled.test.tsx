@@ -1,9 +1,9 @@
-import { Checkbox } from 'radix-ui'
+import { Checkbox, Select } from 'radix-ui'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { useFormContainerContext } from '../../src/components/base/form-container/index.js'
-import { button, control, dialog, flush, mount, opened, query, sleep } from './harness.js'
+import { button, control, dialog, flush, form, mount, opened, query, sleep } from './harness.js'
 
 function Controlled({ accept = () => true }: { accept?: (value: string) => boolean }) {
   const [value, setValue] = useState('Ada')
@@ -130,6 +130,39 @@ describe('controlled fields', () => {
     await vi.waitFor(() => expect(t.api.isDirty).toBe(true))
     await userEvent.click(box)
     await vi.waitFor(() => expect(t.api.isDirty).toBe(false))
+  })
+})
+
+// Radix Select fills its hidden native select over several renders after the content appears.
+describe('values that appear a few renders after opening', () => {
+  const select = (
+    <Select.Root name="theme" defaultValue="light">
+      <Select.Trigger aria-label="Theme"><Select.Value /></Select.Trigger>
+      <Select.Portal>
+        <Select.Content>
+          <Select.Viewport>
+            <Select.Item value="light"><Select.ItemText>Light</Select.ItemText></Select.Item>
+          </Select.Viewport>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
+  )
+
+  it.each(['center', 'inline'] as const)('are part of the %s baseline', async (position) => {
+    const t = mount({ props: { position }, slots: { content: select } })
+    await opened(t)
+    await sleep(30)
+    expect(new FormData(form()).get('theme')).toBe('light')
+    form().dispatchEvent(new Event('input', { bubbles: true }))
+    expect(t.api.isDirty).toBe(false)
+
+    await t.rerender({ open: false })
+    await vi.waitFor(() => expect(t.api.state).toBe('closed'))
+    await t.rerender({ open: true })
+    await opened(t)
+    await sleep(30)
+    form().dispatchEvent(new Event('input', { bubbles: true }))
+    expect(t.api.isDirty).toBe(false)
   })
 })
 

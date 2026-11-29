@@ -123,9 +123,13 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
       whenContentReady: (run) => {
         pendingReady = {
           openingId: snapshot.openingId,
+          // A task later: some content fills in over a few renders after it appears, such as the
+          // native `<select>` of a Radix Select, and belongs in the baseline.
           run: () => {
-            run()
-            runDevChecks()
+            setTimeout(() => {
+              run()
+              runDevChecks()
+            }, 0)
           },
         }
         // A form from this opening may already be in place.
