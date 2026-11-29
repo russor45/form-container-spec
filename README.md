@@ -62,9 +62,13 @@ See appendices for migration guides, mental models, and implementation examples.
 
 ## 🧪 Implementations
 
-**Reference implementation:** [shadcn-vue registry item `form-container`](src/references/shadcn-vue)
+**[Reference implementations](src/reference-implementations)**, for library authors building a `FormContainer` and for application developers installing one:
 
-**Consumer example:** [shadcn-vue app](src/consumers/shadcn-vue), installed from the registry item
+- [shadcn-vue registry item `form-container`](src/reference-implementations/shadcn-vue)
+
+**Consumer examples**, for application developers using one:
+
+- [shadcn-vue app](src/consumers/shadcn-vue), installed from the registry item
 
 ---
 

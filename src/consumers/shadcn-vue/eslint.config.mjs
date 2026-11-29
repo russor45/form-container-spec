@@ -22,7 +22,7 @@ export default tseslint.config(
     rules: {
       'no-undef': 'off',
       // The application uses the copied component; it never reaches into the reference.
-      'no-restricted-imports': ['error', { patterns: ['**/references/**'] }],
+      'no-restricted-imports': ['error', { patterns: ['**/reference-implementations/**'] }],
       'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
       'vue/max-attributes-per-line': ['error', { singleline: 3, multiline: 3 }],
       'vue/singleline-html-element-content-newline': 'off',

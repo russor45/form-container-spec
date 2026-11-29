@@ -201,7 +201,7 @@ export const ComponentName = defineComponent({
 - No unused variables or imports (`@typescript-eslint/no-unused-vars`).
 - Use consistent formatting as defined in [`.prettierrc`](.prettierrc:1).
 - Limit attributes per line in Vue templates to 3 (`vue/max-attributes-per-line`).
-- Ignore linting for files in `src/references/shadcn-vue/src/components/ui` and its subfolders as per [`eslint.config.mjs`](eslint.config.mjs:1).
+- Ignore linting for files in `src/reference-implementations/shadcn-vue/src/components/ui` and its subfolders as per [`eslint.config.mjs`](eslint.config.mjs:1).
   - The reason for this is that these are ShadCN components, which are already linted and formatted according to their own standards.
 - Fix all lint errors before committing code.
   - Use `eslint --fix` to automatically fix linting issues where possible.

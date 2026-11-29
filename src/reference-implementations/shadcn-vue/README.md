@@ -5,12 +5,14 @@ A Vue 3 `FormContainer` that implements [Form Container Protocol](../../../spec/
 - [CONFORMANCE.md](CONFORMANCE.md) maps every implementation requirement to a test and lists the deviations.
 - `playground/` demonstrates every position and option.
 
+**Who this is for:** application developers who want to install the component, and library authors who want to see how the protocol can be implemented. Application developers can start at [Install](#install) and see the [consumer example](../../consumers/shadcn-vue). Library authors can start at [CONFORMANCE.md](CONFORMANCE.md). See [reference implementations](../README.md) for how the two roles differ.
+
 ## Install
 
 This is a [shadcn-vue registry](https://shadcn-vue.com/docs/registry) item, not an npm package. In a shadcn-vue project, run:
 
 ```bash
-pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/references/shadcn-vue/public/r/form-container.json
+pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/reference-implementations/shadcn-vue/public/r/form-container.json
 ```
 
 A local path to [`public/r/form-container.json`](public/r/form-container.json) works in place of the URL.

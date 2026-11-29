@@ -1,6 +1,6 @@
 # Form Container Protocol — shadcn-vue consumer example
 
-An application that **uses** a `FormContainer` implementing [Form Container Protocol](../../../spec/protocol.md) v0.2.0. The protocol places requirements on two sides: implementations and the applications that consume them. This example shows the application side; the [reference](../../references/shadcn-vue) shows the implementation side.
+An application that **uses** a `FormContainer` implementing [Form Container Protocol](../../../spec/protocol.md) v0.2.0. The protocol places requirements on two sides: implementations and the applications that consume them. This example shows the application side; the [reference](../../reference-implementations/shadcn-vue) shows the implementation side.
 
 [CONFORMANCE.md](CONFORMANCE.md) maps every consumer requirement to a test.
 
@@ -9,10 +9,10 @@ An application that **uses** a `FormContainer` implementing [Form Container Prot
 It was installed the shadcn way, into a standard shadcn-vue Vite project:
 
 ```bash
-pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/references/shadcn-vue/public/r/form-container.json
+pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/reference-implementations/shadcn-vue/public/r/form-container.json
 ```
 
-A local path to [`form-container.json`](../../references/shadcn-vue/public/r/form-container.json) works in place of the URL, which is what this repository uses. The command:
+A local path to [`form-container.json`](../../reference-implementations/shadcn-vue/public/r/form-container.json) works in place of the URL, which is what this repository uses. The command:
 
 - copies the source into `src/components/base/form-container/`,
 - adds the shadcn `button` component in `src/components/ui/button/`,
