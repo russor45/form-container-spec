@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
-import { devWarn } from '@/utils'
+import { devWarn } from './core/dev.js'
 import ContainerRegions from './components/ContainerRegions.vue'
 import DefaultFooter from './components/DefaultFooter.vue'
 import DefaultHeader from './components/DefaultHeader.vue'

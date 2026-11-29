@@ -1,12 +1,12 @@
 import { expect, vi } from 'vitest'
 import { createApp, h, nextTick, reactive, shallowRef, type Slots, type VNodeChild } from 'vue'
-import { FormContainer } from '../../src/index.js'
+import { FormContainer } from '../../src/components/base/form-container/index.js'
 import type {
   CloseReason,
   FormContainerProps,
   FormContainerSlotProps,
   FormValues,
-} from '../../src/index.js'
+} from '../../src/components/base/form-container/index.js'
 
 export type SlotFn = (props: FormContainerSlotProps) => VNodeChild
 export type TestSlots = Partial<Record<'header' | 'content' | 'footer' | 'notifications' | 'default', SlotFn>>

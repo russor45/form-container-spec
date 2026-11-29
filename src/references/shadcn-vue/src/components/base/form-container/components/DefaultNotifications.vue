@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Button } from '../../../ui/button/index.js'
+import { Button } from '@/components/ui/button'
 import { useFormContainerContext, useInternals } from '../composables/context.js'
 import { resultMessages } from '../core/fieldMessages.js'
 

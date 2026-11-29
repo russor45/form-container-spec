@@ -14,7 +14,7 @@ import {
   watch,
   type Slots,
 } from 'vue'
-import { devWarn, isDev } from '../../../../utils/dev.js'
+import { devWarn, isDev } from '../core/dev.js'
 import { checkConsumerMarkup } from '../core/devChecks.js'
 import { getAutofocusTarget, getInitialFocusTarget } from '../core/focus.js'
 import { collectFormValues } from '../core/formValues.js'

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cn, devWarn } from '../../src/utils/index.js'
+import { devWarn } from '../../src/components/base/form-container/core/dev.js'
+import { cn } from '../../src/lib/utils.js'
 
 describe('cn', () => {
   it('joins conditional classes', () => {

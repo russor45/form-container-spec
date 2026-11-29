@@ -7,31 +7,17 @@ A Vue 3 `FormContainer` that implements [Form Container Protocol](../../../spec/
 
 ## Install
 
-The package is not published to a registry. Build it and depend on it by path, or copy `src/` into your project.
+This is a [shadcn-vue registry](https://shadcn-vue.com/docs/registry) item, not an npm package. In a shadcn-vue project, run:
 
 ```bash
-pnpm install
-pnpm build
+pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/references/shadcn-vue/public/r/form-container.json
 ```
 
-| Peer dependency | Version |
-| --- | --- |
-| `vue` | `^3.5.22` |
-| `reka-ui` | `^2.5.0` |
+A local path to [`public/r/form-container.json`](public/r/form-container.json) works in place of the URL.
 
-Runtime dependencies: `class-variance-authority`, `clsx`, `tailwind-merge`, `@lucide/vue`.
-
-### Styles
-
-The package ships no CSS. It uses Tailwind CSS v4 utilities, [`tw-animate-css`](https://github.com/Wombosvideo/tw-animate-css) for transitions, and the shadcn color tokens (`background`, `foreground`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`). Point Tailwind at the package so that it generates the classes:
-
-```css
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@source '../node_modules/@form-container-protocol/shadcn-vue/dist';
-```
-
-[`playground/styles.css`](playground/styles.css) is a complete example, including the tokens.
+- The source is copied into `src/components/base/form-container/` and is yours from then on. Import from `@/components/base/form-container`.
+- The item installs `reka-ui`, `class-variance-authority`, `@lucide/vue` and the shadcn `button` component.
+- Tailwind generates the classes because the source is in your project. The component uses [`tw-animate-css`](https://github.com/Wombosvideo/tw-animate-css) for transitions and the shadcn color tokens (`background`, `foreground`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`); [`playground/styles.css`](playground/styles.css) is a complete example.
 
 ## Usage
 
@@ -51,7 +37,7 @@ The package ships no CSS. It uses Tailwind CSS v4 utilities, [`tw-animate-css`](
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { FormContainer, type FormValues, type SubmitResult } from '@form-container-protocol/shadcn-vue'
+import { FormContainer, type FormValues, type SubmitResult } from '@/components/base/form-container'
 
 const open = ref(false)
 
@@ -263,7 +249,7 @@ Every built-in string comes from `labels`. Blank values fall back to English, so
 
 ## Development warnings
 
-Warnings are printed unless `process.env.NODE_ENV` is `'production'`. Your bundler must define it, as Vite and webpack do.
+Warnings are printed unless `process.env.NODE_ENV` is `'production'`. The copied source relies on your bundler defining it, as Vite and webpack do.
 
 ## Scripts
 
@@ -273,6 +259,6 @@ Warnings are printed unless `process.env.NODE_ENV` is `'production'`. Your bundl
 | `pnpm test` | Unit tests (Node) and component tests (Chromium). |
 | `pnpm typecheck` | `vue-tsc`. |
 | `pnpm lint` | ESLint. |
-| `pnpm build` | Library bundle and type declarations. |
+| `pnpm registry:build` | Writes the registry item to `public/r/`. Run it after changing the component. |
 
 The component tests need a browser once: `pnpm exec playwright install chromium`.

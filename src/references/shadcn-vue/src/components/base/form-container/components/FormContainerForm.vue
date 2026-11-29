@@ -34,7 +34,7 @@ import {
   type ComponentPublicInstance,
   type HTMLAttributes,
 } from 'vue'
-import { cn } from '@/utils'
+import { cn } from '@/lib/utils'
 import { useFormContainerContext, useInternals } from '../composables/context.js'
 import { useScrollableTabStop } from '../composables/useScrollableTabStop.js'
 

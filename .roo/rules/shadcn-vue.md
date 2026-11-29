@@ -83,7 +83,7 @@ ui
 - **Exception:** If you need to reference a ShadCN Vue component in TypeScript code (for type annotations, generics, or programmatic usage outside templates), you must import it explicitly. Auto-import only applies to template usage, not TypeScript type references or direct JS/TS code.
 - Leverage the ShadCN Vue MCP server to filter, select, or generate component code and to verify component quality or usage documentation.
 - Adhere strictly to this workflow for every UI implementation.
-- Utils are in the `src/references/shadcn-vue/src/utils` folder.
+- Utils are in the `src/references/shadcn-vue/src/lib/utils.ts` file.
 ---
 
 ## ShadCN Vue Model Context Protocol — Tool Instructions

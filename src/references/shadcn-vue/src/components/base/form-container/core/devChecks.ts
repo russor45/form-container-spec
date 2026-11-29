@@ -1,4 +1,4 @@
-import { devWarn } from '../../../../utils/dev.js'
+import { devWarn } from './dev.js'
 
 export interface CheckedRegions {
   header: HTMLElement | null

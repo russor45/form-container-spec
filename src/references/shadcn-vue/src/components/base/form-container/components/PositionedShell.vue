@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, type DialogContentEmits } from 'reka-ui'
 import { computed, type HTMLAttributes } from 'vue'
-import { cn } from '@/utils'
+import { cn } from '@/lib/utils'
 import { useFormContainerContext, useInternals } from '../composables/context.js'
 import type { Position } from '../types.js'
 import DialogIds from './DialogIds.vue'

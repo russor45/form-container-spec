@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { nextTick } from 'vue'
-import type { Position } from '../../src/index.js'
+import type { Position } from '../../src/components/base/form-container/index.js'
 import { expectMessage } from './console.js'
 import { control, deferred, dialog, form, mount, opened, sleep, type, type Harness } from './harness.js'
 

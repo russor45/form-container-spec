@@ -62,9 +62,7 @@ See appendices for migration guides, mental models, and implementation examples.
 
 ## 🧪 Implementations
 
-**Official SDKs:**
-
-- [`@form-container/vue-sdk`](src/references/shadcn-vue)
+**Reference implementation:** [shadcn-vue registry item `form-container`](src/references/shadcn-vue)
 
 **Consumer Examples:**
 

@@ -2,7 +2,7 @@
  * The container lifecycle of protocol §8 as a framework-free state machine.
  * Transition numbers (#1–#13) refer to the table in §8.
  */
-import { devWarn } from '../../../../utils/dev.js'
+import { devWarn } from './dev.js'
 import type {
   ActionCloseReason,
   CloseReason,

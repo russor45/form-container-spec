@@ -6,7 +6,7 @@
 
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from 'vue'
-import { cn } from '@/utils'
+import { cn } from '@/lib/utils'
 
 const props = withDefaults(defineProps<{ class?: HTMLAttributes['class'] }>(), { class: undefined })
 
