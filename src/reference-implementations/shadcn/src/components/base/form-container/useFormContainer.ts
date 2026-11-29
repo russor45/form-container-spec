@@ -73,7 +73,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
   // from the consumer that arrive then wait until the tree is shown; after a real unmount they
   // wait for ever, which has no effect.
   let shown = false
-  let waiting: Array<() => void> = []
+  const waiting: Array<() => void> = []
 
   const untilShown = (): Promise<void> =>
     shown ? Promise.resolve() : new Promise((resolve) => void waiting.push(resolve))
