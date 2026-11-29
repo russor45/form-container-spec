@@ -1,0 +1,627 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { FormEntries } from '../../src/components/base/form-container/core/formValues.js'
+import { createFormContainerMachine } from '../../src/components/base/form-container/core/machine.js'
+import type { CloseRequestReason, FormValues } from '../../src/components/base/form-container/types.js'
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (error: unknown) => void
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res
+    reject = rej
+  })
+  return { promise, resolve, reject }
+}
+
+const flushPromises = async (): Promise<void> => {
+  for (let i = 0; i < 5; i++) await Promise.resolve()
+}
+
+function setup() {
+  const config = { closeOnSuccess: true, preventCloseWhenDirty: false, debounceMs: 100 }
+  const world = {
+    values: [['name', 'Ada']] as FormEntries,
+    rendered: [] as Array<() => void>,
+    ready: [] as Array<() => void>,
+    log: [] as string[],
+  }
+  const onSubmit = vi.fn<(data: FormValues) => unknown>()
+  const closeStart = { handler: undefined as ((reason: CloseRequestReason) => unknown) | undefined }
+
+  const effects = {
+    emitOpenChange: vi.fn((reason: string) => void world.log.push(`openChange:${reason}`)),
+    emitDirtyChange: vi.fn(),
+    emitCloseComplete: vi.fn(),
+    callOnSubmit: onSubmit,
+    closeStartHandler: () => closeStart.handler,
+    captureValues: vi.fn(() => {
+      world.log.push('capture')
+      return world.values.map((entry): [string, FormDataEntryValue] => [...entry])
+    }),
+    afterRender: (fn: () => void) => void world.rendered.push(fn),
+    whenContentReady: (fn: () => void) => void world.ready.push(fn),
+    moveFocus: vi.fn(),
+  }
+
+  const machine = createFormContainerMachine(effects, {
+    closeOnSuccess: () => config.closeOnSuccess,
+    preventCloseWhenDirty: () => config.preventCloseWhenDirty,
+    debounceMs: () => config.debounceMs,
+    genericError: () => 'Generic failure',
+  })
+
+  const flush = (): void => {
+    for (const queue of [world.ready, world.rendered]) {
+      for (const fn of queue.splice(0)) fn()
+    }
+  }
+  const openNow = (): void => {
+    machine.setOpen(true)
+    flush()
+  }
+  const type = (value: string): void => {
+    world.values = [['name', value]]
+    machine.updateDirty()
+  }
+
+  return { machine, snapshot: machine.snapshot, config, world, onSubmit, closeStart, effects, flush, openNow, type }
+}
+
+describe('machine', () => {
+  let t: ReturnType<typeof setup>
+
+  beforeEach(() => {
+    vi.useFakeTimers()
+    t = setup()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  describe('opening (#1) and mount', () => {
+    it('starts closed', () => {
+      expect(t.snapshot).toMatchObject({ state: 'closed', isDirty: false, isSubmitting: false, submitResult: null })
+    })
+
+    it('mounting open applies #1 without firing a callback', () => {
+      t.machine.mount(true)
+      t.flush()
+      expect(t.snapshot.state).toBe('idle')
+      expect(t.effects.captureValues).toHaveBeenCalledOnce()
+      expect(t.effects.moveFocus).toHaveBeenCalledOnce()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      expect(t.effects.emitDirtyChange).not.toHaveBeenCalled()
+      expect(t.effects.emitCloseComplete).not.toHaveBeenCalled()
+    })
+
+    it('mounting closed stays closed', () => {
+      t.machine.mount(false)
+      expect(t.snapshot.state).toBe('closed')
+    })
+
+    it('captures the baseline and moves focus only after the content is ready', () => {
+      t.machine.setOpen(true)
+      expect(t.effects.captureValues).not.toHaveBeenCalled()
+      t.world.values = [['name', 'rendered']]
+      t.flush()
+      t.machine.updateDirty()
+      expect(t.snapshot.isDirty).toBe(false)
+    })
+
+    it('numbers each opening', () => {
+      t.openNow()
+      const first = t.snapshot.openingId
+      t.machine.setOpen(false)
+      t.openNow()
+      expect(t.snapshot.openingId).toBe(first + 1)
+    })
+
+    it('skips the initial capture when closed before the content was ready', () => {
+      t.machine.setOpen(true)
+      t.machine.setOpen(false)
+      t.flush()
+      expect(t.effects.captureValues).not.toHaveBeenCalled()
+      expect(t.effects.moveFocus).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('dirty tracking', () => {
+    beforeEach(() => t.openNow())
+
+    it('updates isDirty synchronously and back to false on revert', () => {
+      t.type('Grace')
+      expect(t.snapshot.isDirty).toBe(true)
+      t.type('Ada')
+      expect(t.snapshot.isDirty).toBe(false)
+    })
+
+    it('notifies onDirtyChange after the debounce', () => {
+      t.type('Grace')
+      expect(t.effects.emitDirtyChange).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(100)
+      expect(t.effects.emitDirtyChange.mock.calls).toEqual([[true]])
+    })
+
+    it('cancels a pending notification on entering closing', () => {
+      t.type('Grace')
+      t.machine.setOpen(false)
+      vi.advanceTimersByTime(500)
+      expect(t.effects.emitDirtyChange).not.toHaveBeenCalled()
+    })
+
+    it('ignores value changes while closing', () => {
+      t.machine.setOpen(false)
+      t.type('Grace')
+      expect(t.snapshot.isDirty).toBe(false)
+    })
+
+    it('tells a consumer who closed while dirty that the next opening is clean', () => {
+      t.type('Grace')
+      vi.advanceTimersByTime(100)
+      t.machine.setOpen(false)
+      t.openNow()
+      expect(t.effects.emitDirtyChange.mock.calls).toEqual([[true], [false]])
+    })
+  })
+
+  describe('resetDirtyBaseline', () => {
+    beforeEach(() => t.openNow())
+
+    it('recaptures after pending renders and notifies false immediately', () => {
+      t.type('Grace')
+      vi.advanceTimersByTime(100)
+      t.machine.resetDirtyBaseline()
+      expect(t.snapshot.isDirty).toBe(true)
+      t.world.values = [['name', 'Loaded']]
+      t.flush()
+      expect(t.snapshot.isDirty).toBe(false)
+      expect(t.effects.emitDirtyChange.mock.calls).toEqual([[true], [false]])
+      t.machine.updateDirty()
+      expect(t.snapshot.isDirty).toBe(false)
+    })
+
+    it('takes effect in confirmingClose', () => {
+      t.closeStart.handler = () => new Promise(() => {})
+      t.type('Grace')
+      t.machine.closeRequest('cancel')
+      t.machine.resetDirtyBaseline()
+      t.flush()
+      expect(t.snapshot.isDirty).toBe(false)
+    })
+
+    it('is ignored while submitting', () => {
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      t.type('Grace')
+      t.machine.submit()
+      t.machine.resetDirtyBaseline()
+      t.flush()
+      expect(t.snapshot.isDirty).toBe(true)
+    })
+
+    it('is ignored in closing and closed', () => {
+      t.machine.setOpen(false)
+      t.effects.captureValues.mockClear()
+      t.machine.resetDirtyBaseline()
+      t.machine.exitComplete()
+      t.machine.resetDirtyBaseline()
+      t.flush()
+      expect(t.effects.captureValues).not.toHaveBeenCalled()
+    })
+
+    it('skips a deferred capture if a submission started first', () => {
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      t.type('Grace')
+      t.machine.resetDirtyBaseline()
+      t.machine.submit()
+      t.flush()
+      expect(t.snapshot.isDirty).toBe(true)
+    })
+
+    it('skips a deferred capture from an earlier opening', () => {
+      t.machine.resetDirtyBaseline()
+      t.machine.setOpen(false)
+      t.machine.setOpen(true)
+      t.effects.captureValues.mockClear()
+      t.flush()
+      expect(t.effects.captureValues).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('submission (#2)', () => {
+    beforeEach(() => t.openNow())
+
+    it('enters submitting and passes the submit data', () => {
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      expect(t.machine.submit()).toBe(true)
+      expect(t.snapshot).toMatchObject({ state: 'submitting', isSubmitting: true, submitResult: null })
+      expect(t.onSubmit).toHaveBeenCalledWith({ name: 'Ada' })
+    })
+
+    it('clears the previous result', async () => {
+      t.onSubmit.mockReturnValueOnce({ status: 'blocked', reason: 'no' }).mockReturnValue(new Promise(() => {}))
+      t.machine.submit()
+      t.machine.submit()
+      expect(t.snapshot.submitResult).toBeNull()
+    })
+
+    it.each(['closed', 'submitting', 'confirmingClose', 'closing'] as const)('is ignored in %s', (state) => {
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      t.closeStart.handler = () => new Promise(() => {})
+      if (state === 'submitting') t.machine.submit()
+      if (state === 'confirmingClose') t.machine.closeRequest('cancel')
+      if (state === 'closing' || state === 'closed') t.machine.setOpen(false)
+      if (state === 'closed') t.machine.exitComplete()
+      t.onSubmit.mockClear()
+      expect(t.machine.submit()).toBe(false)
+      expect(t.onSubmit).not.toHaveBeenCalled()
+      expect(t.snapshot.state).toBe(state)
+    })
+  })
+
+  describe('result handling (#8–#10)', () => {
+    beforeEach(() => t.openNow())
+
+    const settle = async (outcome: unknown): Promise<void> => {
+      t.onSubmit.mockReturnValue(Promise.resolve(outcome))
+      t.type('Grace')
+      t.machine.submit()
+      await flushPromises()
+    }
+
+    it('#8 sets the result, recaptures after render, then requests close with success', async () => {
+      await settle({ status: 'success', data: 1 })
+      expect(t.snapshot).toMatchObject({ state: 'idle', isSubmitting: false, submitResult: { status: 'success', data: 1 } })
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      t.world.log.length = 0
+      t.flush()
+      expect(t.world.log).toEqual(['capture', 'openChange:success'])
+      expect(t.snapshot).toMatchObject({ state: 'idle', isDirty: false })
+    })
+
+    it('#9 recaptures without requesting close when closeOnSuccess is false', async () => {
+      t.config.closeOnSuccess = false
+      await settle({ status: 'success' })
+      t.flush()
+      expect(t.snapshot.isDirty).toBe(false)
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('#8 does not evaluate close guards', async () => {
+      t.config.preventCloseWhenDirty = true
+      t.closeStart.handler = vi.fn(() => false)
+      await settle(undefined)
+      t.flush()
+      expect(t.effects.emitOpenChange).toHaveBeenCalledWith('success')
+      expect(t.closeStart.handler).not.toHaveBeenCalled()
+    })
+
+    it('captures consumer changes made before the settlement', async () => {
+      t.config.closeOnSuccess = false
+      await settle({ status: 'success' })
+      t.world.values = [['name', 'cleared']]
+      t.flush()
+      t.machine.updateDirty()
+      expect(t.snapshot.isDirty).toBe(false)
+    })
+
+    it.each([
+      ['a close request is being confirmed', () => {
+        t.closeStart.handler = () => new Promise(() => {})
+        t.machine.closeRequest('cancel')
+      }],
+      ['a close request was confirmed and refused', () => {
+        t.closeStart.handler = () => false
+        t.machine.closeRequest('cancel')
+      }],
+      ['another submission started', () => {
+        t.onSubmit.mockReturnValue(new Promise(() => {}))
+        t.machine.submit()
+      }],
+      ['the container closed', () => t.machine.setOpen(false)],
+      ['the container reopened', () => {
+        t.machine.setOpen(false)
+        t.machine.setOpen(true)
+      }],
+    ])('skips the deferred capture and success call when %s first', async (_, interrupt) => {
+      await settle({ status: 'success' })
+      interrupt()
+      t.flush()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalledWith('success')
+    })
+
+    it.each([
+      [{ status: 'error', errors: { global: ['bad'] } }],
+      [{ status: 'blocked', reason: 'no' }],
+    ])('#10 stays open and dirty for %o', async (result) => {
+      await settle(result)
+      t.flush()
+      expect(t.snapshot).toMatchObject({ state: 'idle', isSubmitting: false, isDirty: true, submitResult: result })
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('normalizes a missing errors object', async () => {
+      await settle({ status: 'error' })
+      expect(t.snapshot.submitResult).toEqual({ status: 'error', errors: {} })
+    })
+
+    it('treats undefined as success', async () => {
+      await settle(undefined)
+      expect(t.snapshot.submitResult).toEqual({ status: 'success' })
+    })
+
+    it.each([[null], [true], ['ok'], [{ status: 200 }]])('treats %o as success and warns', async (outcome) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      await settle(outcome)
+      expect(t.snapshot.submitResult).toEqual({ status: 'success' })
+      expect(warn).toHaveBeenCalledOnce()
+    })
+
+    it('applies a synchronous result', () => {
+      t.onSubmit.mockReturnValue({ status: 'blocked', reason: 'no' })
+      t.machine.submit()
+      expect(t.snapshot).toMatchObject({ state: 'idle', isSubmitting: false })
+    })
+
+    it('turns a synchronous throw into the generic error without the exception text', () => {
+      t.onSubmit.mockImplementation(() => {
+        throw new Error('secret stack detail')
+      })
+      expect(() => t.machine.submit()).not.toThrow()
+      expect(t.snapshot.submitResult).toEqual({ status: 'error', errors: { global: ['Generic failure'] } })
+    })
+
+    it('turns a rejection into the generic error', async () => {
+      t.onSubmit.mockReturnValue(Promise.reject(new Error('secret')))
+      t.machine.submit()
+      await flushPromises()
+      expect(t.snapshot.submitResult).toEqual({ status: 'error', errors: { global: ['Generic failure'] } })
+      expect(t.snapshot.state).toBe('idle')
+    })
+
+    it('does not throw when a callback throws during settlement', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      t.effects.emitOpenChange.mockImplementation(() => {
+        throw new Error('consumer bug')
+      })
+      await settle(undefined)
+      expect(() => t.flush()).not.toThrow()
+      expect(error).toHaveBeenCalled()
+    })
+  })
+
+  describe('submission tracking', () => {
+    let first: ReturnType<typeof deferred<unknown>>
+
+    beforeEach(() => {
+      t.openNow()
+      first = deferred()
+      t.onSubmit.mockReturnValue(first.promise)
+      t.type('Grace')
+      t.machine.submit()
+    })
+
+    it.each(['closing', 'closed'] as const)('a late settlement in %s only clears isSubmitting', async (state) => {
+      t.machine.setOpen(false)
+      if (state === 'closed') t.machine.exitComplete()
+      expect(t.snapshot.isSubmitting).toBe(true)
+      first.resolve({ status: 'success' })
+      await flushPromises()
+      t.flush()
+      expect(t.snapshot).toMatchObject({ state, isSubmitting: false, submitResult: null, isDirty: true })
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it.each(['#1', '#13'])('reopening via %s discards the submission', async (via) => {
+      t.machine.setOpen(false)
+      if (via === '#1') t.machine.exitComplete()
+      t.openNow()
+      expect(t.snapshot).toMatchObject({ state: 'idle', isSubmitting: false, submitResult: null, isDirty: false })
+      t.type('Hopper')
+      first.resolve({ status: 'success' })
+      await flushPromises()
+      t.flush()
+      expect(t.snapshot).toMatchObject({ isDirty: true, submitResult: null })
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('a discarded settlement does not end the next submission', async () => {
+      t.machine.setOpen(false)
+      t.openNow()
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      t.machine.submit()
+      first.resolve(undefined)
+      await flushPromises()
+      expect(t.snapshot).toMatchObject({ state: 'submitting', isSubmitting: true, submitResult: null })
+    })
+
+    it.each(['resolve', 'reject'] as const)('a %s after unmount changes nothing and does not throw', async (how) => {
+      t.machine.unmount()
+      first[how](undefined)
+      await flushPromises()
+      t.flush()
+      expect(t.snapshot.isSubmitting).toBe(true)
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('close requests (#3–#7)', () => {
+    beforeEach(() => t.openNow())
+
+    it('#3 rejects a request while dirty and guarded', () => {
+      t.config.preventCloseWhenDirty = true
+      t.closeStart.handler = vi.fn(() => true)
+      t.type('Grace')
+      t.machine.closeRequest('escape')
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      expect(t.closeStart.handler).not.toHaveBeenCalled()
+      expect(t.snapshot.state).toBe('idle')
+    })
+
+    it('#3 does not reject a clean form', () => {
+      t.config.preventCloseWhenDirty = true
+      t.machine.closeRequest('outside')
+      expect(t.effects.emitOpenChange).toHaveBeenCalledWith('outside')
+    })
+
+    it.each(['cancel', 'escape', 'outside', 'close-button'] as const)('#4 emits %s and stays idle', (reason) => {
+      t.machine.closeRequest(reason)
+      expect(t.effects.emitOpenChange.mock.calls).toEqual([[reason]])
+      expect(t.snapshot.state).toBe('idle')
+    })
+
+    it('#5 asks onCloseStart and waits', () => {
+      t.closeStart.handler = vi.fn(() => new Promise(() => {}))
+      t.machine.closeRequest('close-button')
+      expect(t.closeStart.handler).toHaveBeenCalledWith('close-button')
+      expect(t.snapshot.state).toBe('confirmingClose')
+    })
+
+    it.each([[true], [undefined], [0], [null]])('#6 emits when the answer is %o', async (answer) => {
+      t.closeStart.handler = () => Promise.resolve(answer)
+      t.machine.closeRequest('cancel')
+      await flushPromises()
+      expect(t.effects.emitOpenChange).toHaveBeenCalledWith('cancel')
+      expect(t.snapshot.state).toBe('idle')
+    })
+
+    it('#6 accepts a synchronous answer', () => {
+      t.closeStart.handler = () => true
+      t.machine.closeRequest('cancel')
+      expect(t.effects.emitOpenChange).toHaveBeenCalledWith('cancel')
+      expect(t.snapshot.state).toBe('idle')
+    })
+
+    it.each([
+      ['returns false', () => false],
+      ['resolves false', () => Promise.resolve(false)],
+      ['throws', () => {
+        throw new Error('x')
+      }],
+      ['rejects', () => Promise.reject(new Error('x'))],
+    ])('#7 returns to idle when onCloseStart %s', async (_, handler) => {
+      t.closeStart.handler = handler
+      t.machine.closeRequest('cancel')
+      await flushPromises()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      expect(t.snapshot.state).toBe('idle')
+    })
+
+    it.each(['submitting', 'confirmingClose', 'closing', 'closed'] as const)('rejects requests in %s', (state) => {
+      const handler = vi.fn(() => new Promise(() => {}))
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      if (state === 'submitting') t.machine.submit()
+      if (state === 'confirmingClose') {
+        t.closeStart.handler = handler
+        t.machine.closeRequest('cancel')
+        handler.mockClear()
+      }
+      if (state === 'closing' || state === 'closed') t.machine.setOpen(false)
+      if (state === 'closed') t.machine.exitComplete()
+      t.closeStart.handler = handler
+      t.machine.closeRequest('escape')
+      expect(handler).not.toHaveBeenCalled()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      expect(t.snapshot.state).toBe(state)
+    })
+
+    it('ignores an answer that arrives after the container closed', async () => {
+      const answer = deferred<boolean>()
+      t.closeStart.handler = () => answer.promise
+      t.machine.closeRequest('cancel')
+      t.machine.setOpen(false)
+      answer.resolve(true)
+      await flushPromises()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      expect(t.snapshot.state).toBe('closing')
+    })
+
+    it('ignores a stale answer while a newer request is being confirmed', async () => {
+      const stale = deferred<boolean>()
+      t.closeStart.handler = () => stale.promise
+      t.machine.closeRequest('cancel')
+      t.machine.setOpen(false)
+      t.openNow()
+      t.closeStart.handler = () => new Promise(() => {})
+      t.machine.closeRequest('escape')
+      stale.resolve(true)
+      await flushPromises()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      expect(t.snapshot.state).toBe('confirmingClose')
+    })
+
+    it('ignores an answer after unmount', async () => {
+      const answer = deferred<boolean>()
+      t.closeStart.handler = () => answer.promise
+      t.machine.closeRequest('cancel')
+      t.machine.unmount()
+      answer.resolve(true)
+      await flushPromises()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('requestClose accepts cancel and close-button only', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      t.machine.requestClose('cancel')
+      t.machine.requestClose('close-button')
+      t.machine.requestClose('success' as never)
+      t.machine.requestClose('escape' as never)
+      expect(t.effects.emitOpenChange.mock.calls).toEqual([['cancel'], ['close-button']])
+      expect(warn).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('closing (#11–#13)', () => {
+    beforeEach(() => t.openNow())
+
+    it.each(['idle', 'submitting', 'confirmingClose'] as const)('#11 closes from %s without guards', (state) => {
+      t.config.preventCloseWhenDirty = true
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      const handler = vi.fn(() => new Promise(() => {}))
+      if (state === 'confirmingClose') {
+        t.closeStart.handler = handler
+        t.machine.closeRequest('cancel')
+        handler.mockClear()
+      }
+      t.type('Grace')
+      if (state === 'submitting') t.machine.submit()
+      expect(t.snapshot.state).toBe(state)
+      t.machine.setOpen(false)
+      expect(t.snapshot.state).toBe('closing')
+      expect(handler).not.toHaveBeenCalled()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('#12 calls onCloseComplete once and enters closed', () => {
+      t.machine.setOpen(false)
+      t.machine.exitComplete()
+      t.machine.exitComplete()
+      expect(t.snapshot.state).toBe('closed')
+      expect(t.effects.emitCloseComplete).toHaveBeenCalledOnce()
+    })
+
+    it('ignores an exit signal while open', () => {
+      t.machine.exitComplete()
+      expect(t.snapshot.state).toBe('idle')
+      expect(t.effects.emitCloseComplete).not.toHaveBeenCalled()
+    })
+
+    it('#13 reopens from closing without onCloseComplete', () => {
+      t.machine.setOpen(false)
+      t.openNow()
+      t.machine.exitComplete()
+      expect(t.snapshot.state).toBe('idle')
+      expect(t.effects.emitCloseComplete).not.toHaveBeenCalled()
+    })
+
+    it('ignores repeated open and close values', () => {
+      const opening = t.snapshot.openingId
+      t.machine.setOpen(true)
+      expect(t.snapshot.openingId).toBe(opening)
+      t.machine.setOpen(false)
+      t.machine.setOpen(false)
+      expect(t.snapshot.state).toBe('closing')
+    })
+  })
+})
