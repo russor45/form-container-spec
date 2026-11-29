@@ -19,8 +19,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
-import { useFormContainerContext, useInternals } from '../state/context.js'
-import { resultMessages } from '../core/fieldMessages.js'
+import { useFormContainerContext, useInternals } from './context.js'
+import { resultMessages } from './fieldMessages.js'
 
 const context = useFormContainerContext()
 const internals = useInternals()

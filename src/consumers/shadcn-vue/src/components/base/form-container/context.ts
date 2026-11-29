@@ -3,7 +3,7 @@ import type {
   FooterPlacement,
   FormContainerLabels,
   FormContainerSlotProps,
-} from '../types.js'
+} from './types.js'
 
 /** Wiring between the container and its own region components. Not part of the public API. */
 export interface FormContainerInternals {

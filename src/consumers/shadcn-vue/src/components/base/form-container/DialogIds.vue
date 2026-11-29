@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { injectDialogRootContext } from 'reka-ui'
-import { useFormContainerContext } from '../state/context.js'
+import { useFormContainerContext } from './context.js'
 
 // reka checks in development that an element with its own title id exists. Share ours,
 // so the id it knows is the one on the title heading.

@@ -24,6 +24,8 @@
       <div v-if="formMessages(submitResult).length" role="alert" class="text-sm text-destructive">
         <p v-for="(message, index) in formMessages(submitResult)" :key="index">{{ message }}</p>
       </div>
+      <!-- Field messages are outside the live region, so say that there are some. -->
+      <p v-else-if="submitResult?.status === 'error'" class="sr-only">Check the highlighted fields.</p>
     </template>
   </FormContainer>
 </template>

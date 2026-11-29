@@ -93,6 +93,18 @@ describe('sign-up dialog', () => {
     await vi.waitFor(() => expect(alert()?.textContent).toContain('Sign-ups are paused.'))
   })
 
+  // Field errors sit outside any live region, so a screen reader would otherwise hear nothing.
+  it('announces that fields need attention when no other message does', async () => {
+    await open()
+    await fill('something else')
+
+    await submit().click()
+
+    await expect.element(page.getByRole('status')).toHaveTextContent('Check the highlighted fields.')
+    await expect.element(page.getByText('Check the highlighted fields.')).toHaveClass('sr-only')
+    expect(alert()).toBeNull()
+  })
+
   it.each<[string, SubmitResult, string]>([
     [
       'a field the form does not have',

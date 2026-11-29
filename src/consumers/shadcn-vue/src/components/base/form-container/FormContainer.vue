@@ -29,14 +29,14 @@
 
 <script setup lang="ts">
 import { computed, useSlots } from 'vue'
-import { devWarn } from './core/dev.js'
-import ContainerRegions from './components/ContainerRegions.vue'
-import DefaultFooter from './components/DefaultFooter.vue'
-import DefaultHeader from './components/DefaultHeader.vue'
-import DefaultNotifications from './components/DefaultNotifications.vue'
-import InlineShell from './components/InlineShell.vue'
-import PositionedShell from './components/PositionedShell.vue'
-import { useFormContainer } from './state/useFormContainer.js'
+import { devWarn } from './dev.js'
+import ContainerRegions from './ContainerRegions.vue'
+import DefaultFooter from './DefaultFooter.vue'
+import DefaultHeader from './DefaultHeader.vue'
+import DefaultNotifications from './DefaultNotifications.vue'
+import InlineShell from './InlineShell.vue'
+import PositionedShell from './PositionedShell.vue'
+import { useFormContainer } from './useFormContainer.js'
 import type { CloseReason, FormContainerProps, FormContainerSlotProps } from './types.js'
 
 defineOptions({ inheritAttrs: false })

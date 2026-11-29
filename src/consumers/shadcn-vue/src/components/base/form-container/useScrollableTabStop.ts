@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, type Ref } from 'vue'
-import { getTabbable } from '../core/focus.js'
+import { getTabbable } from './focus.js'
 
 /**
  * Gives a region `tabindex="0"` while it scrolls and has nothing focusable inside,
