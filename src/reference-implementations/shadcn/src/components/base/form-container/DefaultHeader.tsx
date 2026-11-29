@@ -1,8 +1,8 @@
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useFormContainerContext, useInternals } from './context.js'
-import { FormContainerDescription } from './FormContainerDescription.js'
-import { FormContainerTitle } from './FormContainerTitle.js'
+import { useFormContainerContext, useInternals } from './context'
+import { FormContainerDescription } from './FormContainerDescription'
+import { FormContainerTitle } from './FormContainerTitle'
 
 export function DefaultHeader() {
   const { requestClose } = useFormContainerContext()

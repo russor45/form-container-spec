@@ -5,6 +5,7 @@ Canonical implementations of the [Form Container Protocol](../../spec/protocol.m
 | Target | Framework | Component system |
 | --- | --- | --- |
 | [`shadcn-vue`](shadcn-vue) | Vue 3 | shadcn-vue on reka-ui |
+| [`shadcn`](shadcn) | React 19 | shadcn/ui on Radix |
 
 ## Who this is for
 

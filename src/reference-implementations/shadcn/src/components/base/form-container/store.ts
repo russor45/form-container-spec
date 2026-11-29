@@ -1,4 +1,4 @@
-import type { MachineSnapshot } from './machine.js'
+import type { MachineSnapshot } from './machine'
 
 export interface SnapshotStore {
   /** Reads are always current. Writes notify subscribers. */

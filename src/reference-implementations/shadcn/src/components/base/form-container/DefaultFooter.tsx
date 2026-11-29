@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { useFormContainerContext, useInternals } from './context.js'
+import { useFormContainerContext, useInternals } from './context'
 
 export function DefaultFooter() {
   const { formId, isSubmitting, requestClose } = useFormContainerContext()

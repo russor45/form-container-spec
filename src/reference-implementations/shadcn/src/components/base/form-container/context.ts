@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { FooterPlacement, FormContainerLabels, FormContainerSlotProps } from './types.js'
+import type { FooterPlacement, FormContainerLabels, FormContainerSlotProps } from './types'
 
 export type RegionName = 'header' | 'content' | 'footer'
 

@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import { getTabbable } from './focus.js'
+import { getTabbable } from './focus'
 
 /**
  * Gives a region `tabindex="0"` while it scrolls and has nothing focusable inside,

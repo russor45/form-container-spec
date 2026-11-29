@@ -2,7 +2,7 @@
  * The container lifecycle of protocol §8 as a framework-free state machine.
  * Transition numbers (#1–#13) refer to the table in §8.
  */
-import { devWarn } from './dev.js'
+import { devWarn } from './dev'
 import type {
   ActionCloseReason,
   CloseReason,
@@ -10,9 +10,9 @@ import type {
   ContainerState,
   FormValues,
   SubmitResult,
-} from './types.js'
-import { createDirtyNotifier } from './dirtyNotifier.js'
-import { toSubmitData, valuesEqual, type FormEntries } from './formValues.js'
+} from './types'
+import { createDirtyNotifier } from './dirtyNotifier'
+import { toSubmitData, valuesEqual, type FormEntries } from './formValues'
 
 export interface MachineSnapshot {
   state: ContainerState

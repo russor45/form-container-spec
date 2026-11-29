@@ -1,4 +1,4 @@
-import type { SubmitResult } from './types.js'
+import type { SubmitResult } from './types'
 
 function textWithoutControls(element: Element): string {
   const copy = element.cloneNode(true) as Element

@@ -1,4 +1,4 @@
-import type { FormContainerLabels } from './types.js'
+import type { FormContainerLabels } from './types'
 
 export const DEFAULT_LABELS: Readonly<FormContainerLabels> = {
   title: 'Form',

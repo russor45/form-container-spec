@@ -1,9 +1,9 @@
-import { ContainerRegions } from './ContainerRegions.js'
-import { InternalsContext, SlotContext } from './context.js'
-import { InlineShell } from './InlineShell.js'
-import { PositionedShell } from './PositionedShell.js'
-import type { FormContainerProps } from './types.js'
-import { useFormContainer } from './useFormContainer.js'
+import { ContainerRegions } from './ContainerRegions'
+import { InternalsContext, SlotContext } from './context'
+import { InlineShell } from './InlineShell'
+import { PositionedShell } from './PositionedShell'
+import type { FormContainerProps } from './types'
+import { useFormContainer } from './useFormContainer'
 
 /** A form in a modal, sheet, drawer or inline (Form Container Protocol v0.2.0). */
 export function FormContainer(props: FormContainerProps) {

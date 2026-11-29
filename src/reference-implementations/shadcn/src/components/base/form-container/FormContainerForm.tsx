@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { useFormContainerContext, useInternals } from './context.js'
-import { useScrollableTabStop } from './useScrollableTabStop.js'
+import { useFormContainerContext, useInternals } from './context'
+import { useScrollableTabStop } from './useScrollableTabStop'
 
 interface FormContainerFormProps {
   openingId: number

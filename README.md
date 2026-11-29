@@ -26,7 +26,7 @@ This protocol formalizes the behavioral contract for form containers—how they 
 - Accessibility-first: Aligns with ARIA roles and WCAG standards.
 - Slot-aware: Supports declarative slot contracts for header, body, footer, and affordances.
 - Agentic orchestration: Enables automation and LLM integration via predictable state flows.
-- Framework-neutral: The contract is not tied to any UI framework. A reference implementation is provided for shadcn-vue.
+- Framework-neutral: The contract is not tied to any UI framework. Reference implementations are provided for shadcn-vue and for shadcn (React).
 
 ---
 
@@ -35,7 +35,7 @@ This protocol formalizes the behavioral contract for form containers—how they 
 ```text
 /spec/                            # Canonical spec and appendices
 /src/conformance/                 # Conformance suite for any implementation
-/src/reference-implementations/   # Reference implementations (shadcn-vue)
+/src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn)
 /src/consumers/                   # Example applications that use them
 /docs/                            # Protocol at a glance, FAQ, changelog
 ```
@@ -68,6 +68,7 @@ See appendices for migration guides, mental models, and implementation examples.
 **[Reference implementations](src/reference-implementations)**, for library authors building a `FormContainer` and for application developers installing one:
 
 - [shadcn-vue registry item `form-container`](src/reference-implementations/shadcn-vue)
+- [shadcn (React) registry item `form-container`](src/reference-implementations/shadcn)
 
 **Consumer examples**, for application developers using one:
 

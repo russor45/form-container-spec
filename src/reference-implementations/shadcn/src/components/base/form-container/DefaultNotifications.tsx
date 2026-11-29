@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { useFormContainerContext, useInternals } from './context.js'
-import { resultMessages } from './fieldMessages.js'
+import { useFormContainerContext, useInternals } from './context'
+import { resultMessages } from './fieldMessages'
 
 export function DefaultNotifications() {
   const { submitResult } = useFormContainerContext()

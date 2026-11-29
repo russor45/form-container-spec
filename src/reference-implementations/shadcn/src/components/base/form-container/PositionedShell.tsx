@@ -1,11 +1,11 @@
 import { Dialog } from 'radix-ui'
 import { useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { useFormContainerContext, useInternals } from './context.js'
-import { overlayClasses, positionVariants } from './positionVariants.js'
-import { RadixTitleAnchor } from './RadixTitleAnchor.js'
-import { SurfaceLifetime } from './SurfaceLifetime.js'
-import type { Position } from './types.js'
+import { useFormContainerContext, useInternals } from './context'
+import { overlayClasses, positionVariants } from './positionVariants'
+import { RadixTitleAnchor } from './RadixTitleAnchor'
+import { SurfaceLifetime } from './SurfaceLifetime'
+import type { Position } from './types'
 
 type ContentProps = ComponentProps<typeof Dialog.Content>
 

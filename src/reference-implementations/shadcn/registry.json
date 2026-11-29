@@ -1,0 +1,147 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "form-container-protocol",
+  "homepage": "https://github.com/russor45/form-container-protocol",
+  "items": [
+    {
+      "name": "form-container",
+      "type": "registry:block",
+      "title": "Form Container",
+      "description": "A form in a modal, sheet, drawer or inline, implementing Form Container Protocol v0.2.0.",
+      "dependencies": [
+        "radix-ui",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "src/components/base/form-container/ContainerRegions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/DefaultFooter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/DefaultHeader.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/DefaultNotifications.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/FormContainer.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/FormContainerContent.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/FormContainerDescription.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/FormContainerForm.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/FormContainerTitle.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/InlineShell.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/PositionedShell.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/RadixTitleAnchor.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/SurfaceLifetime.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/context.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/dev.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/devChecks.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/dirtyNotifier.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/fieldMessages.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/focus.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/formValues.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/ids.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/labels.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/machine.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/positionVariants.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/positions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/store.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/types.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/useFormContainer.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/useMobileViewport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/useScrollableTabStop.ts",
+          "type": "registry:component"
+        }
+      ]
+    }
+  ]
+}

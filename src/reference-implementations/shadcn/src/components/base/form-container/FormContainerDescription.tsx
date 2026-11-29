@@ -1,6 +1,6 @@
 import { useLayoutEffect, type ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
-import { useFormContainerContext, useInternals } from './context.js'
+import { useFormContainerContext, useInternals } from './context'
 
 export function FormContainerDescription({ className, ...props }: ComponentProps<'p'>) {
   const { descriptionId } = useFormContainerContext()
