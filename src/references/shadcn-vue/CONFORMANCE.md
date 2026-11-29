@@ -76,6 +76,7 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 | `titleId` is provided to the header slot; a title component is offered | `component/semantics.test.ts` — "labels the container through a custom header using titleId", "offers title and description components for custom headers" |
 | The notifications region always exists and is a polite live region | `component/submission.test.ts` — "has an always present polite live region" |
 | A default footer with a submit and a non-submitting cancel button | `component/semantics.test.ts` — "renders exactly a cancel and a save button, in DOM and visual order"; `component/close.test.ts` — "reports reason %s and leaves visibility to the consumer" |
+| Defaults stand in for absent slots only, not for supplied slots that render nothing | `component/slots.test.ts` — "shows no default header", "shows no default notifications", "shows no default footer" |
 | Labels are non-empty | `component/semantics.test.ts` — "uses configured labels and never an empty one" |
 | Visual order matches DOM order | `component/semantics.test.ts` — "renders exactly a cancel and a save button, in DOM and visual order", "keeps the visual order on a narrow viewport" |
 | Footer placement, `form={formId}`, and `formId` for the footer slot | `component/semantics.test.ts` — "links the save button to the form only when the footer is outside it", "passes formId to a custom footer" |

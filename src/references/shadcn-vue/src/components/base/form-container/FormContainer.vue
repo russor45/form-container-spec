@@ -4,10 +4,11 @@
     @close-request="machine.closeRequest" @surface-change="setSurfaceMounted"
   >
     <ContainerRegions :content-class="contentClass">
+      <!-- A default stands in for an absent slot only (§8.1). Slot fallback content would also
+        replace a supplied slot that renders nothing. -->
       <template #header>
-        <slot name="header" v-bind="slotProps">
-          <DefaultHeader />
-        </slot>
+        <slot v-if="$slots.header" name="header" v-bind="slotProps" />
+        <DefaultHeader v-else />
       </template>
       <template #content>
         <slot name="content" v-bind="slotProps">
@@ -15,14 +16,12 @@
         </slot>
       </template>
       <template #notifications>
-        <slot name="notifications" v-bind="slotProps">
-          <DefaultNotifications />
-        </slot>
+        <slot v-if="$slots.notifications" name="notifications" v-bind="slotProps" />
+        <DefaultNotifications v-else />
       </template>
       <template #footer>
-        <slot name="footer" v-bind="slotProps">
-          <DefaultFooter />
-        </slot>
+        <slot v-if="$slots.footer" name="footer" v-bind="slotProps" />
+        <DefaultFooter v-else />
       </template>
     </ContainerRegions>
   </component>
