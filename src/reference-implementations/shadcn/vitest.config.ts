@@ -21,9 +21,11 @@ const dependencies = [
   'react',
   'react-dom',
   'react-dom/client',
+  'react-dom/server',
   'radix-ui',
   'lucide-react',
   'class-variance-authority',
+  'cn',
   'clsx',
   'tailwind-merge',
 ]
