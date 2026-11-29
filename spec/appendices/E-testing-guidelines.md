@@ -1,167 +1,42 @@
 ## Appendix E: Testing Guidelines
 
-### Unit Testing
+This appendix is informative.
 
-```typescript
-describe('FormContainer', () => {
-  it('should render center position as modal', () => {
-    render(
-      <FormContainer
-        position="center"
-        open={true}
-        onOpenChange={jest.fn()}
-        onSubmit={jest.fn()}
-      >
-        <div>Form content</div>
-      </FormContainer>
-    )
+### Conformance Suite
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-  })
+[`src/conformance`](../../src/conformance) tests an implementation in a real browser, against the DOM it renders. It is framework-agnostic. Each test is named after the requirement it checks.
 
-  it('should handle form submission', async () => {
-    const handleSubmit = jest.fn().mockResolvedValue({ status: 'success' })
+To run it against an implementation:
 
-    render(
-      <FormContainer
-        position="center"
-        open={true}
-        onOpenChange={jest.fn()}
-        onSubmit={handleSubmit}
-      >
-        <button type="submit">Submit</button>
-      </FormContainer>
-    )
+1. Add the package `@form-container-protocol/conformance` to the implementation's development dependencies.
+2. Write an adapter that mounts the container, applies prop changes, and exposes the state and actions of §7.
+3. Call `runConformance(...)` from a Vitest browser-mode test file, once with `levels: ['MUST']` and, separately, with `levels: ['SHOULD']`.
 
-    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+The [suite's README](../../src/conformance/README.md) describes the adapter contract and the configuration. The shadcn-vue reference implementation is wired up as an example:
 
-    await waitFor(() => {
-      expect(handleSubmit).toHaveBeenCalled()
-    })
-  })
-
-  it('should close on success when closeOnSuccess is true', async () => {
-    const handleOpenChange = jest.fn()
-    const handleSubmit = jest.fn().mockResolvedValue({ status: 'success' })
-
-    render(
-      <FormContainer
-        position="center"
-        open={true}
-        onOpenChange={handleOpenChange}
-        onSubmit={handleSubmit}
-        closeOnSuccess={true}
-      >
-        <button type="submit">Submit</button>
-      </FormContainer>
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
-
-    await waitFor(() => {
-      expect(handleOpenChange).toHaveBeenCalledWith(false, { reason: 'success' })
-    })
-  })
-})
+```sh
+cd src/reference-implementations/shadcn-vue
+pnpm test:conformance            # MUST requirements
+pnpm test:conformance:advisory   # SHOULD requirements
 ```
 
-### Integration Testing
+### What Passing Means
 
-```typescript
-describe('FormContainer Integration', () => {
-  it('should handle complete form lifecycle', async () => {
-    const FormWithContainer = () => {
-      const [isOpen, setIsOpen] = useState(false)
-      const [isDirty, setIsDirty] = useState(false)
+An implementation conforms if it satisfies every MUST and MUST NOT requirement addressed to implementations in §3–§11 (§1.2). The suite covers part of that:
 
-      const handleSubmit = async (data) => {
-        await new Promise(resolve => setTimeout(resolve, 100))
-        return { status: 'success', data }
-      }
+- Every automated MUST test passes. A skipped test is acceptable only where it does not apply, for example the non-blocking tests of an implementation whose edge positions are all overlays. A test skipped because the adapter omits an optional capability leaves that requirement to be checked by hand.
+- Requirements marked **manual** cannot be checked automatically. The implementation attests to them itself.
+- Requirements marked **consumer** apply to application code and are not tested.
+- A SHOULD requirement that is not followed SHOULD be documented, with the reason (§1.2).
 
-      return (
-        <>
-          <button onClick={() => setIsOpen(true)}>Open Form</button>
-          <FormContainer
-            position="center"
-            open={isOpen}
-            onOpenChange={setIsOpen}
-            onSubmit={handleSubmit}
-            onDirtyChange={setIsDirty}
-          >
-            <input name="test" />
-            <button type="submit">Submit</button>
-          </FormContainer>
-          <div data-testid="dirty-state">{isDirty ? 'dirty' : 'clean'}</div>
-        </>
-      )
-    }
+[`COVERAGE.md`](../../src/conformance/COVERAGE.md) lists every requirement with its check type and tests.
 
-    render(<FormWithContainer />)
+### Testing Applications
 
-    // Open form
-    fireEvent.click(screen.getByText('Open Form'))
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
+The suite does not test consumers. Application tests should cover the consumer requirements, in particular:
 
-    // Make form dirty
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'test' } })
-    // onDirtyChange is debounced (debounceMs, default 300)
-    await waitFor(() => {
-      expect(screen.getByTestId('dirty-state')).toHaveTextContent('dirty')
-    })
-
-    // Submit form
-    fireEvent.click(screen.getByText('Submit'))
-
-    // Should close after successful submission
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
-  })
-})
-```
-
-### Accessibility Testing
-
-```typescript
-describe('FormContainer Accessibility', () => {
-  it('should have proper ARIA attributes for modal position', () => {
-    render(
-      <FormContainer
-        position="center"
-        open={true}
-        onOpenChange={jest.fn()}
-        onSubmit={jest.fn()}
-      >
-        <div>Form content</div>
-      </FormContainer>
-    )
-
-    const dialog = screen.getByRole('dialog')
-    // Assumes explicit ARIA. A native <dialog> opened with showModal()
-    // is modal without this attribute.
-    expect(dialog).toHaveAttribute('aria-modal', 'true')
-  })
-
-  it('should manage focus properly', async () => {
-    render(
-      <FormContainer
-        position="center"
-        open={true}
-        onOpenChange={jest.fn()}
-        onSubmit={jest.fn()}
-      >
-        <input name="first" />
-        <input name="second" />
-      </FormContainer>
-    )
-
-    // First focusable element should receive focus
-    await waitFor(() => {
-      expect(screen.getAllByRole('textbox')[0]).toHaveFocus()
-    })
-  })
-})
-```
+- a guarded container (`preventCloseWhenDirty`) offers a keyboard-operable way to discard and close (§8);
+- every `onSubmit` promise settles (§8);
+- a custom `notifications` slot presents every message as text (§6).
 
 ---

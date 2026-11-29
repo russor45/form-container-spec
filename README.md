@@ -1,6 +1,6 @@
 #  Form Container Protocol
 
-A framework-agnostic, schema-driven protocol for orchestrating accessible, agentic form containers across modal, inline, and side-panel contexts. Designed to unify interaction boundaries, reduce cognitive overhead, and enable LLM-friendly automation.
+A framework-agnostic protocol for orchestrating accessible, agentic form containers across modal, inline, and side-panel contexts. Designed to unify interaction boundaries, reduce cognitive overhead, and enable LLM-friendly automation.
 
 ---
 
@@ -16,7 +16,7 @@ Please share thoughts via [GitHub Issues](https://github.com/russor45/form-conta
 
 ## 🚀 Purpose
 
-This protocol formalizes the behavioral contract for form containers—how they mount, validate, submit, and communicate state—without prescribing implementation details. It empowers design systems to remain flexible while ensuring consistency, accessibility, and composability.
+This protocol formalizes the behavioral contract for form containers—how they open, submit, close, and communicate state—without prescribing implementation details. It empowers design systems to remain flexible while ensuring consistency, accessibility, and composability.
 
 ---
 
@@ -26,16 +26,18 @@ This protocol formalizes the behavioral contract for form containers—how they 
 - Accessibility-first: Aligns with ARIA roles and WCAG standards.
 - Slot-aware: Supports declarative slot contracts for header, body, footer, and affordances.
 - Agentic orchestration: Enables automation and LLM integration via predictable state flows.
-- Framework-neutral: Reference implementations provided in ShadCN Vue, Material React, and more.
+- Framework-neutral: The contract is not tied to any UI framework. A reference implementation is provided for shadcn-vue.
 
 ---
 
 ## 📁 Repository Structure
 
 ```text
-/spec/                    # Canonical spec and appendices
-/src/                     # Reference implementations (ShadCN Vue, Material UI, etc.)
-/docs/                    # Protocol at a glance, FAQ, changelog
+/spec/                            # Canonical spec and appendices
+/src/conformance/                 # Conformance suite for any implementation
+/src/reference-implementations/   # Reference implementations (shadcn-vue)
+/src/consumers/                   # Example applications that use them
+/docs/                            # Protocol at a glance, FAQ, changelog
 ```
 
 ---
@@ -44,17 +46,18 @@ This protocol formalizes the behavioral contract for form containers—how they 
 
 The full protocol is defined in [spec/protocol.md](spec/protocol.md), covering:
 
-1. Mounting & lifecycle
-2. Validation boundaries
-3. Submission semantics
-4. Accessibility mapping
-5. Slot contracts
-6. State orchestration
-7. Error handling
-8. Focus management
-9. Form affordances
-10. External control
-11. Compliance checklist
+- §1–2: Purpose, conformance and scope
+- §3: Position-based containers
+- §4: API contract
+- §5: Responsive positioning
+- §6: Submission contract
+- §7: State exposure
+- §8: Container lifecycle
+- §8.1: Region requirements, including accessibility and focus
+- §9: Performance behavior
+- §10: Implementation requirements and guidelines
+- §11: Slots
+- §12: Versioning
 
 See appendices for migration guides, mental models, and implementation examples.
 
@@ -80,9 +83,11 @@ See [Appendix F](spec/appendices/F-mental-model.md) for a deep dive.
 
 ---
 
-## ✅ Compliance
+## ✅ Conformance
 
-Use the tools/compliance-check.js to validate your implementation against the protocol. Or follow the manual checklist in Appendix I.
+Check your implementation against the protocol with the **[conformance suite](src/conformance)**. It is framework-agnostic: you write a small adapter, and it tests the rendered DOM in a real browser.
+
+Some requirements can't be tested automatically; the [coverage table](src/conformance/COVERAGE.md) marks them. See [Appendix E](spec/appendices/E-testing-guidelines.md) for what passing means, and [Appendix I](spec/appendices/I-compliance-checklist.md) for the manual checklist.
 
 ---
 
@@ -92,7 +97,7 @@ We welcome feedback, critique, and reference implementations. See [CONTRIBUTING.
 
 ---
 
-## 🗓️ [History](docs/HISTORY.md)
+## 🗓️ [History](docs/History.md)
 
 Evolution, milestones, and version rationale.
 

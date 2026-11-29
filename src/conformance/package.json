@@ -1,0 +1,32 @@
+{
+  "name": "@form-container-protocol/conformance",
+  "version": "0.1.0",
+  "description": "Framework-agnostic DOM conformance suite for the Form Container Protocol",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "coverage:check": "node scripts/check-coverage.mjs"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "dependencies": {
+    "axe-core": "^4.10.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.8.0",
+    "vitest": "^4.0.0"
+  }
+}

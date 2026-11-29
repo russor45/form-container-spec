@@ -1,0 +1,538 @@
+/** The submission contract and the submitting state (§6, §8). */
+import type { SlotRenderer, SubmitHandler, SubmitResult } from '../adapter.js'
+import type { Context, Harness } from '../context.js'
+import { deferred, settle, sleep } from '../dom.js'
+import { content, defaultContent, field, fixtureButton } from '../fixtures.js'
+import { el } from '../nodes.js'
+
+const failure: SubmitResult = { status: 'error', errors: { global: ['It failed'] } }
+
+/** A submit handler whose submissions the test settles. */
+function pendingSubmits() {
+  const submissions: Array<ReturnType<typeof deferred<void | SubmitResult>>> = []
+  const onSubmit: SubmitHandler = () => {
+    const submission = deferred<void | SubmitResult>()
+    submissions.push(submission)
+    return submission.promise
+  }
+  return { onSubmit, submissions }
+}
+
+export function submission(ctx: Context): void {
+  const { req, expect, vi, userEvent, adapter, wait } = ctx
+  const { capabilities } = adapter
+
+  const submitting = async (h: Harness): Promise<void> => {
+    h.form().requestSubmit()
+    await vi.waitFor(() => expect(h.state().isSubmitting).toBe(true), wait)
+    await h.flush()
+    await settle()
+  }
+
+  const submitted = async (h: Harness): Promise<Record<string, unknown>> => {
+    await vi.waitFor(() => expect(h.submit).toHaveBeenCalledTimes(1), wait)
+    return h.submit.mock.calls[0]![0] as Record<string, unknown>
+  }
+
+  const entries = (form: HTMLFormElement) => [...new FormData(form).entries()]
+
+  // ── Triggers and native submission ─────────────────────────────────
+  const triggers: Array<[string, (h: Harness) => Promise<void> | void]> = [
+    ['submit button', (h) => userEvent.click(h.submitButton())],
+    ['Enter in a field', async (h) => {
+      h.control('name').focus()
+      await userEvent.keyboard('{Enter}')
+    }],
+    ['requestSubmit()', (h) => h.form().requestSubmit()],
+  ]
+
+  for (const position of ['center', 'inline'] as const) {
+    for (const [name, trigger] of triggers) {
+      req('FCP-8-submit', 'MUST', `${name}, ${position}`, async () => {
+        const h = await ctx.open({ position, props: { closeOnSuccess: false } })
+        await trigger(h)
+        await submitted(h)
+        await sleep(50)
+        expect(h.submit).toHaveBeenCalledTimes(1)
+        expect(h.nativeSubmits).toEqual([{ defaultPrevented: true }])
+      })
+    }
+  }
+
+  req('FCP-8-native-submission', 'MUST', 'while submitting', async () => {
+    const { onSubmit } = pendingSubmits()
+    const h = await ctx.open({ props: { onSubmit } })
+    await submitting(h)
+    h.form().requestSubmit()
+    expect(h.nativeSubmits).toEqual([{ defaultPrevented: true }, { defaultPrevented: true }])
+  })
+
+  req('FCP-8-ignore-submit', 'MUST', 'while submitting', async () => {
+    const { onSubmit } = pendingSubmits()
+    const h = await ctx.open({ props: { onSubmit } })
+    await submitting(h)
+    h.form().requestSubmit()
+    await sleep(50)
+    expect(h.submit).toHaveBeenCalledTimes(1)
+  })
+
+  async function confirming() {
+    const answer = deferred<boolean>()
+    const h = await ctx.open({ props: { onCloseStart: () => answer.promise } })
+    h.actions.requestClose('cancel')
+    await vi.waitFor(() => expect(h.closeStart).toHaveBeenCalled(), wait)
+    await h.flush()
+    return h
+  }
+
+  req('FCP-8-native-submission', 'MUST', 'while confirming a close', async () => {
+    const h = await confirming()
+    h.form().requestSubmit()
+    expect(h.nativeSubmits).toEqual([{ defaultPrevented: true }])
+  })
+
+  req('FCP-8-ignore-submit', 'MUST', 'while confirming a close', async () => {
+    const h = await confirming()
+    h.form().requestSubmit()
+    await sleep(50)
+    expect(h.submit).not.toHaveBeenCalled()
+  })
+
+  req('FCP-8-native-submission', 'MUST', 'while closing', async (test) => {
+    const h = await ctx.open()
+    const form = h.form()
+    const updated = h.update({ open: false })
+    await updated
+    if (!form.isConnected) test.skip('the form leaves the document as soon as the container closes')
+    form.requestSubmit()
+    expect(h.nativeSubmits).toEqual([{ defaultPrevented: true }])
+  })
+
+  req('FCP-8-ignore-submit', 'MUST', 'while closing', async () => {
+    const h = await ctx.open()
+    const form = h.form()
+    await h.update({ open: false })
+    if (form.isConnected) form.requestSubmit()
+    await sleep(50)
+    expect(h.submit).not.toHaveBeenCalled()
+  })
+
+  // ── Submit data ────────────────────────────────────────────────────
+  const checkbox = (name: string, value: string, checked: boolean) =>
+    el('input', { type: 'checkbox', name, value, checked, 'aria-label': `${name} ${value}` })
+  const select = (name: string, selected: string[]) =>
+    el('select', { name, multiple: true, 'aria-label': name },
+      ...['x', 'y', 'z'].map((value) => el('option', { value, selected: selected.includes(value) }, value)))
+
+  async function dataFrom(render: SlotRenderer, before?: (h: Harness) => unknown) {
+    const h = await ctx.open({ slots: { content: render }, props: { closeOnSuccess: false } })
+    await before?.(h)
+    h.form().requestSubmit()
+    return submitted(h)
+  }
+
+  req('FCP-6-data-single', 'MUST', async () => {
+    const data = await dataFrom(content(
+      field('One', 'one', { value: '1' }),
+      field('Blank', 'blank'),
+      checkbox('solo', 'a', true),
+      checkbox('solo', 'b', false),
+    ))
+    expect(data.one).toBe('1')
+    expect(data.blank).toBe('')
+    expect(data.solo).toBe('a')
+  })
+
+  req('FCP-6-data-array', 'MUST', async () => {
+    const data = await dataFrom(content(
+      field('First tag', 'tag', { value: 'b' }),
+      field('Second tag', 'tag', { value: 'a' }),
+      checkbox('colour', 'red', true),
+      checkbox('colour', 'blue', true),
+      select('many', ['x', 'z']),
+    ))
+    expect(data.tag).toEqual(['b', 'a'])
+    expect(data.colour).toEqual(['red', 'blue'])
+    expect(data.many).toEqual(['x', 'z'])
+  })
+
+  req('FCP-6-data-absent', 'MUST', async () => {
+    const data = await dataFrom(content(
+      field('One', 'one', { value: '1' }),
+      checkbox('none', 'a', false),
+      checkbox('none', 'b', false),
+      select('empty', []),
+    ))
+    expect(Object.keys(data)).toEqual(['one'])
+  })
+
+  req('FCP-6-data-formdata', 'MUST', 'disabled controls, submitter and files', async () => {
+    const file = new File(['hello'], 'hello.txt', { type: 'text/plain', lastModified: 1000 })
+    const render = content(
+      field('One', 'one', { value: '1' }),
+      field('Off', 'off', { value: 'no', disabled: true }),
+      select('single', ['y']),
+      el('input', { type: 'file', name: 'upload', 'aria-label': 'Upload' }),
+      fixtureButton('named-submit', undefined, { type: 'submit', name: 'intent', value: 'publish' }),
+    )
+    const h = await ctx.open({ slots: { content: render }, props: { closeOnSuccess: false } })
+    await userEvent.upload(h.control('upload'), file)
+    await userEvent.click(h.fixture('named-submit'))
+    const data = await submitted(h)
+    expect(Object.keys(data).sort()).toEqual(['one', 'single', 'upload'])
+    expect(data.single).toBe('y')
+    expect(data.upload).toBeInstanceOf(File)
+    expect((data.upload as File).name).toBe('hello.txt')
+  })
+
+  // ── Result handling ────────────────────────────────────────────────
+  for (const [detail, onSubmit] of [
+    ['returned', (() => undefined) as SubmitHandler],
+    ['resolved', (async () => undefined) as SubmitHandler],
+  ] as const) {
+    req('FCP-6-undefined-success', 'MUST', detail, async () => {
+      const h = await ctx.open({ props: { onSubmit }, applyOpenChange: false })
+      h.form().requestSubmit()
+      await h.settledWith('success')
+      expect(h.openChange.mock.calls).toEqual([[false, { reason: 'success' }]])
+    })
+  }
+
+  req('FCP-4-default-close-on-success', 'MUST', async () => {
+    const h = await ctx.open({ props: { onSubmit: () => ({ status: 'success' }) } })
+    h.form().requestSubmit()
+    await h.closed()
+    expect(h.reasons()).toEqual(['success'])
+  })
+
+  req('FCP-8-success-unguarded', 'MUST', async () => {
+    const h = await ctx.open({
+      props: { preventCloseWhenDirty: true, onCloseStart: () => false, onSubmit: async () => ({ status: 'success' }) },
+    })
+    h.type('name', 'Grace')
+    h.form().requestSubmit()
+    await h.closed()
+    expect(h.reasons()).toEqual(['success'])
+    expect(h.closeStart).not.toHaveBeenCalled()
+  })
+
+  req('FCP-6-success', 'MUST', 'closeOnSuccess=false', async () => {
+    const h = await ctx.open({ props: { closeOnSuccess: false, onSubmit: async () => ({ status: 'success' }) } })
+    h.type('name', 'Grace')
+    h.form().requestSubmit()
+    await h.settledWith('success')
+    expect(h.state().isDirty).toBe(false)
+    expect(h.openChange).not.toHaveBeenCalled()
+    await h.expectStillOpen()
+  })
+
+  req('FCP-6-success', 'MUST', 'closeOnSuccess=true', async () => {
+    const h = await ctx.open({ props: { onSubmit: async () => ({ status: 'success' }) }, applyOpenChange: false })
+    h.type('name', 'Grace')
+    h.form().requestSubmit()
+    await h.settledWith('success')
+    expect(h.state().isDirty).toBe(false)
+    expect(h.reasons()).toEqual(['success'])
+  })
+
+  for (const [id, result] of [
+    ['FCP-6-error-stays-open', failure],
+    ['FCP-6-blocked-stays-open', { status: 'blocked', reason: 'Not allowed' }],
+  ] as const) {
+    const run = async (): Promise<void> => {
+      const h = await ctx.open({ props: { onSubmit: async () => result } })
+      h.type('name', 'Grace')
+      h.form().requestSubmit()
+      await h.settledWith(result.status)
+      expect(h.state().isDirty).toBe(true)
+      expect(h.openChange).not.toHaveBeenCalled()
+      await h.expectStillOpen()
+    }
+    if (id === 'FCP-6-error-stays-open') req('FCP-6-error-stays-open', 'MUST', run)
+    else req('FCP-6-blocked-stays-open', 'MUST', run)
+  }
+
+  const raw = 'RawFailure-7f3a'
+  const throwing: Array<[string, SubmitHandler]> = [
+    ['throws', () => {
+      throw new Error(raw)
+    }],
+    ['rejects', () => Promise.reject(new Error(raw))],
+  ]
+  for (const [detail, onSubmit] of throwing) {
+    req('FCP-6-exceptions', 'MUST', detail, async () => {
+      const h = await ctx.open({ props: { onSubmit } })
+      h.form().requestSubmit()
+      await h.settledWith('error')
+      const result = h.state().submitResult as Extract<SubmitResult, { status: 'error' }>
+      expect(result.errors.global?.length).toBeGreaterThanOrEqual(1)
+      expect(h.openChange).not.toHaveBeenCalled()
+    })
+
+    req('FCP-6-no-raw-exception', 'SHOULD', detail, async () => {
+      const h = await ctx.open({ props: { onSubmit } })
+      h.form().requestSubmit()
+      await h.settledWith('error')
+      expect(JSON.stringify(h.state().submitResult)).not.toContain(raw)
+      expect(h.scope().textContent).not.toContain(raw)
+    })
+  }
+
+  req('FCP-6-expose-result', 'MUST', async () => {
+    const result: SubmitResult = { status: 'error', errors: { fields: { name: 'Taken' } } }
+    const h = await ctx.open({ props: { onSubmit: async () => result } })
+    h.form().requestSubmit()
+    await h.settledWith('error')
+    expect(h.state().submitResult).toEqual(result)
+    await vi.waitFor(() => expect(h.slot().submitResult).toEqual(result), wait)
+  })
+
+  req('FCP-7-expose-to-consumer', 'MUST', async () => {
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ props: { onSubmit, closeOnSuccess: false } })
+    expect(h.state()).toEqual({ isDirty: false, isSubmitting: false, submitResult: null })
+    h.type('name', 'Grace')
+    expect(h.state().isDirty).toBe(true)
+    await submitting(h)
+    expect(h.state().isSubmitting).toBe(true)
+    submissions[0]!.resolve({ status: 'success', data: 7 })
+    await h.settledWith('success')
+    expect(h.state()).toEqual({ isDirty: false, isSubmitting: false, submitResult: { status: 'success', data: 7 } })
+  })
+
+  req('FCP-7-submit-result-null', 'MUST', async () => {
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ props: { onSubmit } })
+    expect(h.state().submitResult).toBeNull()
+    await submitting(h)
+    submissions[0]!.resolve(failure)
+    await h.settledWith('error')
+    await submitting(h)
+    expect(h.state().submitResult, 'while submitting').toBeNull()
+    submissions[1]!.resolve(failure)
+    await h.settledWith('error')
+    await h.update({ open: false })
+    await h.closed()
+    await h.update({ open: true })
+    await h.opened()
+    expect(h.state().submitResult, 'after reopening').toBeNull()
+  })
+
+  // ── Default notifications ──────────────────────────────────────────
+  async function messagesFor(result: SubmitResult, render: SlotRenderer = defaultContent) {
+    const h = await ctx.open({ props: { onSubmit: async () => result }, slots: { content: render } })
+    h.form().requestSubmit()
+    await h.settledWith(result.status)
+    return h
+  }
+
+  const shows = async (h: Harness, ...messages: string[]): Promise<void> => {
+    await vi.waitFor(() => {
+      for (const message of messages) expect(h.status()!.textContent).toContain(message)
+    }, wait)
+  }
+
+  req('FCP-6-default-global-messages', 'MUST', async () => {
+    const h = await messagesFor({ status: 'error', errors: { global: ['Server is down', 'Try later today'] } })
+    await shows(h, 'Server is down', 'Try later today')
+  })
+
+  /** Whether some element holding `message` also holds `label`, without holding `other`. */
+  function identified(root: Element, message: string, label: string, other: string): boolean {
+    const holders = [root, ...root.querySelectorAll('*')].filter((e) => e.textContent?.includes(message))
+    for (let node: Element | null = holders.at(-1) ?? null; node && root.contains(node); node = node.parentElement) {
+      if (node.textContent?.includes(other)) return false
+      if (node.textContent?.includes(label)) return true
+    }
+    return false
+  }
+
+  req('FCP-6-default-field-messages', 'MUST', 'by label, or by name without one', async () => {
+    const h = await messagesFor(
+      { status: 'error', errors: { fields: { first: 'Alpha problem', nickname: 'Beta problem' } } },
+      content(field('Given name', 'first'), el('input', { name: 'nickname' })),
+    )
+    await shows(h, 'Alpha problem', 'Beta problem')
+    expect(identified(h.status()!, 'Alpha problem', 'Given name', 'Beta problem'), 'by label').toBe(true)
+    expect(identified(h.status()!, 'Beta problem', 'nickname', 'Alpha problem'), 'by name').toBe(true)
+  })
+
+  req('FCP-6-default-blocked-reason', 'MUST', async () => {
+    const h = await messagesFor({ status: 'blocked', reason: 'Your plan does not allow this' })
+    await shows(h, 'Your plan does not allow this')
+  })
+
+  req('FCP-6-no-auto-retry', 'MUST', async () => {
+    const retry = vi.fn()
+    await messagesFor({ status: 'error', errors: { global: ['Offline'] }, retry })
+    await sleep(500)
+    expect(retry).not.toHaveBeenCalled()
+  })
+
+  req('FCP-6-retry-affordance', 'MUST', async (test) => {
+    if (!capabilities.retryLabel) test.skip('the implementation presents no retry affordance')
+    const retry = vi.fn()
+    const h = await messagesFor({ status: 'error', errors: { global: ['Offline'] }, retry })
+    await vi.waitFor(() => expect(h.buttons(capabilities.retryLabel!)).toHaveLength(1), wait)
+    await userEvent.click(h.button(capabilities.retryLabel!))
+    expect(retry).toHaveBeenCalledTimes(1)
+    expect(h.submit, 'retrying is not a submission').toHaveBeenCalledTimes(1)
+  })
+
+  // ── Submitting state ───────────────────────────────────────────────
+  const closeAttempts: Array<[string, (h: Harness) => Promise<void> | void]> = [
+    ['Escape', () => userEvent.keyboard('{Escape}').then(() => {})],
+    ['Escape twice', () => userEvent.keyboard('{Escape}{Escape}').then(() => {})],
+    ['the cancel button', (h) => userEvent.click(h.cancelButton(), { force: true })],
+    ['requestClose from the consumer', (h) => h.actions.requestClose('cancel')],
+    ['requestClose from a slot', (h) => h.slot().requestClose('close-button')],
+    ...(capabilities.outsideInteractionCloses
+      ? [['outside interaction', (h: Harness) => h.clickOutside()] as [string, (h: Harness) => Promise<void>]]
+      : []),
+  ]
+
+  for (const [name, attempt] of closeAttempts) {
+    req('FCP-8-reject-close-busy', 'MUST', `${name} while submitting`, async () => {
+      const { onSubmit } = pendingSubmits()
+      const h = await ctx.open({ props: { onSubmit, onCloseStart: () => true } })
+      await submitting(h)
+      await attempt(h)
+      await h.expectStillOpen()
+      expect(h.openChange).not.toHaveBeenCalled()
+      expect(h.closeStart).not.toHaveBeenCalled()
+    })
+  }
+
+  const editable = content(
+    field('Name', 'name', { value: 'Ada' }),
+    el('input', { type: 'checkbox', name: 'agree', 'aria-label': 'Agree' }),
+  )
+
+  async function busy(position: 'center' | 'inline') {
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ position, slots: { content: editable }, props: { onSubmit } })
+    h.type('name', 'Grace')
+    const before = entries(h.form())
+    h.control('name').focus()
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() => expect(h.state().isSubmitting).toBe(true), wait)
+    await h.flush()
+    await settle()
+    return { h, before, finish: () => submissions[0]!.resolve(failure) }
+  }
+
+  for (const position of ['center', 'inline'] as const) {
+    req('FCP-8-edit-prevented', 'MUST', position, async () => {
+      const { h } = await busy(position)
+      h.control('name').focus()
+      await userEvent.keyboard('x')
+      await userEvent.click(h.control('agree'), { force: true })
+      expect(h.control('name').value).toBe('Grace')
+      expect(h.control('agree').checked).toBe(false)
+    })
+
+    req('FCP-8-edit-lock-neutral', 'MUST', position, async () => {
+      const { h, before } = await busy(position)
+      expect(entries(h.form())).toEqual(before)
+      expect(h.state().isDirty).toBe(true)
+    })
+
+    req('FCP-8-edit-restored', 'MUST', position, async () => {
+      const { h, finish } = await busy(position)
+      finish()
+      await h.settledWith('error')
+      const input = h.control('name')
+      input.focus()
+      input.setSelectionRange(input.value.length, input.value.length)
+      await userEvent.keyboard('x')
+      expect(input.value).toBe('Gracex')
+      await userEvent.click(h.control('agree'))
+      expect(h.control('agree').checked).toBe(true)
+    })
+  }
+
+  req('FCP-8-edit-focus-inside', 'MUST', 'submitting from a field', async () => {
+    const { h } = await busy('center')
+    expect(h.dialog()!.contains(document.activeElement)).toBe(true)
+  })
+
+  req('FCP-8-edit-focus-inside', 'MUST', 'submitting from the submit button', async () => {
+    const { onSubmit } = pendingSubmits()
+    const h = await ctx.open({ props: { onSubmit } })
+    await userEvent.click(h.submitButton())
+    await vi.waitFor(() => expect(h.state().isSubmitting).toBe(true), wait)
+    await h.flush()
+    await settle()
+    expect(h.dialog()!.contains(document.activeElement)).toBe(true)
+  })
+
+  req('FCP-8-edit-focus-restore', 'SHOULD', async () => {
+    const { h, finish } = await busy('center')
+    finish()
+    await h.settledWith('error')
+    await vi.waitFor(() => expect(document.activeElement).toBe(h.control('name')), wait)
+  })
+
+  // ── Submission tracking ────────────────────────────────────────────
+  async function reopenedWhilePending() {
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ props: { onSubmit } })
+    await submitting(h)
+    await h.update({ open: false })
+    await h.closed()
+    await h.update({ open: true })
+    await h.opened()
+    return { h, submissions }
+  }
+
+  req('FCP-8-tracking-discarded', 'MUST', async () => {
+    const { h, submissions } = await reopenedWhilePending()
+    expect(h.state().isSubmitting).toBe(false)
+    submissions[0]!.resolve({ status: 'success' })
+    await sleep(100)
+    expect(h.openChange).not.toHaveBeenCalled()
+    expect(h.state().submitResult).toBeNull()
+    await h.expectStillOpen()
+  })
+
+  req('FCP-8-tracking-current', 'MUST', async () => {
+    const { h, submissions } = await reopenedWhilePending()
+    await submitting(h)
+    submissions[0]!.resolve(failure)
+    await sleep(100)
+    expect(h.state().isSubmitting).toBe(true)
+    expect(h.state().submitResult).toBeNull()
+    submissions[1]!.resolve({ status: 'blocked', reason: 'Second' })
+    await h.settledWith('blocked')
+  })
+
+  req('FCP-8-tracking-late', 'MUST', async () => {
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ props: { onSubmit } })
+    await submitting(h)
+    await h.update({ open: false })
+    await h.closed()
+    submissions[0]!.resolve({ status: 'success' })
+    await vi.waitFor(() => expect(h.state().isSubmitting).toBe(false), wait)
+    await sleep(100)
+    expect(h.openChange).not.toHaveBeenCalled()
+    expect(h.dirtyChange).not.toHaveBeenCalled()
+    expect(h.closeComplete).toHaveBeenCalledTimes(1)
+    expect(h.state().submitResult).toBeNull()
+  })
+
+  for (const detail of ['resolves', 'rejects'] as const) {
+    req('FCP-8-tracking-no-throw', 'MUST', `${detail} after unmount`, async () => {
+      const errors = ctx.watchErrors()
+      const { onSubmit, submissions } = pendingSubmits()
+      const h = await ctx.open({ props: { onSubmit } })
+      await submitting(h)
+      await h.unmount()
+      if (detail === 'resolves') submissions[0]!.resolve({ status: 'success' })
+      else submissions[0]!.reject(new Error('late failure'))
+      await sleep(100)
+      expect(errors).toEqual([])
+      expect(h.openChange).not.toHaveBeenCalled()
+    })
+  }
+}

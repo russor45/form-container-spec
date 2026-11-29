@@ -10,9 +10,11 @@
     "registry:build": "shadcn-vue build --output public/r",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit && vue-tsc -p tsconfig.node.json --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "test": "vitest run",
+    "test": "vitest run --project unit --project browser && vitest run --project conformance",
     "test:unit": "vitest run --project unit",
-    "test:browser": "vitest run --project browser"
+    "test:browser": "vitest run --project browser",
+    "test:conformance": "vitest run --project conformance",
+    "test:conformance:advisory": "node -e \"process.env.FCP_ADVISORY='1';process.exit(require('node:child_process').spawnSync('vitest run --project conformance-advisory',{shell:true,stdio:'inherit'}).status??1)\""
   },
   "pnpm": {
     "onlyBuiltDependencies": [
@@ -27,6 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@form-container-protocol/conformance": "link:../../conformance",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^22.0.0",
     "@vitejs/plugin-vue": "^6.0.0",
