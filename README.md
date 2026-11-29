@@ -73,6 +73,7 @@ See appendices for migration guides, mental models, and implementation examples.
 **Consumer examples**, for application developers using one:
 
 - [shadcn-vue app](src/consumers/shadcn-vue), installed from the registry item
+- [shadcn app](src/consumers/shadcn) (React), installed from the registry item
 
 ---
 
