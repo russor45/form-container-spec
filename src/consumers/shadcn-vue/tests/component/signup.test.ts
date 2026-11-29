@@ -30,6 +30,11 @@ function description(name: string): HTMLElement | null {
 }
 
 describe('sign-up dialog', () => {
+  it('is a dialog named Create account', async () => {
+    await open()
+    await expect.element(page.getByRole('dialog', { name: 'Create account' })).toBeInTheDocument()
+  })
+
   it('creates the account and closes', async () => {
     const { api } = await open()
     await fill()
