@@ -12,6 +12,7 @@
   - `open` is controlled by the consumer. The container requests closure with `onOpenChange(false, { reason })` and never opens itself.
   - Close guards apply only to close requests (Cancel, Escape, outside interaction, header close control, `requestClose`). When the consumer sets `open=false` directly, the container closes without consulting them.
   - The container mounts in `closed`. Mounting with `open=true` opens it immediately, exactly as setting `open` to `true` would.
+  - Values the user entered, and held by the container or the DOM, do not carry into a later opening, including a reopening during `closing`.
 - **Dirty tracking**
   - The dirty baseline is captured on open and recaptured after a `success` result or a `resetDirtyBaseline()` call (for example after loading values into an open edit form).
   - `isDirty` updates immediately, except after a `reset` event, where it updates in a following task, once the values are restored. `onDirtyChange` is debounced by `debounceMs` and fires only when the value changes.
@@ -20,8 +21,12 @@
   2. If `preventCloseWhenDirty=true` and `isDirty=true`, the request is rejected and `onCloseStart` is not called.
   3. If `onCloseStart` is provided, it is called with the reason. A result of `false`, a throw, or a rejection keeps the container open.
   4. Otherwise `onOpenChange(false, { reason })` is called.
+- **Way out**
+  - With `preventCloseWhenDirty=true`, the consumer provides a control that discards changes and closes.
+  - The consumer ensures that `onSubmit` settles.
 - **Submission lock**
   - While `isSubmitting=true`, further submits are ignored and close requests are rejected.
+  - In `submitting`, the user cannot change the values being submitted.
   - The browser's native form submission is always cancelled, including for ignored submits.
 - **Results**
   - `success` (or a `void` return) recaptures the baseline. With `closeOnSuccess=true`, it calls `onOpenChange(false, { reason: 'success' })` without evaluating guards.

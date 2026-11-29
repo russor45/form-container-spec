@@ -47,7 +47,7 @@ These examples use an illustrative React-style API, in which slots are props and
 
 ### Responsive User Profile Panel
 
-With `preventCloseWhenDirty`, close requests are rejected while there are unsaved changes.
+With `preventCloseWhenDirty`, close requests are rejected while there are unsaved changes, so the consumer provides a way to discard them. Setting `open` to `false` bypasses the close guards.
 
 ```tsx
 <FormContainer
@@ -63,6 +63,9 @@ With `preventCloseWhenDirty`, close requests are rejected while there are unsave
       <button type="submit">Update Profile</button>
       <button type="button" onClick={() => requestClose('cancel')}>
         Cancel
+      </button>
+      <button type="button" onClick={() => setShowProfile(false)}>
+        Discard changes
       </button>
     </>
   )}
@@ -121,6 +124,7 @@ To ask the user before discarding changes, use `onCloseStart` without `preventCl
 <FormContainer
   ref={containerRef}
   position="inline"
+  title="Edit item"
   open={isEditing}
   onOpenChange={setIsEditing}
   onSubmit={handleSaveChanges}

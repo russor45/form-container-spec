@@ -133,8 +133,7 @@ interface FormContainerProps {
     data: Record<string, any>,
   ) => void | SubmitResult | Promise<void | SubmitResult>
 
-  className?: string
-  zIndex?: number
+  title?: string // default header title (see §8.1, Header Region)
 
   // Responsive positioning (optional)
   mobilePosition?: 'top' | 'bottom' | 'left' | 'right' | 'center' | 'inline' // default: derived from `position` (see §5)
@@ -157,6 +156,8 @@ interface FormContainerProps {
 }
 ```
 
+Implementations MAY accept additional framework-specific properties, for example for styling or stacking order. Such properties are not part of this protocol.
+
 ### Default Values
 
 | Property                | Default Value | Description                                                     |
@@ -165,6 +166,7 @@ interface FormContainerProps {
 | `preventCloseWhenDirty` | `false`       | Allows closing container with unsaved changes                   |
 | `lazy`                  | `false`       | Loads content immediately when component mounts                 |
 | `debounceMs`            | `300`         | Debounce duration for dirty state change notifications         |
+| `title`                 | `"Form"`      | Default header title, or its equivalent in the user's language |
 
 `open` is controlled by the consumer. The container calls `onOpenChange(false, { reason })` to request closure and never calls `onOpenChange(true)`; see §8, Control Model. `CloseReason` identifies what caused a close request:
 
@@ -203,16 +205,9 @@ When `mobilePosition` is not specified, implementations SHOULD derive the effect
 
 ### Position Validation
 
-Implementations SHOULD validate responsive position transitions to prevent inappropriate combinations:
+`inline` and the positioned values (`center`, `left`, `right`, `top`, `bottom`) differ in semantics and focus behavior, so they SHOULD NOT be mixed: when `position` is `inline`, `mobilePosition` is `inline`, and when `position` is a positioned value, `mobilePosition` is also a positioned value. Any positioned value MAY be combined with any other.
 
-| From Position | Valid Target Positions         |
-| ------------- | ------------------------------- |
-| `center`      | `center`, `bottom`              |
-| `left`        | `left`, `bottom`, `center`      |
-| `right`       | `right`, `bottom`, `center`     |
-| `top`         | `top`, `bottom`, `center`       |
-| `bottom`      | `bottom`, `center`              |
-| `inline`      | `inline`                        |
+When `mobilePosition` mixes the two, implementations SHOULD use the default mobile mapping instead, and SHOULD warn during development.
 
 ---
 
@@ -264,7 +259,8 @@ When `onSubmit` returns or its promise settles, implementations MUST interpret t
 
 In every case, implementations MUST expose the interpreted result as `submitResult` (§7) so that slot content can render field errors next to their fields.
 
-- When the `notifications` slot is not provided, implementations SHOULD render `errors.global` (for `error`) and `reason` (for `blocked`) in the notifications region (§8.1).
+- When the `notifications` slot is not provided, implementations MUST render the following as text in the notifications region (§8.1): for `error`, every message in `errors.global` and every message in `errors.fields`, each identified with its field (for example by the field's label, or by its name if no label is available); for `blocked`, `reason`.
+- Consumers that supply a `notifications` slot MUST present every such message as text, either in that slot or next to the field it belongs to.
 - Implementations MUST NOT call `retry` themselves. If an implementation presents a retry affordance, activating it MUST call `retry`.
 - The meaning of `allowOverride` is application-defined. Implementations MAY ignore it.
 
@@ -327,6 +323,7 @@ This section defines the container's behavior as a state machine. Appendix J ill
 - When the consumer sets `open` to `false`, the container MUST close without evaluating close guards. Guards apply only to close requests.
 - A successful submission with `closeOnSuccess=true` calls `onOpenChange(false, { reason: 'success' })` without evaluating close guards, because no changes remain unsaved.
 - The container MUST NOT call `onOpenChange(true)`.
+- Whether outside interaction issues a close request is implementation-defined. If it does, the reason MUST be `outside`.
 - For `inline`, `open=true` renders the container in the document flow and `open=false` removes it. There is no exit transition.
 
 ### States
@@ -335,7 +332,7 @@ This section defines the container's behavior as a state machine. Appendix J ill
 | ----------------- | ------- | -------------- | ---------------------------------------------------------- |
 | `closed`          | `false` | `false`        | Not shown. Content may be unmounted (§9).                  |
 | `idle`            | `true`  | `false`        | Open and accepting input.                                  |
-| `submitting`      | `true`  | `true`         | `onSubmit` has been called and has not settled.            |
+| `submitting`      | `true`  | `true`         | `onSubmit` has been called and has not settled. User edits are prevented (Editing During Submission). |
 | `confirmingClose` | `true`  | `false`        | `onCloseStart` has been called and has not answered.       |
 | `closing`         | `false` | `false`*       | The exit transition is running.                            |
 
@@ -345,9 +342,16 @@ This section defines the container's behavior as a state machine. Appendix J ill
 
 When the container mounts, it is in `closed`. If `open` is `true` at mount, transition #1 applies immediately: the dirty baseline is captured, state is initialized, and focus moves as for any other opening. No callback fires because of the mount itself.
 
+### Values Between Openings
+
+Values the user entered during one opening and held by the container or the DOM MUST NOT carry into a later opening, whether it starts from `closed` (#1) or from `closing` (#13). If the content is still mounted, implementations MUST discard those values before capturing the dirty baseline.
+
+Implementations are not required to reset values that the consumer holds, such as the state behind controlled fields or a form library instance that the consumer owns. Consumers that hold form values SHOULD reset them before the next opening, unless they intend to keep a draft. Consumers that want drafts keep them and supply them as initial values.
+
 ### Dirty Tracking
 
 - The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result and when `resetDirtyBaseline()` is called.
+- The recapture after a `success` result MUST include every value change the consumer made before the settlement, including changes the framework has not yet written to the DOM. An implementation MAY defer the capture until pending renders are applied, including the render that reflects `isSubmitting=false`. In #8, the call to `onOpenChange` follows the capture. If the container has left `idle` or started another submission before a deferred capture happens, the implementation MUST skip the capture and that call.
 - `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**, except as described below for `reset`:
   - an `input`, `change`, or `reset` event dispatched within the container's `<form>`, or
   - a value change made through the implementation's API or, when one is integrated (§6, Submit Data), the form library's API.
@@ -393,6 +397,22 @@ Implementations MUST cancel the browser's native submission (for example with `e
 - When a rejected close request comes from Escape or an outside interaction, implementations MUST prevent the default dismissal, so that the container stays visibly open.
 - An `onCloseStart` answer that arrives when the container is no longer in `confirmingClose` MUST be ignored.
 
+> **Note:** In a native `<dialog>`, canceling the `cancel` event is not enough. A platform close request, such as a second Escape press without intervening user activation, can be non-cancelable. Calling `preventDefault()` on the Escape `keydown` event blocks the close request that the key press would make. Other platform close requests have no `keydown` event to cancel; where supported, `closedby="none"` stops them from closing the dialog.
+
+### Leaving a Guarded Container
+
+Rejected close requests must not leave the user unable to get out.
+
+- Consumers that set `preventCloseWhenDirty=true` MUST provide a keyboard-operable control that discards the changes and closes the container, for example a "Discard changes" button that sets `open` to `false`. Setting `open` to `false` bypasses the close guards (Control Model).
+- Consumers MUST ensure that every promise returned by `onSubmit` settles, for example by applying a timeout and returning an `error` result. Close requests are rejected until it does.
+
+### Editing During Submission
+
+- In `submitting`, implementations MUST prevent the user from changing any value that is part of the submit data (§6, Submit Data), so that no user edit is discarded or treated as saved. Editing MUST be possible again when the container returns to `idle`.
+- The method MUST NOT change the submit data or `isDirty`. For example, the `inert` attribute on the content region keeps its values in the form data, whereas disabling the controls removes them. `inert` also hides the content from assistive technologies, so screen reader users cannot review the form while it is applied.
+- If preventing edits removes focus from the focused element, a positioned container MUST keep focus within the container. When the container returns to `idle`, it SHOULD restore focus to that element.
+- This does not restrict value changes made by the consumer.
+
 ### Submission Tracking
 
 Each call to `onSubmit` made by #2 is a **submission**. Implementations MUST track which submission is **current**, for example with a counter captured when `onSubmit` is called and compared when it settles.
@@ -422,7 +442,7 @@ A settlement, current or discarded, MUST NOT throw, including after the containe
 A container consists of the container element, a header region, and exactly one `<form>` element. The `<form>` holds the content and notifications regions. It also holds the footer region, unless `footerPlacement` is `outsideForm`.
 
 ```text
-container element          role="dialog" (positioned) or a wrapper element (inline)
+container element          dialog (positioned) or a wrapper element (inline)
 ├─ header region           title heading; optional description and close control
 ├─ <form id="{formId}">
 │  ├─ content region       `content` slot
@@ -434,12 +454,14 @@ container element          role="dialog" (positioned) or a wrapper element (inli
 - Implementations MUST render the header region before the `<form>`. Within the `<form>`, the content and notifications regions MUST precede the footer region when `footerPlacement` is `insideForm`. When it is `outsideForm`, the footer region MUST follow the `<form>`.
 - Implementations SHOULD render the notifications region after the content region, as shown. They MAY render it before the content region instead, for example to show a status banner above the fields.
 - The `<form>` element MUST have an `id` that is unique within the document, referred to as `formId`.
-- The only element that is a landmark is the container itself: the dialog for positioned containers, or the labelled `<form>` for inline containers, which is exposed as a `form` landmark. The header, content, notifications, and footer regions MUST NOT be exposed as landmarks (for example `banner`, `main`, `region`, or `contentinfo`).
+- The header, content, notifications, and footer regions MUST NOT be exposed as landmarks (for example `banner`, `main`, `region`, or `contentinfo`).
+- For inline containers, the labelled `<form>` is exposed as a `form` landmark. For positioned containers, the dialog is not a landmark, and the `<form>` inside it MUST NOT be given an accessible name, so that it is not exposed as one.
 - Implementations SHOULD render the regions as non-landmark elements such as `<div>`. They MAY use `<header>`, `<footer>`, or `<section>` only where the element is not exposed as a landmark. For example, a `<header>` or `<footer>` that is not nested inside a sectioning element is exposed as `banner` or `contentinfo`, and dialogs are commonly portaled directly into `<body>`.
 
 ### Header Region
 - The `header` slot is optional.
-- If the `header` slot is absent, implementations MUST render a default header region containing a title heading with non-empty text. That text SHOULD be "Form" or its equivalent in the user's language. Implementations MAY let consumers configure it.
+- If the `header` slot is absent, implementations MUST render a default header region containing a title heading with non-empty text. Implementations MUST let consumers set that text, through the `title` property (§4) or its idiomatic equivalent. When the consumer does not set it, the text SHOULD be "Form" or its equivalent in the user's language.
+- Consumers that use the default header SHOULD set a title that describes the form's topic or purpose. Consumers that supply a `header` slot SHOULD do the same in its heading.
 - The container's title MUST be rendered as a native heading element (`<h1>`–`<h6>`). Implementations SHOULD default to `<h2>` and MAY let consumers configure the level. The `role="heading"` and `aria-level` attributes MUST NOT be applied to the header region itself.
 - Implementations MUST generate a `titleId` that is unique within the document. The title heading carries `id="{titleId}"`.
 - The container MUST reference the title heading by setting `aria-labelledby="{titleId}"`. Positioned containers set it on the dialog element; inline containers set it on the `<form>` element.
@@ -484,19 +506,20 @@ The `footerPlacement` property controls where the footer region sits relative to
   - Consumers that supply a `footer` slot MUST set `form="{formId}"` on every submit button in it.
 
 ### Accessibility
-- All regions MUST follow ARIA and keyboard navigation best practices.
-- The header, content, notifications, and footer regions MUST NOT be added to the tab sequence (no `tabindex` of `0` or greater). Interactive elements inside them are focusable as usual.
+- All regions SHOULD follow ARIA and keyboard navigation best practices.
+- The header, content, notifications, and footer regions MUST NOT be added to the tab sequence (no `tabindex` of `0` or greater), except as follows. Interactive elements inside them are focusable as usual.
+  - Exception: a region that scrolls and contains no focusable element SHOULD take `tabindex="0"`, so that keyboard users can scroll it.
 - When a positioned container opens, it MUST move focus to an element inside the container.
-  - By default, it SHOULD focus the first focusable element in the content region.
+  - By default, it SHOULD focus the element inside the container that the consumer marked with `autofocus` or the framework's equivalent. If there is none, it SHOULD focus the first focusable element in the content region.
   - Implementations MAY let consumers choose a different initial focus target inside the container, such as the least destructive action or a static element at the top of long content.
-  - If there is no focusable target, it MUST focus the container element itself, which takes `tabindex="-1"`.
+  - If there is no focusable target, it MUST focus the container element itself. A container element other than a native `<dialog>` takes `tabindex="-1"` for this purpose. A native `<dialog>` MUST NOT be given a `tabindex` attribute.
 - When a positioned container closes, it SHOULD return focus to the element that opened it.
 
 ## 9. Performance Behavior
 
 ### Lazy Loading
 
-When `lazy=true`, implementations SHOULD defer rendering content until the container first enters `idle` (§8). This improves initial render performance for forms with expensive content. Implementations MAY unmount content on entering `closed`. In that case form values are not preserved between openings.
+When `lazy=true`, implementations SHOULD defer rendering content until the container first enters `idle` (§8). This improves initial render performance for forms with expensive content. Implementations MAY unmount content on entering `closed`. Whether or not they do, §8, Values Between Openings, governs which values carry into the next opening.
 
 ### Debounced Notifications
 
@@ -521,16 +544,20 @@ The edge-anchored positions (`left`, `right`, `top`, `bottom`) MAY be rendered e
 
 | Rendering mode | Description | Required semantics |
 | --- | --- | --- |
-| **Overlay** | Covers page content, usually with a backdrop. The page behind it does not accept interaction. | Modal dialog: `role="dialog"`, `aria-modal="true"`, focus trapped within the container, content behind it made inert, Escape closes. |
-| **Non-blocking** | Pushes or sits beside page content. The page remains interactive. | Non-modal dialog: `role="dialog"` without `aria-modal`, no focus trap, Escape closes while focus is inside the container. |
+| **Overlay** | Covers page content, usually with a backdrop. The page behind it does not accept interaction. | Modal dialog: exposed with a dialog role and as modal, focus trapped within the container, content behind it made inert, Escape closes. |
+| **Non-blocking** | Pushes or sits beside page content. The page remains interactive. | Non-modal dialog: exposed with the `dialog` role and not as modal, no focus trap, Escape closes while focus is inside the container. |
 
-An implementation MUST NOT combine the two, for example by blocking interaction with the page while omitting `aria-modal`. The `center` position is always modal.
+An implementation MUST NOT combine the two, for example by blocking interaction with the page without exposing the container as modal. The `center` position is always modal.
+
+### Dialog Semantics
+
+- The required semantics MAY be provided implicitly by a native element or explicitly with ARIA attributes. For example, a `<dialog>` element has the `dialog` role, and one opened with `showModal()` is modal; another element needs `role="dialog"` and, when modal, `aria-modal="true"`.
+- The dialog role is `dialog`. A modal container that presents an urgent message requiring a response, such as a confirmation, MAY use `alertdialog` instead.
 
 ### Accessibility
 
 - Positioned containers (`center`, `left`, `right`, `top`, `bottom`) MUST implement the dialog semantics defined for their rendering mode
 - Inline containers SHOULD follow standard form accessibility practices
-- Focus management SHOULD be consistent with container positioning behavior
 
 ### Form Integration
 

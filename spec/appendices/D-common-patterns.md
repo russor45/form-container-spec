@@ -7,6 +7,7 @@ These examples use the same illustrative React-style API as [Appendix B](B-cross
 ```tsx
 <FormContainer
   position="center"
+  title="Settings"
   open={showSettings}
   onOpenChange={setShowSettings}
   onSubmit={handleSettingsSubmit}
@@ -22,6 +23,7 @@ These examples use the same illustrative React-style API as [Appendix B](B-cross
 ```tsx
 <FormContainer
   position="right"
+  title="Edit Profile"
   mobilePosition="bottom"
   open={showProfile}
   onOpenChange={setShowProfile}
@@ -70,11 +72,12 @@ These examples use the same illustrative React-style API as [Appendix B](B-cross
 
 ### Inline Edit Form with Close Prevention
 
-The custom cancel button calls `requestClose`, so `preventCloseWhenDirty` applies to it. Setting `open` to `false` directly would discard unsaved changes.
+The custom cancel button calls `requestClose`, so `preventCloseWhenDirty` applies to it. The discard button sets `open` to `false` directly, which bypasses the guard and discards unsaved changes.
 
 ```tsx
 <FormContainer
   position="inline"
+  title="Edit item"
   open={isEditing}
   onOpenChange={setIsEditing}
   onSubmit={handleSaveChanges}
@@ -84,6 +87,9 @@ The custom cancel button calls `requestClose`, so `preventCloseWhenDirty` applie
       <button type="submit">Save</button>
       <button type="button" onClick={() => requestClose('cancel')}>
         Cancel
+      </button>
+      <button type="button" onClick={() => setIsEditing(false)}>
+        Discard changes
       </button>
     </>
   )}
@@ -143,6 +149,7 @@ const SignUpForm = ({ open, onOpenChange, createAccount }) => {
   return (
     <FormContainer
       position="center"
+      title="Sign up"
       open={open}
       onOpenChange={onOpenChange}
       onSubmit={handleSubmit}

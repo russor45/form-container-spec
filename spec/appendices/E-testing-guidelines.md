@@ -138,6 +138,8 @@ describe('FormContainer Accessibility', () => {
     )
 
     const dialog = screen.getByRole('dialog')
+    // Assumes explicit ARIA. A native <dialog> opened with showModal()
+    // is modal without this attribute.
     expect(dialog).toHaveAttribute('aria-modal', 'true')
   })
 
