@@ -63,7 +63,7 @@ Tests for a level that is not selected show as skipped.
 
 ## Writing an adapter
 
-An adapter implements the `Adapter` interface in [`src/adapter.ts`](src/adapter.ts). The [Vue adapter](../reference-implementations/shadcn-vue/tests/conformance/adapter.ts) is a complete example.
+An adapter implements the `Adapter` interface in [`src/adapter.ts`](src/adapter.ts). The [Vue adapter](../reference-implementations/shadcn-vue/tests/conformance/adapter.ts) and the [React adapter](../reference-implementations/shadcn/tests/conformance/adapter.tsx) are complete examples.
 
 | Member | Contract |
 | --- | --- |
@@ -94,7 +94,7 @@ type NodeSpec = string | {
 | Spec | Vue (`h`) | React |
 | --- | --- | --- |
 | any attribute | prefix the key with `^`, for example `^value` | the same prop, or its React name |
-| `value` | `^value` | `defaultValue` |
+| `value` | `^value` | set the attribute from a `ref`; with `defaultValue`, a re-render cannot change it |
 | `checked` | `^checked` | `defaultChecked` |
 | `<select>` with `selected` options | options keep `^selected` | `defaultValue` on the `<select>` |
 | `<select multiple>` | plain `multiple`, so it is set before the options | `multiple` |
@@ -132,7 +132,7 @@ Passing the suite therefore does not by itself establish conformance: the manual
 
 ## Known reference deviations
 
-None observed: the [shadcn-vue reference](../reference-implementations/shadcn-vue) passes every automated MUST and SHOULD test that applies to it. Its edge positions are overlays, so the non-blocking tests are skipped.
+None observed: the [shadcn-vue reference](../reference-implementations/shadcn-vue) and the [shadcn React reference](../reference-implementations/shadcn) each pass every automated MUST and SHOULD test that applies to them. Their edge positions are overlays, so the non-blocking tests are skipped.
 
 ## Developing the suite
 
