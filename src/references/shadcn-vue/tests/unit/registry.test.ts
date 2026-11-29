@@ -49,6 +49,16 @@ describe('registry item form-container', () => {
     }
   })
 
+  // The CLI (2.9.0) reads a folder named after one of the consumer's aliases as that alias, and
+  // writes its files to the root of the components directory.
+  it('has no folder that the CLI would mistake for an alias', () => {
+    const reserved = ['composables', 'lib', 'utils', 'ui']
+    for (const file of item.files) {
+      const folders = file.path.replace('src/components/base/form-container/', '').split('/').slice(0, -1)
+      expect(folders.filter((folder) => reserved.includes(folder)), file.path).toEqual([])
+    }
+  })
+
   it('declares the button it depends on', () => {
     expect(item.registryDependencies).toEqual(['button'])
   })

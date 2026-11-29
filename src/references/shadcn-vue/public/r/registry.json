@@ -74,22 +74,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/base/form-container/composables/context.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/composables/useFormContainer.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/composables/useMobileViewport.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/base/form-container/composables/useScrollableTabStop.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/base/form-container/core/dev.ts",
           "type": "registry:component"
         },
@@ -131,6 +115,22 @@
         },
         {
           "path": "src/components/base/form-container/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/state/context.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/state/useFormContainer.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/state/useMobileViewport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/base/form-container/state/useScrollableTabStop.ts",
           "type": "registry:component"
         },
         {

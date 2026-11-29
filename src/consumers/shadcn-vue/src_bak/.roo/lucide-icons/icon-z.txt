@@ -1,8 +1,0 @@
-Zap
-ZapIcon
-ZapOff
-ZapOffIcon
-ZoomIn
-ZoomInIcon
-ZoomOut
-ZoomOutIcon

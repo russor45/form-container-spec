@@ -1,4 +1,4 @@
-export { useFormContainerContext } from './composables/context.js'
+export { useFormContainerContext } from './state/context.js'
 export { default as FormContainerContent } from './components/FormContainerContent.vue'
 export { default as FormContainerDescription } from './components/FormContainerDescription.vue'
 export { default as FormContainerTitle } from './components/FormContainerTitle.vue'

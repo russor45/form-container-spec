@@ -23,7 +23,7 @@
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, type DialogContentEmits } from 'reka-ui'
 import { computed, type HTMLAttributes } from 'vue'
 import { cn } from '@/lib/utils'
-import { useFormContainerContext, useInternals } from '../composables/context.js'
+import { useFormContainerContext, useInternals } from '../state/context.js'
 import type { Position } from '../types.js'
 import DialogIds from './DialogIds.vue'
 import { overlayClasses, positionVariants } from './positionVariants.js'

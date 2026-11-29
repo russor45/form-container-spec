@@ -1,4 +1,0 @@
-JapaneseYen
-JapaneseYenIcon
-Joystick
-JoystickIcon

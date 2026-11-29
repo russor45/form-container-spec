@@ -35,8 +35,8 @@ import {
   type HTMLAttributes,
 } from 'vue'
 import { cn } from '@/lib/utils'
-import { useFormContainerContext, useInternals } from '../composables/context.js'
-import { useScrollableTabStop } from '../composables/useScrollableTabStop.js'
+import { useFormContainerContext, useInternals } from '../state/context.js'
+import { useScrollableTabStop } from '../state/useScrollableTabStop.js'
 
 const props = withDefaults(defineProps<{ openingId: number, contentClass?: HTMLAttributes['class'] }>(), {
   contentClass: undefined,

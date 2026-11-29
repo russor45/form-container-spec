@@ -1,4 +1,0 @@
-QrCode
-QrCodeIcon
-Quote
-QuoteIcon

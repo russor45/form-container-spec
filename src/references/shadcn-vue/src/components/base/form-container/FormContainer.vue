@@ -37,7 +37,7 @@ import DefaultHeader from './components/DefaultHeader.vue'
 import DefaultNotifications from './components/DefaultNotifications.vue'
 import InlineShell from './components/InlineShell.vue'
 import PositionedShell from './components/PositionedShell.vue'
-import { useFormContainer } from './composables/useFormContainer.js'
+import { useFormContainer } from './state/useFormContainer.js'
 import type { CloseReason, FormContainerProps, FormContainerSlotProps } from './types.js'
 
 defineOptions({ inheritAttrs: false })

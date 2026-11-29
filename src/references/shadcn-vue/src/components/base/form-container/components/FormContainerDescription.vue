@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, type HTMLAttributes } from 'vue'
 import { cn } from '@/lib/utils'
-import { useFormContainerContext, useInternals } from '../composables/context.js'
+import { useFormContainerContext, useInternals } from '../state/context.js'
 
 const props = withDefaults(defineProps<{ class?: HTMLAttributes['class'] }>(), { class: undefined })
 
