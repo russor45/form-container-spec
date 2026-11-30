@@ -100,6 +100,8 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
   }
   /** What had focus in the surface when it left a shell. */
   let keptFocus: HTMLElement | null = null
+  /** Set when the surface leaves a shell; whether the shell itself had focus, as while submitting. */
+  let leaving: { shellFocused: boolean } | null = null
   const insideEvents = new WeakSet<Event>()
 
   function attachSurface(host: HTMLElement): void {
@@ -108,11 +110,20 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     const target = keptFocus
     keptFocus = null
     if (target && surface.contains(target)) target.focus()
+    const left = leaving
+    leaving = null
+    // A change of shell while open, not an opening: the regions came along.
+    if (!left || !form || !surface.contains(form) || !isOpen()) return
+    if (host.parentElement?.contains(document.activeElement)) return
+    // A modal takes focus even if it was elsewhere; an inline form only keeps what it had.
+    if (view.effectivePosition !== 'inline') moveFocus()
+    else if (left.shellFocused) host.parentElement?.focus()
   }
 
   function detachSurface(): void {
     const active = document.activeElement
     if (active instanceof HTMLElement && surface?.contains(active)) keptFocus = active
+    leaving = { shellFocused: active !== null && active === surface?.parentElement?.parentElement }
   }
 
   // ── Focus return (§8.1) ──────────────────────────────────────────────
@@ -120,8 +131,10 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
   let opener: Element | null =
     initialProps.open && typeof document !== 'undefined' ? document.activeElement : null
 
+  const isOpen = (): boolean => snapshot.state !== 'closing' && snapshot.state !== 'closed'
+
   function returnFocus(): void {
-    if (snapshot.state !== 'closing' && snapshot.state !== 'closed') return
+    if (isOpen()) return
     const active = document.activeElement
     // Leave focus alone if something else has taken it since.
     if (opener instanceof HTMLElement && opener.isConnected && (!active || active === document.body)) {
@@ -219,6 +232,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     if (open && snapshot.state === 'closed') {
       opener = document.activeElement
       keptFocus = null
+      leaving = null
     }
     machine.setOpen(open)
     if (open) return
