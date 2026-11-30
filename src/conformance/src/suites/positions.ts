@@ -33,7 +33,18 @@ export function positions(ctx: Context): void {
     expect(h.form().closest(DIALOG_SELECTOR)).toBeNull()
   })
 
-  req('FCS-3-invalid-position', 'MUST', async () => {
+  req('FCS-3-invalid-position', 'MUST', 'the last valid value stays in effect', async () => {
+    const h = await ctx.open({ position: 'right' })
+    try {
+      await h.update({ position: 'sideways' as Position })
+    } catch {
+      return // Rejected.
+    }
+    await sleep(300)
+    await vi.waitFor(async () => expect(anchored(await stableRect(h.dialog()!), 'right')).toBe(true), wait)
+  })
+
+  req('FCS-3-invalid-position', 'MUST', 'center if there has been no valid value', async () => {
     let h
     try {
       h = await ctx.mount({ position: 'sideways' as Position })
@@ -41,16 +52,9 @@ export function positions(ctx: Context): void {
       return // Rejected.
     }
     await sleep(300)
-    // Ignored: whatever is rendered is one of the six patterns, and keeps working.
-    if (h.maybeForm()) {
-      const dialog = h.dialog()
-      if (dialog) {
-        const rect = await stableRect(dialog)
-        expect(PLACEMENTS.some((placement) => anchored(rect, placement)), 'a known placement').toBe(true)
-      } else {
-        expect(h.host.contains(h.form())).toBe(true)
-      }
-    }
+    // Ignored: `center` applies.
+    const found = h
+    await vi.waitFor(async () => expect(anchored(await stableRect(found.dialog()!), 'center')).toBe(true), wait)
     await h.update({ position: 'left' })
     await h.opened({ focus: false })
     await vi.waitFor(async () => expect(anchored(await stableRect(h!.dialog()!), 'left')).toBe(true), wait)

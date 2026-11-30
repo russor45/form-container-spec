@@ -1,6 +1,6 @@
 # FCS conformance suite
 
-Tests an implementation of the [Form Container Specification](../../spec/specification.md) (v0.2.0) in a real browser, against the DOM it renders. It works with any framework: you write a small adapter and one test file.
+Tests an implementation of the [Form Container Specification](../../spec/specification.md) (v0.3.0) in a real browser, against the DOM it renders. It works with any framework: you write a small adapter and one test file.
 
 ## What it checks
 
@@ -125,6 +125,7 @@ Passing the suite therefore does not by itself establish conformance: the manual
 
 ## Limits
 
+- The container must render in the document tree: the suite finds the form, the title and the notifications region with document queries, which do not cross a shadow root. A shadow root around the form or the regions is not supported.
 - Layout checks assume a left-to-right page.
 - "Inert background" is accepted from an `[inert]` ancestor or a modal `<dialog>`, and otherwise tested with a real click on the page behind.
 - Timing tests allow generous upper bounds. "Immediately" is checked as well before `debounceMs` would have elapsed.

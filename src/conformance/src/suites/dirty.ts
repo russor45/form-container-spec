@@ -221,6 +221,20 @@ export function dirty(ctx: Context): void {
     expect(h.dirtyChange).not.toHaveBeenCalled()
   })
 
+  for (const detail of ['after closing', 'during closing'] as const) {
+    req('FCS-8-dirty-notify-reopen', 'MUST', `reopened ${detail}`, async () => {
+      const h = await open({ debounceMs: 1000 })
+      h.type('name', 'Grace')
+      await notified(h, true)
+      await h.update({ open: false })
+      if (detail === 'after closing') await h.closed()
+      const reopenedAt = performance.now()
+      await h.update({ open: true })
+      await notified(h, true, false)
+      expect(h.dirtyLog[1]!.at - reopenedAt, 'well before debounceMs').toBeLessThan(500)
+    })
+  }
+
   // ── resetDirtyBaseline ─────────────────────────────────────────────
   const reset = async (h: Harness): Promise<void> => {
     h.actions.resetDirtyBaseline()

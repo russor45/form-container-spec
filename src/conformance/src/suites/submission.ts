@@ -189,6 +189,8 @@ export function submission(ctx: Context): void {
   for (const [detail, onSubmit] of [
     ['returned', (() => undefined) as SubmitHandler],
     ['resolved', (async () => undefined) as SubmitHandler],
+    ['null returned', (() => null) as unknown as SubmitHandler],
+    ['null resolved', (async () => null) as unknown as SubmitHandler],
   ] as const) {
     req('FCS-6-undefined-success', 'MUST', detail, async () => {
       const h = await ctx.open({ props: { onSubmit }, applyOpenChange: false })
@@ -197,6 +199,33 @@ export function submission(ctx: Context): void {
       expect(h.openChange.mock.calls).toEqual([[false, { reason: 'success' }]])
     })
   }
+
+  const unknown: Array<[string, () => unknown]> = [
+    ['true', () => true],
+    ['an empty object', () => ({})],
+    ['an unknown status', () => ({ status: 'nope' })],
+    ['a resolved fetch Response', async () => new Response(null, { status: 500 })],
+  ]
+  for (const [detail, answer] of unknown) {
+    req('FCS-6-unknown-result', 'MUST', detail, async () => {
+      const h = await ctx.open({ props: { onSubmit: answer as SubmitHandler } })
+      h.type('name', 'Grace')
+      h.form().requestSubmit()
+      await h.settledWith('error')
+      const result = h.state().submitResult as Extract<SubmitResult, { status: 'error' }>
+      expect(result.errors.global?.length).toBeGreaterThanOrEqual(1)
+      expect(h.state().isDirty).toBe(true)
+      expect(h.openChange).not.toHaveBeenCalled()
+      await h.expectStillOpen()
+    })
+  }
+
+  req('FCS-6-error-without-errors', 'MUST', async () => {
+    const h = await ctx.open({ props: { onSubmit: (() => ({ status: 'error' })) as unknown as SubmitHandler } })
+    h.form().requestSubmit()
+    await h.settledWith('error')
+    expect((h.state().submitResult as Extract<SubmitResult, { status: 'error' }>).errors).toEqual({})
+  })
 
   req('FCS-4-default-close-on-success', 'MUST', async () => {
     const h = await ctx.open({ props: { onSubmit: () => ({ status: 'success' }) } })
@@ -448,6 +477,13 @@ export function submission(ctx: Context): void {
       expect(input.value).toBe('Gracex')
       await userEvent.click(h.control('agree'))
       expect(h.control('agree').checked).toBe(true)
+    })
+  }
+
+  for (const position of ['center', 'inline'] as const) {
+    req('FCS-8.1-notifications-not-inert', 'SHOULD', position, async () => {
+      const { h } = await busy(position)
+      expect(h.status()!.closest('[inert]')).toBeNull()
     })
   }
 

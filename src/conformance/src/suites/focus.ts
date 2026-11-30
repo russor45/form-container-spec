@@ -55,6 +55,16 @@ export function focus(ctx: Context): void {
     await focused(() => h.control('first'))
   })
 
+  req('FCS-8.1-focus-container', 'MUST', 'only the footer is focusable', async () => {
+    const h = await shown({
+      slots: {
+        header: (data) => el('h2', { id: data.titleId ?? '' }, 'Notice'),
+        content: content(el('p', {}, 'Nothing to focus here.')),
+      },
+    })
+    await focused(() => h.dialog())
+  })
+
   for (const position of ['center', 'right'] as const) {
     req('FCS-8.1-focus-container', 'MUST', position, async () => {
       // Nothing anywhere in the container can take focus.

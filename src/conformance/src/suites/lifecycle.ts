@@ -274,6 +274,95 @@ export function lifecycle(ctx: Context): void {
     await h.expectStillOpen()
   })
 
+  req('FCS-8-late-answer', 'MUST', 'with a newer confirmation pending', async () => {
+    const answers = [deferred<boolean>(), deferred<boolean>()]
+    let asked = 0
+    const h = await ctx.open({ props: { onCloseStart: () => answers[asked++]!.promise } })
+    h.actions.requestClose('cancel')
+    await vi.waitFor(() => expect(h.closeStart).toHaveBeenCalledTimes(1), wait)
+    await h.update({ open: false })
+    await h.closed()
+    await h.update({ open: true })
+    await h.opened()
+    h.actions.requestClose('cancel')
+    await vi.waitFor(() => expect(h.closeStart).toHaveBeenCalledTimes(2), wait)
+    answers[0]!.resolve(true)
+    await sleep(100)
+    expect(h.openChange).not.toHaveBeenCalled()
+    await h.expectStillOpen()
+    // The newer confirmation is still pending, and its own answer applies.
+    answers[1]!.resolve(true)
+    await requested(h, 'cancel')
+  })
+
+  req('FCS-8-close-start-allow', 'MUST', 'after edits made while confirming', async () => {
+    const { h, answer } = await confirming({ preventCloseWhenDirty: true })
+    h.type('name', 'Grace')
+    expect(h.state().isDirty).toBe(true)
+    answer.resolve(true)
+    await requested(h, 'cancel')
+  })
+
+  // ── Escape that is not a close request ─────────────────────────────
+  const expectIgnored = async (h: Harness): Promise<void> => {
+    await h.expectStillOpen()
+    expect(h.openChange).not.toHaveBeenCalled()
+  }
+
+  for (const position of ['center', 'right'] as const) {
+    req('FCS-8-escape-handled', 'MUST', `a content listener called preventDefault, ${position}`, async () => {
+      let handled = 0
+      const render = content(el('input', {
+        name: 'search',
+        'aria-label': 'Search',
+        on: { keydown: (event) => {
+          if ((event as KeyboardEvent).key !== 'Escape') return
+          handled++
+          event.preventDefault()
+        } },
+      }))
+      const h = await ctx.open({ position, slots: { content: render } })
+      h.control('search').focus()
+      await escape()
+      expect(handled, 'the content listener saw the key').toBe(1)
+      await expectIgnored(h)
+    })
+  }
+
+  const inner = (tag: string, attrs: Record<string, string | boolean>) =>
+    content(el(tag, { 'data-fcs-id': 'inner', ...attrs } as never, el('input', { name: 'inner', 'aria-label': 'Inner' })))
+
+  req('FCS-8-escape-handled', 'MUST', 'from an open popover in the content', async () => {
+    const h = await ctx.open({ slots: { content: inner('div', { popover: 'manual' }) } })
+    h.fixture('inner').showPopover()
+    h.control('inner').focus()
+    await escape()
+    await expectIgnored(h)
+  })
+
+  req('FCS-8-escape-handled', 'MUST', 'from a nested dialog in the content', async () => {
+    const h = await ctx.open({ slots: { content: inner('dialog', { open: true }) } })
+    h.control('inner').focus()
+    await escape()
+    await expectIgnored(h)
+  })
+
+  // Neither a held key nor a composition can be produced with the browser driver's input,
+  // so these events are dispatched.
+  const dispatchEscape = async (init: KeyboardEventInit): Promise<void> => {
+    const h = await ctx.open()
+    h.control('name').focus()
+    h.control('name').dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape', code: 'Escape', bubbles: true, cancelable: true, composed: true, ...init,
+    }))
+    await expectIgnored(h)
+  }
+
+  req('FCS-8-escape-handled', 'MUST', 'a repeat from a held key', () => dispatchEscape({ repeat: true }))
+
+  req('FCS-8-escape-handled', 'MUST', 'during an input method composition', () =>
+    dispatchEscape({ isComposing: true }))
+
   req('FCS-7-request-close-closed', 'MUST', async () => {
     const h = await ctx.open({ props: { onCloseStart: () => true } })
     await h.update({ open: false })
@@ -314,7 +403,11 @@ export function lifecycle(ctx: Context): void {
     expect(h.host.contains(form)).toBe(true)
     await h.update({ open: false })
     await h.closed()
-    await vi.waitFor(() => expect(form.isConnected && form.checkVisibility()).toBe(false), wait)
+    await vi.waitFor(() => {
+      expect(form.isConnected && form.checkVisibility(), 'the form is visible').toBe(false)
+      expect(h.host.getBoundingClientRect().height, 'height left in the flow').toBe(0)
+      expect(ctx.page.getByRole('form').elements(), 'forms in the accessibility tree').toEqual([])
+    }, wait)
   })
 
   for (const position of ['center', 'bottom', 'inline'] as const) {

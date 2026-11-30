@@ -7,20 +7,21 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 
 | Level | auto | manual | consumer |
 | --- | --- | --- | --- |
-| MUST | 115 | 5 | 5 |
-| SHOULD | 15 | 4 | 9 |
+| MUST | 121 | 5 | 6 |
+| SHOULD | 16 | 6 | 10 |
 
 | Requirement | Section | Level | Check | Summary | Tests |
 | --- | --- | --- | --- | --- | --- |
 | `FCS-3-six-positions` | 3 | MUST | auto | All six positions are supported through the position property | All six positions are supported through the position property |
 | `FCS-3-position-pattern` | 3 | MUST | auto | Each position maps to its container placement | Each position maps to its container placement<br>Each position maps to its container placement (inline) |
-| `FCS-3-invalid-position` | 3 | MUST | auto | A value outside the six positions is rejected or ignored | A value outside the six positions is rejected or ignored |
+| `FCS-3-invalid-position` | 3 | MUST | auto | An invalid position is rejected, or ignored in favour of the last valid value or center | An invalid position is rejected, or ignored in favour of the last valid value or center (the last valid value stays in effect)<br>An invalid position is rejected, or ignored in favour of the last valid value or center (center if there has been no valid value) |
+| `FCS-3-invalid-mobile-position` | 3 | MUST | auto | An invalid mobilePosition is treated as not given | An invalid mobilePosition is treated as not given |
 | `FCS-4-close-reasons` | 4 | MUST | auto | Each close request reports the reason that caused it | Each close request reports the reason that caused it (cancel from the default footer)<br>Each close request reports the reason that caused it (close-button from a header control) |
 | `FCS-4-default-close-on-success` | 4 | MUST | auto | closeOnSuccess defaults to true | closeOnSuccess defaults to true |
 | `FCS-4-default-prevent-close` | 4 | MUST | auto | preventCloseWhenDirty defaults to false | preventCloseWhenDirty defaults to false |
 | `FCS-4-default-debounce` | 4 | MUST | auto | debounceMs defaults to 300 | debounceMs defaults to 300 |
 | `FCS-4-default-footer-placement` | 4 | MUST | auto | footerPlacement defaults to insideForm | footerPlacement defaults to insideForm |
-| `FCS-4-default-lazy` | 4 | MUST | manual | lazy defaults to false, so content loads when the component mounts | — |
+| `FCS-4-default-lazy` | 4 | MUST | manual | lazy defaults to false, which permits rendering content before the first opening | — |
 | `FCS-5-mobile-position` | 5 | MUST | auto | mobilePosition configures the position on mobile viewports | mobilePosition configures the position on mobile viewports |
 | `FCS-5-breakpoint-definition` | 5 | MUST | auto | A viewport is mobile strictly below the breakpoint, and desktop otherwise | A viewport is mobile strictly below the breakpoint, and desktop otherwise |
 | `FCS-5-default-breakpoint` | 5 | SHOULD | auto | The default mobile breakpoint is 768px | The default mobile breakpoint is 768px |
@@ -33,7 +34,9 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-6-data-absent` | 6 | MUST | auto | A name without entries has no key | A name without entries has no key |
 | `FCS-6-data-formdata` | 6 | MUST | auto | Submit data matches new FormData(form) without a submitter | Submit data matches new FormData(form) without a submitter (disabled controls, submitter and files) |
 | `FCS-6-library-same-source` | 6 | MUST | manual | A form library source is also used for dirty tracking | — |
-| `FCS-6-undefined-success` | 6 | MUST | auto | An undefined result is treated as success | An undefined result is treated as success |
+| `FCS-6-undefined-success` | 6 | MUST | auto | An undefined or null result is treated as success | An undefined or null result is treated as success |
+| `FCS-6-unknown-result` | 6 | MUST | auto | Any other unrecognised result is treated as a thrown error | Any other unrecognised result is treated as a thrown error |
+| `FCS-6-error-without-errors` | 6 | MUST | auto | An error result without errors has empty errors | An error result without errors has empty errors |
 | `FCS-6-success` | 6 | MUST | auto | success recaptures the baseline and closes only if closeOnSuccess | success recaptures the baseline and closes only if closeOnSuccess (closeOnSuccess=false)<br>success recaptures the baseline and closes only if closeOnSuccess (closeOnSuccess=true) |
 | `FCS-6-error-stays-open` | 6 | MUST | auto | error keeps the container open and isDirty unchanged | error keeps the container open and isDirty unchanged |
 | `FCS-6-blocked-stays-open` | 6 | MUST | auto | blocked keeps the container open and isDirty unchanged | blocked keeps the container open and isDirty unchanged |
@@ -51,6 +54,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-7-expose-to-consumer` | 7 | MUST | auto | isSubmitting, isDirty and submitResult are exposed to the consumer | isSubmitting, isDirty and submitResult are exposed to the consumer |
 | `FCS-7-state-in-slots` | 7 | MUST | auto | State is available to slot content and stays current | State is available to slot content and stays current |
 | `FCS-7-submit-result-null` | 7 | MUST | auto | submitResult is null after opening and while submitting | submitResult is null after opening and while submitting |
+| `FCS-7-react-to-changes` | 7 | SHOULD | manual | The consumer can react to state changes | — |
 | `FCS-7-actions-consumer` | 7 | MUST | auto | resetDirtyBaseline and requestClose are exposed to the consumer | resetDirtyBaseline and requestClose are exposed to the consumer (requestClose('cancel'))<br>resetDirtyBaseline and requestClose are exposed to the consumer (requestClose('close-button')) |
 | `FCS-7-actions-slots` | 7 | MUST | auto | resetDirtyBaseline and requestClose are exposed to slot content | resetDirtyBaseline and requestClose are exposed to slot content |
 | `FCS-7-request-close-guarded` | 7 | MUST | auto | requestClose is subject to the close guards | requestClose is subject to the close guards (preventCloseWhenDirty)<br>requestClose is subject to the close guards (from slot content) |
@@ -61,12 +65,13 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8-consumer-close-unguarded` | 8 | MUST | auto | Setting open to false closes without evaluating guards | Setting open to false closes without evaluating guards |
 | `FCS-8-success-unguarded` | 8 | MUST | auto | A successful submission closes without evaluating guards | A successful submission closes without evaluating guards |
 | `FCS-8-outside-reason` | 8 | MUST | auto | Outside interaction, if it requests closure, uses the reason outside | Outside interaction, if it requests closure, uses the reason outside |
-| `FCS-8-inline-removal` | 8 | MUST | auto | An inline container is rendered in the flow when open and removed when closed | An inline container is rendered in the flow when open and removed when closed |
+| `FCS-8-inline-removal` | 8 | MUST | auto | A closed inline container is out of the flow and the accessibility tree | A closed inline container is out of the flow and the accessibility tree |
 | `FCS-8-initial-state` | 8 | MUST | auto | Mounting open runs the opening, and mounting fires no callback | Mounting open runs the opening, and mounting fires no callback (mounting open moves focus inside without callbacks)<br>Mounting open runs the opening, and mounting fires no callback (mounted open, ${position})<br>Mounting open runs the opening, and mounting fires no callback (mounted closed, ${position}) |
 | `FCS-8-values-between-openings` | 8 | MUST | auto | Entered values do not carry into a later opening | Entered values do not carry into a later opening |
 | `FCS-8-consumer-reset-values` | 8 | SHOULD | consumer | Consumers reset the values they hold | — |
 | `FCS-8-open-resets-state` | 8 | MUST | auto | Opening resets isSubmitting, isDirty and submitResult | Opening resets isSubmitting, isDirty and submitResult |
 | `FCS-8-dirty-baseline` | 8 | MUST | auto | The dirty baseline is captured on opening | The dirty baseline is captured on opening |
+| `FCS-8-consumer-composed-input` | 8 | SHOULD | consumer | Custom controls dispatch a composed input event | — |
 | `FCS-8-dirty-sync` | 8 | MUST | auto | isDirty updates synchronously on input and change | isDirty updates synchronously on input and change |
 | `FCS-8-dirty-reset` | 8 | MUST | auto | isDirty is updated after a reset has been applied, honouring cancellation | isDirty is updated after a reset has been applied, honouring cancellation (a reset button)<br>isDirty is updated after a reset has been applied, honouring cancellation (a cancelled reset) |
 | `FCS-8-dirty-by-value` | 8 | MUST | auto | Values are compared by value, files by their metadata | Values are compared by value, files by their metadata (reverting a text value)<br>Values are compared by value, files by their metadata (order of entries with one name)<br>Values are compared by value, files by their metadata (files by name, size, type and time)<br>Values are compared by value, files by their metadata (an emptied file input is clean) |
@@ -74,6 +79,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8-consumer-script-changes` | 8 | SHOULD | consumer | Consumers use observable APIs to change values | — |
 | `FCS-8-recapture-includes-pending` | 8 | MUST | auto | A success recapture includes pending consumer changes | A success recapture includes pending consumer changes |
 | `FCS-8-recapture-skipped` | 8 | MUST | manual | A deferred capture is skipped once the container has moved on | — |
+| `FCS-8-capture-before-input` | 8 | SHOULD | manual | A deferred capture runs before further user input | — |
 | `FCS-8-reset-baseline` | 8 | MUST | auto | resetDirtyBaseline takes effect in idle and confirmingClose | resetDirtyBaseline takes effect in idle and confirmingClose (in idle)<br>resetDirtyBaseline takes effect in idle and confirmingClose (while confirming a close) |
 | `FCS-8-reset-baseline-ignored` | 8 | MUST | auto | resetDirtyBaseline is ignored while submitting, closing and closed | resetDirtyBaseline is ignored while submitting, closing and closed (while submitting)<br>resetDirtyBaseline is ignored while submitting, closing and closed (once closed) |
 | `FCS-8-reset-includes-pending` | 8 | MUST | auto | resetDirtyBaseline includes pending consumer changes | resetDirtyBaseline includes pending consumer changes |
@@ -81,11 +87,13 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8-dirty-debounce` | 8 | MUST | auto | onDirtyChange fires after debounceMs and never repeats a value | onDirtyChange fires after debounceMs and never repeats a value (one call once isDirty has held for debounceMs)<br>onDirtyChange fires after debounceMs and never repeats a value (a change of isDirty restarts the wait)<br>onDirtyChange fires after debounceMs and never repeats a value (no call when reverted in time)<br>onDirtyChange fires after debounceMs and never repeats a value (never the same value twice)<br>onDirtyChange fires after debounceMs and never repeats a value (no call while clean) |
 | `FCS-8-recapture-notifies` | 8 | MUST | auto | Recapture cancels a pending notification and reports false at once | Recapture cancels a pending notification and reports false at once (reports false at once after success)<br>Recapture cancels a pending notification and reports false at once (success cancels a pending call)<br>Recapture cancels a pending notification and reports false at once (resetDirtyBaseline cancels a pending call) |
 | `FCS-8-closing-cancels-notify` | 8 | MUST | auto | Closing cancels a pending notification | Closing cancels a pending notification |
+| `FCS-8-dirty-notify-reopen` | 8 | MUST | auto | Opening reports false at once if true was last reported | Opening reports false at once if true was last reported (reopened ${detail}) |
+| `FCS-8-escape-handled` | 8 | MUST | auto | Escape while composing, repeating or handled by content is not a close request | Escape while composing, repeating or handled by content is not a close request (a content listener called preventDefault, ${position})<br>Escape while composing, repeating or handled by content is not a close request (from an open popover in the content)<br>Escape while composing, repeating or handled by content is not a close request (from a nested dialog in the content)<br>Escape while composing, repeating or handled by content is not a close request (a repeat from a held key)<br>Escape while composing, repeating or handled by content is not a close request (during an input method composition) |
 | `FCS-8-submit` | 8 | MUST | auto | Submit button, Enter and requestSubmit start one submission | Submit button, Enter and requestSubmit start one submission (${name}, ${position}) |
 | `FCS-8-reject-dirty` | 8 | MUST | auto | preventCloseWhenDirty rejects close requests while dirty | preventCloseWhenDirty rejects close requests while dirty |
 | `FCS-8-close-request` | 8 | MUST | auto | An unguarded close request calls onOpenChange(false, { reason }) | An unguarded close request calls onOpenChange(false, { reason }) (a clean form with preventCloseWhenDirty) |
 | `FCS-8-close-start` | 8 | MUST | auto | onCloseStart is asked with the reason before closing | onCloseStart is asked with the reason before closing |
-| `FCS-8-close-start-allow` | 8 | MUST | auto | Any answer other than false allows the close | Any answer other than false allows the close |
+| `FCS-8-close-start-allow` | 8 | MUST | auto | Any answer other than false allows the close | Any answer other than false allows the close<br>Any answer other than false allows the close (after edits made while confirming) |
 | `FCS-8-close-start-veto` | 8 | MUST | auto | false, a throw or a rejection keeps the container open | false, a throw or a rejection keeps the container open |
 | `FCS-8-stays-usable` | 8 | MUST | auto | The container stays open and usable until open becomes false | The container stays open and usable until open becomes false |
 | `FCS-8-close-complete` | 8 | MUST | auto | onCloseComplete is called once per completed exit | onCloseComplete is called once per completed exit |
@@ -93,7 +101,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8-ignore-submit` | 8 | MUST | auto | Submit events are ignored while submitting, confirming or closing | Submit events are ignored while submitting, confirming or closing (while submitting)<br>Submit events are ignored while submitting, confirming or closing (while confirming a close)<br>Submit events are ignored while submitting, confirming or closing (while closing) |
 | `FCS-8-reject-close-busy` | 8 | MUST | auto | Close requests are rejected while submitting or confirming | Close requests are rejected while submitting or confirming (${name} while confirming)<br>Close requests are rejected while submitting or confirming (${name} while submitting) |
 | `FCS-8-reject-dismissal` | 8 | MUST | auto | A rejected Escape or outside request leaves the container visible | A rejected Escape or outside request leaves the container visible (repeated Escape on a dirty form) |
-| `FCS-8-late-answer` | 8 | MUST | auto | A late onCloseStart answer is ignored | A late onCloseStart answer is ignored (after the consumer closed)<br>A late onCloseStart answer is ignored (after reopening) |
+| `FCS-8-late-answer` | 8 | MUST | auto | An onCloseStart answer applies only to the call that started the current confirmation | An onCloseStart answer applies only to the call that started the current confirmation (after the consumer closed)<br>An onCloseStart answer applies only to the call that started the current confirmation (after reopening)<br>An onCloseStart answer applies only to the call that started the current confirmation (with a newer confirmation pending) |
 | `FCS-8-consumer-discard` | 8 | MUST | consumer | A guarded container offers a keyboard-operable discard control | — |
 | `FCS-8-consumer-settle` | 8 | MUST | consumer | Every onSubmit promise settles | — |
 | `FCS-8-edit-prevented` | 8 | MUST | auto | The user cannot change submit data while submitting | The user cannot change submit data while submitting |
@@ -126,6 +134,8 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8.1-consumer-close-control` | 8.1 | SHOULD | consumer | A header close control calls requestClose('close-button') | — |
 | `FCS-8.1-status-present` | 8.1 | MUST | auto | The notifications region is present, even when empty, while open | The notifications region is present, even when empty, while open |
 | `FCS-8.1-status-polite` | 8.1 | MUST | auto | The notifications region is a polite live region | The notifications region is a polite live region |
+| `FCS-8.1-notifications-not-inert` | 8.1 | SHOULD | auto | The notifications region is not made inert while submitting | The notifications region is not made inert while submitting |
+| `FCS-8.1-consumer-controls-in-content` | 8.1 | MUST | consumer | Controls that contribute submit data are in the content slot | — |
 | `FCS-8.1-consumer-cancel` | 8.1 | SHOULD | consumer | A custom cancel button is type=button and calls requestClose('cancel') | — |
 | `FCS-8.1-default-footer` | 8.1 | MUST | auto | The default footer has exactly two buttons | The default footer has exactly two buttons |
 | `FCS-8.1-submit-button` | 8.1 | MUST | auto | The default submit button submits the form | The default submit button submits the form |
@@ -143,7 +153,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8.1-focus-inside` | 8.1 | MUST | auto | Opening a positioned container moves focus inside it | Opening a positioned container moves focus inside it |
 | `FCS-8.1-focus-autofocus` | 8.1 | SHOULD | auto | An autofocus element receives focus on opening | An autofocus element receives focus on opening |
 | `FCS-8.1-focus-first` | 8.1 | SHOULD | auto | Otherwise the first focusable content element receives focus | Otherwise the first focusable content element receives focus |
-| `FCS-8.1-focus-container` | 8.1 | MUST | auto | With no focusable target the container itself is focused | With no focusable target the container itself is focused |
+| `FCS-8.1-focus-container` | 8.1 | MUST | auto | With no focusable target the container itself is focused | With no focusable target the container itself is focused (only the footer is focusable)<br>With no focusable target the container itself is focused |
 | `FCS-8.1-focus-return` | 8.1 | SHOULD | auto | Closing returns focus to the opener | Closing returns focus to the opener |
 | `FCS-9-lazy` | 9 | SHOULD | auto | lazy defers rendering content until the first opening | lazy defers rendering content until the first opening |
 | `FCS-9-debounce-not-isdirty` | 9 | MUST | auto | debounceMs does not delay isDirty | debounceMs does not delay isDirty |
@@ -159,6 +169,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-10.1-responsive-preserve` | 10.1 | MUST | auto | Values and state survive a responsive position change | Values and state survive a responsive position change (values, isDirty, submitResult and the baseline)<br>Values and state survive a responsive position change (a pending submission) |
 | `FCS-10.1-responsive-no-callbacks` | 10.1 | MUST | auto | A responsive change fires no callback | A responsive change fires no callback |
 | `FCS-10.1-responsive-focus` | 10.1 | MUST | auto | Focus stays inside across a responsive change | Focus stays inside across a responsive change |
+| `FCS-10.1-position-change` | 10.1 | MUST | auto | A consumer position change while open preserves values, state and focus | A consumer position change while open preserves values, state and focus (${from} to ${to}) |
 | `FCS-10.1-framework-conventions` | 10.1 | SHOULD | manual | The implementation follows framework conventions | — |
 | `FCS-11-content-slot` | 11 | MUST | auto | The content slot renders inside the form | The content slot renders inside the form |
 | `FCS-11-optional-slots` | 11 | MUST | auto | Supplied header, notifications and footer slots replace the defaults | Supplied header, notifications and footer slots replace the defaults<br>Supplied header, notifications and footer slots replace the defaults (custom notifications replace the default messages) |

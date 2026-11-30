@@ -91,6 +91,53 @@ export function responsive(ctx: Context): void {
     await expectAnchor(h, 'bottom')
   })
 
+  req('FCS-3-invalid-mobile-position', 'MUST', async () => {
+    await resize(mobile)
+    const placement = async (props: Partial<SpecProps>) => {
+      const h = await ctx.open({ position: 'left', props })
+      const { x, y, width, height } = await stableRect(h.dialog()!)
+      await h.unmount()
+      await sleep(50)
+      return { x, y, width, height }
+    }
+    const notGiven = await placement({})
+    expect(await placement({ mobilePosition: 'sideways' as Position })).toEqual(notGiven)
+  })
+
+  // ── A position change by the consumer while open ───────────────────
+  const changes: Array<[Position, Position]> = [['center', 'inline'], ['inline', 'right'], ['left', 'right']]
+  for (const [from, to] of changes) {
+    req('FCS-10.1-position-change', 'MUST', `${from} to ${to}`, async () => {
+      const result: SubmitResult = { status: 'error', errors: { global: ['No'] } }
+      const h = await ctx.open({
+        position: from,
+        props: { debounceMs: 50, onSubmit: () => result, onCloseStart: () => true },
+      })
+      h.type('name', 'Grace')
+      h.form().requestSubmit()
+      await h.settledWith('error')
+      await vi.waitFor(() => expect(h.dirtyChange).toHaveBeenCalledTimes(1), wait)
+      h.control('email').focus()
+
+      await h.update({ position: to })
+      if (to === 'inline') await vi.waitFor(() => expect(h.dialog()).toBeNull(), wait)
+      else await expectAnchor(h, to as Anchor)
+      await settle()
+      await sleep(200)
+
+      expect(h.shown()).toBe(true)
+      expect(h.control('name').value).toBe('Grace')
+      expect(h.state()).toEqual({ isDirty: true, isSubmitting: false, submitResult: result })
+      await vi.waitFor(
+        () => expect(h.container().contains(document.activeElement), 'focus stays inside').toBe(true), wait)
+      expect(h.dirtyChange).toHaveBeenCalledTimes(1)
+      for (const spy of [h.openChange, h.closeStart!, h.closeComplete]) expect(spy).not.toHaveBeenCalled()
+      expect(h.submit).toHaveBeenCalledTimes(1)
+      h.type('name', 'Ada')
+      expect(h.state().isDirty, 'the baseline is unchanged').toBe(false)
+    })
+  }
+
   // ── Crossing the breakpoint while open ─────────────────────────────
   const crossing: Partial<SpecProps> = { position: 'right', mobilePosition: 'bottom' }
   const open = (props: Partial<SpecProps> = {}) =>
