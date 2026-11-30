@@ -1,8 +1,11 @@
 /** The Vue adapter around the lifecycle machine: reactivity, scheduling and DOM wiring. */
 import {
   computed,
+  getCurrentInstance,
   nextTick,
+  onBeforeMount,
   onBeforeUnmount,
+  onMounted,
   onUnmounted,
   provide,
   reactive,
@@ -91,12 +94,55 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     footer: null,
   }
   /** The dialog (positioned) or wrapper (inline) that holds the regions. */
-  const containerElement = (): HTMLElement | null => form.value?.parentElement ?? null
+  const containerElement = (): HTMLElement | null => {
+    if (!form.value) return null
+    const surface = element.value
+    return surface?.contains(form.value)
+      ? (surface.parentElement?.parentElement ?? null)
+      : form.value.parentElement
+  }
+
+  // ── The surface (§10.1) ──────────────────────────────────────────────
+  // One element holds the regions for the life of the component, and moves between shells.
+  const element = shallowRef<HTMLElement | null>(null)
+  const createSurface = (): void => {
+    const created = document.createElement('div')
+    created.className = 'contents'
+    created.dataset.fcSurface = ''
+    element.value = created
+  }
+  // Neither hook runs on the server. Hydration must first produce the server's markup, without a
+  // surface; only while hydrating does Vue give a component its element before setup.
+  const hydrating = Boolean(getCurrentInstance()!.vnode.el)
+  onBeforeMount(() => {
+    if (!hydrating) createSurface()
+  })
+  onMounted(() => {
+    if (!element.value) createSurface()
+  })
+  /** What had focus in the surface when it left a shell. */
+  let keptFocus: HTMLElement | null = null
+
+  function attach(host: HTMLElement): void {
+    const surface = element.value
+    if (!surface) return
+    host.appendChild(surface)
+    const target = keptFocus
+    keptFocus = null
+    if (target && surface.contains(target)) target.focus()
+    runWhenReady()
+  }
+
+  function detach(): void {
+    const active = document.activeElement
+    if (active instanceof HTMLElement && element.value?.contains(active)) keptFocus = active
+  }
 
   let pendingReady: { openingId: number, run: () => void } | null = null
 
   function runWhenReady(): void {
-    if (!pendingReady || !form.value || formOpening !== pendingReady.openingId) return
+    // Focus cannot move to a form that is not in the document yet.
+    if (!pendingReady || !form.value?.isConnected || formOpening !== pendingReady.openingId) return
     const { run } = pendingReady
     pendingReady = null
     void nextTick(run)
@@ -172,10 +218,31 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     if (!mounted) completeExit()
   }
 
+  // ── Focus return (§8.1) ──────────────────────────────────────────────
+  /** What had focus when the container opened (#1), kept across a reopening (#13). */
+  let opener: Element | null = props.open && typeof document !== 'undefined' ? document.activeElement : null
+
+  function returnFocus(): void {
+    // A task later, when the surface has left the document.
+    setTimeout(() => {
+      if (snapshot.state !== 'closing' && snapshot.state !== 'closed') return
+      const active = document.activeElement
+      // Leave focus alone if something else has taken it since.
+      if (opener instanceof HTMLElement && opener.isConnected && (!active || active === document.body)) {
+        opener.focus()
+      }
+    }, 0)
+  }
+
   machine.mount(props.open)
   watch(
     () => props.open,
     (open) => {
+      // Read before the content of this opening is rendered.
+      if (open && snapshot.state === 'closed') {
+        opener = document.activeElement
+        keptFocus = null
+      }
       machine.setOpen(open)
       if (open) return
       // Inline has no exit transition, and a surface that never rendered has none to finish.
@@ -184,11 +251,6 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       })
     },
   )
-  watch(positioned, () => {
-    if (snapshot.state !== 'closed') {
-      devWarn('Changing between inline and positioned while open remounts the form and loses its values.')
-    }
-  })
   onBeforeUnmount(() => machine.unmount())
 
   // ── Editing during submission (§8) ───────────────────────────────────
@@ -313,6 +375,12 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     effectivePosition,
     positioned,
     setSurfaceMounted,
+    surface: {
+      element,
+      attach,
+      detach,
+      returnFocus,
+    },
     exposed: {
       isDirty,
       isSubmitting,

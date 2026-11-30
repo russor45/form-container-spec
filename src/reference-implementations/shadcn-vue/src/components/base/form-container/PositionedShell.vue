@@ -9,10 +9,10 @@
           aria-modal="true" :aria-labelledby="context.titleId" :aria-describedby="describedBy"
           @open-auto-focus.prevent @escape-key-down="onEscape"
           @pointer-down-outside="onPointerDownOutside" @focus-outside.prevent
+          @close-auto-focus.prevent="emit('returnFocus')"
         >
-          <SurfaceLifetime @change="emit('surfaceChange', $event)">
-            <slot />
-          </SurfaceLifetime>
+          <slot />
+          <SurfaceLifetime @change="emit('surfaceChange', $event)" />
         </DialogContent>
       </DialogPortal>
     </DialogIds>
@@ -44,6 +44,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   closeRequest: [reason: 'escape' | 'outside']
   surfaceChange: [mounted: boolean]
+  /** The surface is leaving the document: focus may be returned to the opener. */
+  returnFocus: []
 }>()
 
 defineSlots<{ default?: () => unknown }>()

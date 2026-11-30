@@ -66,6 +66,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/base/form-container/SurfaceHost.vue",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/base/form-container/SurfaceLifetime.vue",
           "type": "registry:component"
         },

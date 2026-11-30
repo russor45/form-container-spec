@@ -51,7 +51,7 @@ export default defineConfig({
       {
         plugins: [vue(), tailwindcss()],
         resolve,
-        optimizeDeps: { include: [...dependencies, 'axe-core'] },
+        optimizeDeps: { include: [...dependencies, '@vue/server-renderer', 'axe-core'] },
         test: {
           name: 'browser',
           include: ['tests/component/**/*.test.ts'],
