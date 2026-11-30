@@ -124,6 +124,8 @@ export class FcsFormContainer extends LitElement {
   #submitFocus: HTMLElement | null = null
   /** Focus to put back after the container element changed. */
   #keepFocus: HTMLElement | null = null
+  /** The container itself had focus when its kind changed, as while submitting. */
+  #keepContainerFocus = false
   #renderedInline: boolean | undefined
   #pressedOutside = false
 
@@ -444,6 +446,7 @@ export class FcsFormContainer extends LitElement {
     if (this.#renderedInline !== undefined && this.#renderedInline !== inline) {
       const active = activeElement()
       this.#keepFocus = active && contains(this.#surface, active) ? active : null
+      this.#keepContainerFocus = !!active && active === this.querySelector(':scope > [data-fcs-container]')
       if (inline) this.#leaveModalStack()
     }
     this.#renderedInline = inline
@@ -464,6 +467,7 @@ export class FcsFormContainer extends LitElement {
         data-position="inline"
         data-state=${dataState}
         ?hidden=${!this.#machine.isOpen}
+        tabindex="-1"
       >
         ${this.#surface}
       </div>`
@@ -591,8 +595,11 @@ export class FcsFormContainer extends LitElement {
   }
 
   #restoreKeptFocus(): void {
-    const element = this.#keepFocus
+    const element =
+      this.#keepFocus ??
+      (this.#keepContainerFocus ? this.querySelector<HTMLElement>(':scope > [data-fcs-container]') : null)
     this.#keepFocus = null
+    this.#keepContainerFocus = false
     // An opening places focus itself.
     if (element?.isConnected && !this.#focusRequested && this.#machine.isOpen) element.focus()
   }
