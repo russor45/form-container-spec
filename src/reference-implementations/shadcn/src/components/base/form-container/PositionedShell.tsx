@@ -1,5 +1,5 @@
 import { Dialog } from 'radix-ui'
-import { useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
+import { type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useFormContainerContext, useInternals } from './context'
 import { overlayClasses, positionVariants } from './positionVariants'
@@ -17,6 +17,10 @@ interface PositionedShellProps {
   closeOnInteractOutside: boolean
   onCloseRequest: (reason: 'escape' | 'outside') => void
   onSurfaceChange: (mounted: boolean) => void
+  /** Whether a pointer event came from the content, which React renders outside this dialog. */
+  isInside: (event: Event) => boolean
+  /** The surface left the document: focus may be returned to the opener. */
+  onReturnFocus: () => void
   children: ReactNode
 }
 
@@ -30,13 +34,12 @@ export function PositionedShell({
   closeOnInteractOutside,
   onCloseRequest,
   onSurfaceChange,
+  isInside,
+  onReturnFocus,
   children,
 }: PositionedShellProps) {
   const { titleId, descriptionId } = useFormContainerContext()
   const { hasDescription } = useInternals()
-  /** What had focus when the surface appeared, to return it there on close. */
-  const opener = useRef<Element | null>(null)
-
   const onEscapeKeyDown: ContentProps['onEscapeKeyDown'] = (event) => {
     event.preventDefault()
     // Escape while composing text cancels the composition, not the container.
@@ -45,6 +48,7 @@ export function PositionedShell({
 
   const onPointerDownOutside: ContentProps['onPointerDownOutside'] = (event) => {
     event.preventDefault()
+    if (isInside(event.detail.originalEvent)) return
     const { button, ctrlKey } = event.detail.originalEvent
     // A context-menu click is not an intent to close.
     if (button === 0 && !ctrlKey && closeOnInteractOutside) onCloseRequest('outside')
@@ -55,12 +59,7 @@ export function PositionedShell({
     event.preventDefault()
     // Also dispatched by StrictMode's trial unmount, while the surface stays in the document.
     if ((event.target as Element).isConnected) return
-    const target = opener.current
-    const active = document.activeElement
-    // Leave focus alone if something else has taken it since.
-    if (target instanceof HTMLElement && target.isConnected && (!active || active === document.body)) {
-      target.focus()
-    }
+    onReturnFocus()
   }
 
   // Every dismissal is cancelled: only the consumer changes `open` (§8, Control Model).
@@ -82,14 +81,8 @@ export function PositionedShell({
           onFocusOutside={prevent}
           onInteractOutside={prevent}
         >
-          <SurfaceLifetime
-            onChange={onSurfaceChange}
-            onAppear={(focused) => {
-              opener.current = focused
-            }}
-          >
-            {children}
-          </SurfaceLifetime>
+          {children}
+          <SurfaceLifetime onChange={onSurfaceChange} />
           <RadixTitleAnchor />
         </Dialog.Content>
       </Dialog.Portal>

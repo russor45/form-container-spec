@@ -6,7 +6,6 @@ import {
   useInsertionEffect,
   useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
 } from 'react'
@@ -88,7 +87,48 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
   let formOpening = 0
   const regions: Record<RegionName, HTMLElement | null> = { header: null, content: null, footer: null }
   /** The dialog (positioned) or wrapper (inline) that holds the regions. */
-  const containerElement = (): HTMLElement | null => form?.parentElement ?? null
+  const containerElement = (): HTMLElement | null => {
+    if (!form) return null
+    return surface?.contains(form) ? (surface.parentElement?.parentElement ?? null) : form.parentElement
+  }
+
+  // ── The surface (§10.1) ──────────────────────────────────────────────
+  // One element holds the regions for the life of the component, and moves between shells.
+  const surface = typeof document === 'undefined' ? null : document.createElement('div')
+  if (surface) {
+    surface.className = 'contents'
+    surface.dataset.fcSurface = ''
+  }
+  /** What had focus in the surface when it left a shell. */
+  let keptFocus: HTMLElement | null = null
+  const insideEvents = new WeakSet<Event>()
+
+  function attachSurface(host: HTMLElement): void {
+    if (!surface) return
+    if (surface.parentElement !== host) host.appendChild(surface)
+    const target = keptFocus
+    keptFocus = null
+    if (target && surface.contains(target)) target.focus()
+  }
+
+  function detachSurface(): void {
+    const active = document.activeElement
+    if (active instanceof HTMLElement && surface?.contains(active)) keptFocus = active
+  }
+
+  // ── Focus return (§8.1) ──────────────────────────────────────────────
+  /** What had focus when the container opened (#1), kept across a reopening (#13). */
+  let opener: Element | null =
+    initialProps.open && typeof document !== 'undefined' ? document.activeElement : null
+
+  function returnFocus(): void {
+    if (snapshot.state !== 'closing' && snapshot.state !== 'closed') return
+    const active = document.activeElement
+    // Leave focus alone if something else has taken it since.
+    if (opener instanceof HTMLElement && opener.isConnected && (!active || active === document.body)) {
+      opener.focus()
+    }
+  }
 
   let pendingReady: { openingId: number; run: () => void } | null = null
 
@@ -176,6 +216,11 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
   }
 
   function setOpen(open: boolean): void {
+    // Read before the content of this opening is rendered.
+    if (open && snapshot.state === 'closed') {
+      opener = document.activeElement
+      keptFocus = null
+    }
     machine.setOpen(open)
     if (open) return
     // Inline has no exit transition, and a surface that never rendered has none to finish.
@@ -286,6 +331,14 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     handle,
     wiring,
     drain,
+    surface: {
+      element: surface,
+      attach: attachSurface,
+      detach: detachSurface,
+      markInside: (event: Event) => void insideEvents.add(event),
+      isInside: (event: Event) => insideEvents.has(event),
+    },
+    returnFocus,
     setOpen,
     setSurfaceMounted,
     restoreFocus,
@@ -308,6 +361,10 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     },
   }
 }
+
+const neverChanges = (): (() => void) => () => {}
+const onClient = (): boolean => true
+const onServer = (): boolean => false
 
 /** Ids unique within the document (§8.1). A suffix is only needed when two React roots collide. */
 function useUniqueId(): string {
@@ -371,16 +428,6 @@ export function useFormContainer(props: ResolvedProps) {
       devWarn(`Invalid mobilePosition "${String(mobilePosition)}"; the default mapping is used.`)
     }
   }, [issue, mobilePosition])
-  const wasPositioned = useRef(positioned)
-  // As rendered: by the time effects run, an `open` that changed along with the position is applied.
-  const wasShown = snapshot.state !== 'closed'
-  useEffect(() => {
-    if (wasPositioned.current === positioned) return
-    wasPositioned.current = positioned
-    if (wasShown) {
-      devWarn('Changing between inline and positioned while open remounts the form and loses its values.')
-    }
-  }, [positioned, wasShown])
   const hasContent = props.children !== undefined
   useEffect(() => {
     if (!hasContent) devWarn('FormContainer needs a content slot (children).')
@@ -425,11 +472,32 @@ export function useFormContainer(props: ResolvedProps) {
     wiring,
   }
 
+  // ── The surface ──────────────────────────────────────────────────────
+  // False on the server and while hydrating, true from the first render of a client mount.
+  const hydrated = useSyncExternalStore(neverChanges, onClient, onServer)
+  const isOpen = state === 'idle' || state === 'submitting' || state === 'confirmingClose'
+  // A positioned container keeps its content through the exit transition.
+  const rendered = isOpen || (positioned && state === 'closing')
+  const [attached, setAttached] = useState(false)
+  if (attached && !rendered) setAttached(false)
+  const [attach] = useState(() => (host: HTMLElement) => {
+    controller.surface.attach(host)
+    // Only once the surface is in the document, so that React's `autoFocus` takes effect.
+    setAttached(true)
+  })
+
   return {
     slotProps,
     internals,
     effectivePosition,
-    isOpen: state === 'idle' || state === 'submitting' || state === 'confirmingClose',
+    isOpen,
+    surface: {
+      ...controller.surface,
+      element: hydrated ? controller.surface.element : null,
+      attach,
+      rendered: rendered && attached,
+    },
+    returnFocus: controller.returnFocus,
     closeRequest: controller.machine.closeRequest,
     setSurfaceMounted: controller.setSurfaceMounted,
   }

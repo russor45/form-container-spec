@@ -78,6 +78,11 @@
           "target": "@components/base/form-container/RadixTitleAnchor.tsx"
         },
         {
+          "path": "src/components/base/form-container/SurfaceHost.tsx",
+          "type": "registry:component",
+          "target": "@components/base/form-container/SurfaceHost.tsx"
+        },
+        {
           "path": "src/components/base/form-container/SurfaceLifetime.tsx",
           "type": "registry:component",
           "target": "@components/base/form-container/SurfaceLifetime.tsx"

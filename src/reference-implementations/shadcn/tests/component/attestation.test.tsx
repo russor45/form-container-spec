@@ -24,13 +24,6 @@ describe('manual requirements', () => {
     await opened(t)
   })
 
-  it('warns when an open container changes between inline and positioned', async () => {
-    const t = mount()
-    await opened(t)
-    await t.rerender({ position: 'inline' })
-    await vi.waitFor(() => expectMessage(/Changing between inline and positioned/))
-  })
-
   it.each(['center', 'inline'] as const)('§8.1 renders the regions of a %s container as plain div elements', async (position) => {
     const t = mount({ props: { position } })
     await opened(t)
