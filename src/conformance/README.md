@@ -63,7 +63,7 @@ Tests for a level that is not selected show as skipped.
 
 ## Writing an adapter
 
-An adapter implements the `Adapter` interface in [`src/adapter.ts`](src/adapter.ts). The [Vue adapter](../reference-implementations/shadcn-vue/tests/conformance/adapter.ts) and the [React adapter](../reference-implementations/shadcn/tests/conformance/adapter.tsx) are complete examples.
+An adapter implements the `Adapter` interface in [`src/adapter.ts`](src/adapter.ts). The [Vue adapter](../reference-implementations/shadcn-vue/tests/conformance/adapter.ts), the [React adapter](../reference-implementations/shadcn/tests/conformance/adapter.tsx) and the [Lit adapter](../reference-implementations/lit/tests/conformance/adapter.ts) are complete examples.
 
 | Member | Contract |
 | --- | --- |
@@ -133,7 +133,7 @@ Passing the suite therefore does not by itself establish conformance: the manual
 
 ## Known reference deviations
 
-None observed: the [shadcn-vue reference](../reference-implementations/shadcn-vue) and the [shadcn React reference](../reference-implementations/shadcn) each pass every automated MUST and SHOULD test that applies to them. Their edge positions are overlays, so the non-blocking tests are skipped.
+None observed: the [shadcn-vue](../reference-implementations/shadcn-vue), [shadcn React](../reference-implementations/shadcn) and [Lit](../reference-implementations/lit) references each pass every automated MUST test (311) and SHOULD test (29) that applies to them. Their edge positions are overlays, so the 4 non-blocking tests are skipped.
 
 ## Developing the suite
 

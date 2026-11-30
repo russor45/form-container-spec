@@ -1,11 +1,14 @@
 # Reference implementations
 
-Canonical implementations of the [Form Container Specification](../../spec/specification.md), one per target. A target is a framework plus the component system built on it, such as `shadcn-vue`.
+Canonical implementations of the [Form Container Specification](../../spec/specification.md), one per target. A target is a framework plus the component system built on it, such as `shadcn-vue`, or a framework alone.
 
 | Target | Framework | Component system |
 | --- | --- | --- |
 | [`shadcn-vue`](shadcn-vue) | Vue 3 | shadcn-vue on reka-ui |
 | [`shadcn`](shadcn) | React 19 | shadcn/ui on Radix |
+| [`lit`](lit) | Lit 3 | None: a custom element, `<fcs-form-container>` |
+
+The `lit` target was built from the specification alone, without access to the others; its [ambiguity log](lit/AMBIGUITY-LOG.md) led to v0.3.0. It has no registry item.
 
 ## Who this is for
 

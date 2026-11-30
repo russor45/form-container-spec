@@ -26,7 +26,7 @@ This specification formalizes the behavioral contract for form containers—how 
 - Accessibility-first: Aligns with ARIA roles and WCAG standards.
 - Slot-aware: Supports declarative slot contracts for header, body, footer, and affordances.
 - LLM-friendly: An LLM that generates a form uses a component whose lifecycle, accessibility and submission behavior are already specified and tested, so it does not have to build that behavior, or forget to. It writes `onSubmit` and picks a `position`; close guards, stale-submission handling, focus and error announcements come with the component.
-- Framework-neutral on the web: The contract is not tied to any web UI framework. It is defined in terms of the DOM, HTML forms and ARIA, so it targets browsers, not native UI platforms. Reference implementations are provided for shadcn-vue and for shadcn (React).
+- Framework-neutral on the web: The contract is not tied to any web UI framework. It is defined in terms of the DOM, HTML forms and ARIA, so it targets browsers, not native UI platforms. Reference implementations are provided for shadcn-vue, for shadcn (React) and as a Lit custom element.
 
 ---
 
@@ -35,7 +35,7 @@ This specification formalizes the behavioral contract for form containers—how 
 ```text
 /spec/                            # Canonical spec and appendices
 /src/conformance/                 # Conformance suite for any implementation
-/src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn)
+/src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn, lit)
 /src/consumers/                   # Example applications that use them
 /docs/                            # Specification at a glance, FAQ, changelog
 ```
@@ -69,6 +69,7 @@ See appendices for migration guides, mental models, and implementation examples.
 
 - [shadcn-vue registry item `form-container`](src/reference-implementations/shadcn-vue)
 - [shadcn (React) registry item `form-container`](src/reference-implementations/shadcn)
+- [Lit custom element `<fcs-form-container>`](src/reference-implementations/lit)
 
 **Consumer examples**, for application developers using one:
 

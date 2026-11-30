@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { searchForWorkspaceRoot } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-const suite = fileURLToPath(new URL('../conformance', import.meta.url))
+const suite = fileURLToPath(new URL('../../conformance', import.meta.url))
 
 const shared = {
   server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), suite] } },

@@ -13,7 +13,7 @@ mobile device was done.
 
 ## 2. Automated requirements
 
-Run in `src/lit/`. Results of 2026-11-30, for v0.3.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
+Run in `src/reference-implementations/lit/`. Results of 2026-11-30, for v0.3.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Own tests: `pnpm test` (112 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 
-Test paths are relative to `src/lit/tests/`.
+Test paths are relative to `tests/`.
 
 | ID | Level | Requirement | Attestation |
 | --- | --- | --- | --- |

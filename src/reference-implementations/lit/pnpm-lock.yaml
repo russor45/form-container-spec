@@ -13,8 +13,8 @@ importers:
         version: 3.3.3
     devDependencies:
       '@form-container-protocol/conformance':
-        specifier: link:../conformance
-        version: link:../conformance
+        specifier: link:../../conformance
+        version: link:../../conformance
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7
