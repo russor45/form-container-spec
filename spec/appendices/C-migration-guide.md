@@ -21,6 +21,26 @@ const handleSave = async (data) => {
 
 Also remove your own `<form>` element, because the container renders one. Move your action buttons into the `footer` slot, or remove them and use the default footer. A custom cancel button should call `requestClose('cancel')` so that close guards apply.
 
+### Migrating from 0.2.0 to 0.3.0
+
+**Return a `SubmitResult`, never a raw response (breaking change).** A value that is not `undefined`, `null`, or a `SubmitResult` is now reported as an error (spec §6, Result Handling). Earlier, some implementations treated it as success.
+
+```typescript
+// Before: the Response could be treated as success, even for a 500
+const handleSave = (data) => fetch('/api/users', { method: 'POST', body: JSON.stringify(data) })
+
+// After
+const handleSave = async (data) => {
+  const response = await fetch('/api/users', { method: 'POST', body: JSON.stringify(data) })
+  if (!response.ok) return { status: 'error', errors: { global: ['Saving failed.'] } }
+  return { status: 'success' }
+}
+```
+
+**`onDirtyChange(false)` on opening (breaking change).** If the last notification was `true`, for example because the container closed while dirty, `onDirtyChange(false)` is now sent as soon as the container opens, without waiting for `debounceMs`.
+
+**Position changes while open.** Changing `position` between `inline` and a positioned value now preserves values and state. Remove any workaround that restored them.
+
 ### From Existing Components
 
 #### ShadCN Components

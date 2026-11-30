@@ -1,7 +1,7 @@
 # Form Container Specification (FCS)
 
 - **Status:** Draft  
-- **Version:** 0.2.0
+- **Version:** 0.3.0
 - **Created by:** Richard Russoniello, 2025
 
 ---
@@ -36,7 +36,7 @@ This specification defines a standardized interface for form containers in web a
 This specification targets the web platform. Its requirements are stated in terms of web platform features: the HTML `<form>` and `<dialog>` elements, `FormData`, DOM events, focus, and WAI-ARIA. They therefore hold for any web UI framework. Within that platform, it defines behavioral contracts that work across frameworks:
 
 - **Contract**: `onSubmit` callback, `isDirty` state exposure, position-based presentation hints
-- **Implementation**: Framework-specific components that honor the contract (React components, Vue composables, Svelte stores, etc.)
+- **Implementation**: Framework-specific components that honor the contract (React components, Vue composables, Svelte runes, custom elements, etc.). [Appendix K](appendices/K-custom-elements.md) describes how the contract maps onto custom elements.
 
 ### Implementation Flexibility Within Behavioral Boundaries
 
@@ -103,7 +103,7 @@ The `position` property MUST accept only the following six values:
 
 ### Position-to-Pattern Mapping
 
- Implementations MUST support all six positions and map each to its corresponding container pattern as described. Custom or additional position values are NOT permitted. Any value outside this set MUST be rejected or ignored by implementations.
+ Implementations MUST support all six positions and map each to its corresponding container pattern as described. Custom or additional position values are NOT permitted. Any value outside this set MUST be rejected or ignored by implementations. An implementation that ignores an invalid `position` MUST keep the last valid value, or use `center` if there has been none. An invalid `mobilePosition` MUST be treated as not given.
 
 | Position | Common Implementation | Typical Use Case                        |
 | -------- | --------------------- | --------------------------------------- |
@@ -165,7 +165,7 @@ Implementations MAY accept additional framework-specific properties, for example
 | ----------------------- | ------------- | --------------------------------------------------------------- |
 | `closeOnSuccess`        | `true`        | Automatically closes container after successful form submission |
 | `preventCloseWhenDirty` | `false`       | Allows closing container with unsaved changes                   |
-| `lazy`                  | `false`       | Loads content immediately when component mounts                 |
+| `lazy`                  | `false`       | Content MAY be rendered before the first opening (§9)           |
 | `debounceMs`            | `300`         | Debounce duration for dirty state change notifications         |
 | `title`                 | `"Form"`      | Default header title, or its equivalent in the user's language |
 
@@ -252,11 +252,14 @@ When `onSubmit` returns or its promise settles, implementations MUST interpret t
 
 | Outcome | Interpreted as | Container behavior |
 | --- | --- | --- |
-| Returns `undefined`, or a promise that resolves to `undefined` | `{ status: 'success' }` | Same as `success`. |
+| Returns `undefined` or `null`, or a promise that resolves to either | `{ status: 'success' }` | Same as `success`. |
 | `success` | — | Recaptures the dirty baseline, so `isDirty` becomes `false`. If `closeOnSuccess=true`, closes with reason `success`. |
 | `error` | — | Remains open. `isDirty` is unchanged. |
 | `blocked` | — | Remains open. `isDirty` is unchanged. |
 | Throws, or returns a promise that rejects | `{ status: 'error', errors: { global: [message] } }` | Same as `error`. `message` is an implementation-defined, user-presentable string. It SHOULD NOT expose raw exception text. |
+| Returns, or resolves to, any other value: not `undefined`, `null`, or an object whose `status` is `success`, `error`, or `blocked` | Treated as Throws | Same as `error`. |
+
+A returned value with a callable `then` method is a promise. Any other returned value is the outcome, and the submission settles immediately. An `error` result without `errors` is treated as having `errors: {}`.
 
 In every case, implementations MUST expose the interpreted result as `submitResult` (§7) so that slot content can render field errors next to their fields.
 
@@ -301,7 +304,7 @@ Implementations MUST expose these states through their standard state management
 | `isDirty`      | `boolean`              | `true` while the form values differ from the dirty baseline (§8, Dirty Tracking)                  |
 | `submitResult` | `SubmitResult \| null` | The interpreted result of the most recent submission (§6). `null` after opening and while submitting |
 
-Implementations MUST make these states available to slot content (§11) as well as to the consumer.
+Implementations MUST make these states available to slot content (§11) as well as to the consumer. The way a state is exposed SHOULD let the consumer react to its changes, for example through reactive values, callbacks, or events.
 
 ### Actions
 
@@ -326,7 +329,17 @@ This section defines the container's behavior as a state machine. Appendix J ill
 - A successful submission with `closeOnSuccess=true` calls `onOpenChange(false, { reason: 'success' })` without evaluating close guards, because no changes remain unsaved.
 - The container MUST NOT call `onOpenChange(true)`.
 - Whether outside interaction issues a close request is implementation-defined. If it does, the reason MUST be `outside`.
-- For `inline`, `open=true` renders the container in the document flow and `open=false` removes it. There is no exit transition.
+- For `inline`, `open=true` renders the container in the document flow, and `open=false` removes it from the document flow and the accessibility tree; its content MAY remain in the DOM, hidden. There is no exit transition.
+
+### Escape Key
+
+An Escape key press is not a close request, and implementations MUST NOT issue one for it, when any of the following hold:
+
+- it is part of an input method composition (`isComposing`);
+- it is a repeat from a held key (`repeat`);
+- content has handled it: a listener has called `preventDefault()` on its `keydown` event, or the event comes from an open popover or a nested dialog inside the container.
+
+The container MUST stay open for such a key press, including where the platform would otherwise close it.
 
 ### States
 
@@ -346,17 +359,20 @@ When the container mounts, it is in `closed`. If `open` is `true` at mount, tran
 
 ### Values Between Openings
 
-Values the user entered during one opening and held by the container or the DOM MUST NOT carry into a later opening, whether it starts from `closed` (#1) or from `closing` (#13). If the content is still mounted, implementations MUST discard those values before capturing the dirty baseline.
+Values the user entered during one opening and held by the container or the DOM MUST NOT carry into a later opening, whether it starts from `closed` (#1) or from `closing` (#13). If the content is still mounted, implementations MUST discard those values before capturing the dirty baseline. Implementations MAY re-create the content to do so; consumers MUST NOT rely on element identity across openings.
 
 Implementations are not required to reset values that the consumer holds, such as the state behind controlled fields or a form library instance that the consumer owns. Consumers that hold form values SHOULD reset them before the next opening, unless they intend to keep a draft. Consumers that want drafts keep them and supply them as initial values.
 
 ### Dirty Tracking
 
-- The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result and when `resetDirtyBaseline()` is called.
-- The recapture after a `success` result MUST include every value change the consumer made before the settlement, including changes the framework has not yet written to the DOM. An implementation MAY defer the capture until pending renders are applied, including the render that reflects `isSubmitting=false`. In #8, the call to `onOpenChange` follows the capture. If the container has left `idle` or started another submission before a deferred capture happens, the implementation MUST skip the capture and that call.
+- The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result and when `resetDirtyBaseline()` is called. The capture on entering `idle` from `closed` or `closing` counts as a recapture.
+- Content has rendered when the implementation's own pending renders have been applied. For content that renders, or sets its values, later than that, consumers call `resetDirtyBaseline()`.
+- The recapture after a `success` result MUST include every value change the consumer made before the settlement, including changes the framework has not yet written to the DOM. An implementation MAY defer the capture until pending renders are applied, including the render that reflects `isSubmitting=false`. In #8, the call to `onOpenChange` follows the capture. If the container has left `idle` or started another submission before a deferred capture happens, the implementation MUST skip the capture and that call. A deferred capture SHOULD run before further user input is processed.
 - `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**, except as described below for `reset`:
   - an `input`, `change`, or `reset` event dispatched within the container's `<form>`, or
   - a value change made through the implementation's API or, when one is integrated (§6, Submit Data), the form library's API.
+- An event is dispatched within the `<form>` when its composed path includes the form. Custom controls SHOULD dispatch a composed `input` event when their value changes.
+- A change that dispatches no event is not an observable value change, for example adding, removing, or disabling a control, or a form-associated custom element calling `setFormValue` without dispatching an event.
 - A `reset` event is dispatched before the control values are restored, and it can be canceled. Implementations MUST NOT rely on the values read while the event is being dispatched. Instead, they MUST update `isDirty` in a task queued from the event (for example with `setTimeout(update, 0)`), which runs after any reset has been applied. A microtask is not sufficient: when the user activates a reset button, microtasks can run before the values are restored.
 - Values are compared by value. Two sets of form values are equal when they have the same names and each name has equal entries in the same order. Strings are equal when they are identical. Files are equal when their name, size, type, and last-modified time match; their contents need not be read. Any two files with an empty name and a size of zero, which represent a file input with no selection, are equal. An implementation that uses a form library's values MUST also compare them by value, not by object identity.
 - Assigning a control's value directly from script (for example `input.value = 'x'`) dispatches no event, so it is not an observable value change. Implementations are not required to detect it before the next observable value change. Consumers that change values from script SHOULD do so through one of the APIs above, or dispatch an `input` event on the control afterwards.
@@ -372,8 +388,8 @@ Implementations are not required to reset values that the consumer holds, such a
 
 | # | From | Event | Condition | Actions | To |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Discard any current submission (Submission Tracking). Set `isSubmitting=false`, `isDirty=false`, and `submitResult=null`. Capture the dirty baseline. Move focus (§8.1, Accessibility). | `idle` |
-| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Cancel the native submission (Native Submission). Set `isSubmitting=true` and `submitResult=null`. Collect `data`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
+| 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Discard any current submission (Submission Tracking). Set `isSubmitting=false`, `isDirty=false`, and `submitResult=null`. Capture the dirty baseline, which counts as a recapture (Dirty Tracking). Move focus (§8.1, Accessibility). | `idle` |
+| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Cancel the native submission (Native Submission). Collect `data`. Set `isSubmitting=true` and `submitResult=null`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
 | 3 | `idle` | Close request | `preventCloseWhenDirty=true` and `isDirty=true` | Reject the request. | `idle` |
 | 4 | `idle` | Close request | Not rejected by #3; `onCloseStart` not provided | Call `onOpenChange(false, { reason })`. | `idle`† |
 | 5 | `idle` | Close request | Not rejected by #3; `onCloseStart` provided | Call `onCloseStart(reason)`. | `confirmingClose` |
@@ -384,9 +400,11 @@ Implementations are not required to reset values that the consumer holds, such a
 | 10 | `submitting` | Current submission settles | Interpreted as `error` or `blocked` | Set `isSubmitting=false` and `submitResult`. | `idle` |
 | 11 | `idle`, `submitting`, `confirmingClose` | `open` set to `false` | — | Cancel any pending `onDirtyChange`. Begin the exit transition. | `closing` |
 | 12 | `closing` | Exit transition completes | — | Call `onCloseComplete()`. | `closed` |
-| 13 | `closing` | `open` set to `true` | — | Abort the exit transition. Perform the actions of #1. | `idle` |
+| 13 | `closing` | `open` set to `true` | — | Abort the exit transition. Perform the actions of #1, including its recapture. | `idle` |
 
 † The container stays in `idle` until the consumer sets `open` to `false` (#11). If the consumer leaves `open` as `true`, the container remains open and usable.
+
+`onCloseComplete` is always called asynchronously after #11, even when there is no exit transition. Whether a modal container remains modal during `closing` is implementation-defined.
 
 ### Native Submission
 
@@ -397,7 +415,9 @@ Implementations MUST cancel the browser's native submission (for example with `e
 - In `submitting`, `confirmingClose`, and `closing`, implementations MUST ignore submit events. Their native submission is still cancelled (Native Submission).
 - In `submitting` and `confirmingClose`, implementations MUST reject close requests.
 - When a rejected close request comes from Escape or an outside interaction, implementations MUST prevent the default dismissal, so that the container stays visibly open.
-- An `onCloseStart` answer that arrives when the container is no longer in `confirmingClose` MUST be ignored.
+- An `onCloseStart` answer applies only to the call that put the container in its current `confirmingClose`; any other answer MUST be ignored.
+
+> **Note:** The form stays editable in `confirmingClose`, and #6 does not evaluate #3 again. An `onCloseStart` that shows non-modal UI should check `isDirty` again before it answers.
 
 > **Note:** In a native `<dialog>`, canceling the `cancel` event is not enough. A platform close request, such as a second Escape press without intervening user activation, can be non-cancelable. Calling `preventDefault()` on the Escape `keydown` event blocks the close request that the key press would make. Other platform close requests have no `keydown` event to cancel; where supported, `closedby="none"` stops them from closing the dialog.
 
@@ -413,6 +433,7 @@ Rejected close requests must not leave the user unable to get out.
 - In `submitting`, implementations MUST prevent the user from changing any value that is part of the submit data (§6, Submit Data), so that no user edit is discarded or treated as saved. Editing MUST be possible again when the container returns to `idle`.
 - The method MUST NOT change the submit data or `isDirty`. For example, the `inert` attribute on the content region keeps its values in the form data, whereas disabling the controls removes them. `inert` also hides the content from assistive technologies, so screen reader users cannot review the form while it is applied.
 - If preventing edits removes focus from the focused element, a positioned container MUST keep focus within the container. When the container returns to `idle`, it SHOULD restore focus to that element.
+- Implementations SHOULD NOT make the notifications region inert, so that its messages stay available to assistive technologies.
 - This does not restrict value changes made by the consumer.
 
 ### Submission Tracking
@@ -476,6 +497,7 @@ container element          dialog (positioned) or a wrapper element (inline)
 
 ### Content Region
 - The content region contains the `content` slot and lies within the `<form>` element.
+- Consumers MUST render every control that contributes to the submit data (§6) in the `content` slot. Implementations MAY warn during development about such a control elsewhere.
 - Implementations MAY provide a dedicated component, such as `FormContainerContent`, for consumers to render the content region.
 
 ### Notifications Region
@@ -515,14 +537,14 @@ The `footerPlacement` property controls where the footer region sits relative to
 - When a positioned container opens, it MUST move focus to an element inside the container.
   - By default, it SHOULD focus the element inside the container that the consumer marked with `autofocus` or the framework's equivalent. If there is none, it SHOULD focus the first focusable element in the content region.
   - Implementations MAY let consumers choose a different initial focus target inside the container, such as the least destructive action or a static element at the top of long content.
-  - If there is no focusable target, it MUST focus the container element itself. A container element other than a native `<dialog>` takes `tabindex="-1"` for this purpose. A native `<dialog>` MUST NOT be given a `tabindex` attribute.
-- When a positioned container closes, it SHOULD return focus to the element that opened it.
+  - If neither exists, and the consumer has chosen no other target, it MUST focus the container element itself. A container element other than a native `<dialog>` takes `tabindex="-1"` for this purpose. A native `<dialog>` MUST NOT be given a `tabindex` attribute.
+- When a positioned container closes, it SHOULD return focus to the element that opened it: the element that had focus when #1 applied, kept across #13. It SHOULD do so when the container reaches `closed` (#12), unless focus has meanwhile moved to another element outside the container.
 
 ## 9. Performance Behavior
 
 ### Lazy Loading
 
-When `lazy=true`, implementations SHOULD defer rendering content until the container first enters `idle` (§8). This improves initial render performance for forms with expensive content. Implementations MAY unmount content on entering `closed`. Whether or not they do, §8, Values Between Openings, governs which values carry into the next opening.
+In this section, *content* is everything the consumer's slots render. When `lazy=true`, implementations SHOULD defer rendering content until the container first enters `idle` (§8). This improves initial render performance for forms with expensive content. When `lazy=false`, implementations MAY render content before the first opening. Implementations MAY unmount content on entering `closed`. Whether or not they do, §8, Values Between Openings, governs which values carry into the next opening.
 
 ### Debounced Notifications
 
@@ -551,6 +573,8 @@ The edge-anchored positions (`left`, `right`, `top`, `bottom`) MAY be rendered e
 | **Non-blocking** | Pushes or sits beside page content. The page remains interactive. | Non-modal dialog: exposed with the `dialog` role and not as modal, no focus trap, Escape closes while focus is inside the container. |
 
 An implementation MUST NOT combine the two, for example by blocking interaction with the page without exposing the container as modal. The `center` position is always modal.
+
+Focus is *trapped* when Tab and Shift+Tab wrap within the container. A native `<dialog>` opened with `showModal()` does not do this by itself, because sequential navigation can leave the document. Which Escape key presses close a container is defined in §8, Escape Key.
 
 ### Dialog Semantics
 
@@ -581,10 +605,11 @@ Implementations MUST map positions to appropriate patterns but MAY adapt the spe
 | `top/bottom` | Drawer-style edge anchoring, dismissible behavior; semantics matching the rendering mode | Overlay vs non-blocking, slide animation, height, backdrop treatment |
 | `inline` | Embedded in content flow, no focus trap | Visual boundaries, responsive behavior |
 
-### Responsive Adaptation Requirements
+### Position Changes
 
-When the effective mobile position (see §5) differs from `position`, implementations MUST:
-- Transition when the viewport crosses the mobile breakpoint defined in §5
+The effective position (§5) can change while the container is open, because the viewport crosses the mobile breakpoint or because the consumer changes `position` or `mobilePosition`. Implementations MUST:
+- Transition when the viewport crosses the mobile breakpoint defined in §5, if the effective mobile position differs from `position`
+- Apply every change of the effective position while open, including between `inline` and a positioned value
 - Preserve form values, `isDirty`, `isSubmitting`, `submitResult`, and the dirty baseline across the change
 - Not treat a position change as a state transition (§8): no lifecycle callback fires, and no close request is generated
 - Keep focus within the container if it was there before the change
@@ -594,9 +619,10 @@ When the effective mobile position (see §5) differs from `position`, implementa
 Implementations SHOULD follow their framework's conventions while maintaining contract compatibility:
 
 - **React**: Hook-based state management, ref patterns
-- **Vue**: Composable-based state, reactive properties  
-- **Svelte**: Store-based state, reactive declarations
-- **Angular**: Service-based state, reactive forms integration
+- **Vue**: Composable-based state, reactive properties
+- **Svelte**: Runes-based state, reactive declarations
+- **Angular**: Signal-based state, reactive forms integration
+- **Custom elements**: Properties, methods, and events ([Appendix K](appendices/K-custom-elements.md))
 
 ---
 
@@ -646,3 +672,4 @@ Implementations MUST provide the following to slot content, in the way that is i
 - [H: ARIA Mapping](appendices/H-aria-mapping.md)
 - [I: Compliance Checklist](appendices/I-compliance-checklist.md)
 - [J: State Flow Diagram](appendices/J-state-flow-diagram.md)
+- [K: Implementing FCS as a Custom Element](appendices/K-custom-elements.md)
