@@ -137,18 +137,18 @@ export function createFormContainerMachine(
   }
 
   function interpret(outcome: unknown): SubmitResult {
-    if (outcome === undefined) return { status: 'success' }
+    if (outcome === undefined || outcome === null) return { status: 'success' }
 
-    const result = outcome as Partial<SubmitResult> | null
-    switch (result?.status) {
+    const result = outcome as Partial<SubmitResult>
+    switch (result.status) {
       case 'success':
       case 'blocked':
         return result as SubmitResult
       case 'error':
         return result.errors ? (result as SubmitResult) : { ...result, status: 'error', errors: {} }
       default:
-        devWarn('onSubmit returned a value that is not a SubmitResult; it is treated as success.')
-        return { status: 'success' }
+        devWarn('onSubmit returned a value that is not a SubmitResult; it is treated as an error.')
+        return failure()
     }
   }
 

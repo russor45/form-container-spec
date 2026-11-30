@@ -351,12 +351,25 @@ describe('machine', () => {
       expect(t.snapshot.submitResult).toEqual({ status: 'success' })
     })
 
-    it.each([[null], [true], ['ok'], [{ status: 200 }]])('treats %o as success and warns', async (outcome) => {
+    it('treats null as success without a warning', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-      await settle(outcome)
+      await settle(null)
       expect(t.snapshot.submitResult).toEqual({ status: 'success' })
-      expect(warn).toHaveBeenCalledOnce()
+      expect(warn).not.toHaveBeenCalled()
     })
+
+    it.each([[true], ['ok'], [0], [{}], [{ status: 200 }], [{ status: 'nope' }]])(
+      'treats %o as the generic error and warns',
+      async (outcome) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        await settle(outcome)
+        t.flush()
+        expect(t.snapshot).toMatchObject({ state: 'idle', isDirty: true })
+        expect(t.snapshot.submitResult).toEqual({ status: 'error', errors: { global: ['Generic failure'] } })
+        expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+        expect(warn).toHaveBeenCalledOnce()
+      },
+    )
 
     it('applies a synchronous result', () => {
       t.onSubmit.mockReturnValue({ status: 'blocked', reason: 'no' })
