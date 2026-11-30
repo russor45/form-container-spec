@@ -1,0 +1,38 @@
+{
+  "name": "@form-container-protocol/lit",
+  "version": "0.1.0",
+  "description": "Lit custom element implementing the Form Container Specification v0.2.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --project unit --project component",
+    "test:conformance": "vitest run --project conformance-must",
+    "test:conformance:advisory": "vitest run --project conformance-should"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "dependencies": {
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "@form-container-protocol/conformance": "link:../conformance",
+    "@types/node": "22.20.7",
+    "@vitest/browser-playwright": "4.1.12",
+    "playwright": "1.65.1",
+    "typescript": "5.8.3",
+    "vite": "8.4.0",
+    "vitest": "4.1.12"
+  }
+}
