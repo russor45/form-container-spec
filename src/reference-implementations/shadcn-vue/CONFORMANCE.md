@@ -12,7 +12,8 @@ Each row names a test file under `tests/` and a test title in it. A title with `
 | --- | --- |
 | One `position` property determines placement and behavior | `component/semantics.test.ts` — "anchors %s accordingly" |
 | All six positions are supported and mapped to their pattern | `component/semantics.test.ts` — "§10 renders %s as a modal dialog labelled by its title", "renders inline in the document flow without dialog semantics" |
-| Other values are rejected or ignored | `component/semantics.test.ts` — "ignores a value outside the six positions and warns", "keeps the last valid position when given an invalid one"; `unit/positions.test.ts` — "rejects %s" |
+| Other values are rejected or ignored; an ignored one keeps the last valid position, else `center` | `component/semantics.test.ts` — "ignores a value outside the six positions and warns", "keeps the last valid position when given an invalid one"; `unit/positions.test.ts` — "rejects %s" |
+| An invalid `mobilePosition` is treated as not given | conformance suite, `FCS-3-invalid-mobile-position` |
 | `mobilePosition` configures the mobile viewport | `component/responsive.test.ts` — "uses mobilePosition when given", "treats widths below 768 as mobile and 768 as desktop" |
 
 ### §6 Submission
@@ -20,7 +21,7 @@ Each row names a test file under `tests/` and a test title in it. A title with `
 | Requirement | Test |
 | --- | --- |
 | `data` matches `new FormData(form)` without a submitter | `component/submission.test.ts` — "shapes data by the number of entries per name, without button values", "passes files"; `unit/formValues.test.ts` — "gives repeated names as an array in entry order" |
-| Outcomes are interpreted as in Result Handling | `unit/machine.test.ts` — "treats undefined as success", "#8 sets the result, recaptures after render, then requests close with success", "#9 recaptures without requesting close when closeOnSuccess is false", "#10 stays open and dirty for %o" |
+| Outcomes are interpreted as in Result Handling | `unit/machine.test.ts` — "treats undefined as success", "treats null as success without a warning", "treats %o as the generic error and warns", "normalizes a missing errors object", "#8 sets the result, recaptures after render, then requests close with success", "#9 recaptures without requesting close when closeOnSuccess is false", "#10 stays open and dirty for %o" |
 | Exceptions and rejections become an `error` result | `unit/machine.test.ts` — "turns a synchronous throw into the generic error without the exception text", "turns a rejection into the generic error" |
 | The result is exposed as `submitResult` | `component/submission.test.ts` — "gives submitResult to a notifications slot in place of the default" |
 | Default notifications render every message, identified with its field | `component/submission.test.ts` — "renders every error message as text, identified with its field", "renders the blocked reason" |
@@ -55,7 +56,9 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 | Submits are ignored in `submitting`, `confirmingClose`, `closing` | `unit/machine.test.ts` — "is ignored in %s" |
 | Close requests are rejected in `submitting` and `confirmingClose` | `component/close.test.ts` — "rejects requests while submitting", "rejects further requests while confirming, then honours the answer" |
 | Rejected Escape and outside requests do not dismiss | `component/close.test.ts` — "cancels the default action of Escape (guarded: %s)", "preventCloseWhenDirty rejects %s and keeps the dialog visibly open" |
-| A late `onCloseStart` answer is ignored | `component/close.test.ts` — "ignores an answer that arrives after the consumer closed the container"; `unit/machine.test.ts` — "ignores a stale answer while a newer request is being confirmed" |
+| Escape while composing, repeating or handled by content is not a close request | `component/escape-handled.test.ts` — "ignores %s, and takes the next plain press", "ignores a press the content handled with %s", "ignores a press from an open popover, and takes one from outside it" |
+| Opening reports `false` at once if `true` was last reported | conformance suite, `FCS-8-dirty-notify-reopen` |
+| An `onCloseStart` answer applies only to the call that started the current confirmation | `component/close.test.ts` — "ignores an answer that arrives after the consumer closed the container"; `unit/machine.test.ts` — "ignores a stale answer while a newer request is being confirmed" |
 | Edits are prevented while submitting, and possible again afterwards | `component/focus.test.ts` — "makes the %s content inert without changing data or isDirty" |
 | Preventing edits changes neither the data nor `isDirty` | `component/focus.test.ts` — "makes the %s content inert without changing data or isDirty" |
 | A positioned container keeps focus while locked | `component/focus.test.ts` — "keeps focus in the container and restores it on return to idle", "leaves focus on the submit button, which stays focusable" |
@@ -91,7 +94,23 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 | Exactly one form; state exposed | covered under §8.1 and §7 |
 | The state machine applies identically to all positions | `component/lifecycle.test.ts` — "%s runs open → dirty → guarded cancel → submit → success close → reopen" |
 | The breakpoint transition preserves state, fires nothing and keeps focus | `component/responsive.test.ts` — "moves the surface without remounting, losing state, or firing callbacks", "preserves isSubmitting and submitResult" |
+| A consumer position change while open, including to or from `inline`, preserves values, state and focus | `component/position-change.test.ts` — "keeps the same form elements, their values and focus, both ways", "does not return focus to the opener while the container stays open" |
 | Slot data is provided | `component/api.test.ts` — "provides state, ids and actions to every slot" |
+
+## Manual requirements
+
+| ID | Attestation |
+| --- | --- |
+| `FCS-4-default-lazy` | `lazy` defaults to `false`. Content is rendered only while the container is open or closing, which §9 permits for either value. |
+| `FCS-7-react-to-changes` | State is exposed as computed refs and reactive slot props. |
+| `FCS-8-capture-before-input` | Deferred captures run on the next tick, a microtask. |
+
+## Conformance suite
+
+| Run | Command | Result |
+| --- | --- | --- |
+| MUST (blocking) | `pnpm test:conformance` | 311 passed, 33 skipped (29 SHOULD-level, 4 non-blocking). |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 passed; the rest not selected or not applicable. |
 
 ## SHOULD requirements
 
@@ -101,16 +120,15 @@ All SHOULD requirements addressed to implementations are followed, with the qual
 
 | Topic | Behavior | Reason |
 | --- | --- | --- |
-| `lazy=false` (§4, Default Values) | Content is rendered only while the container is open or closing, whatever `lazy` is. `lazy=true` therefore behaves as §9 recommends, and `lazy=false` does not render content at mount. | Mounting modal dialog content while closed would hide the rest of the page from assistive technologies. An inline container with `open=false` is removed from the document (§8). |
 | Restoring focus after a submission (§8, Editing During Submission) | Focus is restored only if it is still on the container or the document body. | If the user has moved focus elsewhere meanwhile, taking it back would be disruptive. |
 
 ## Interpretations
 
 - **`onDirtyChange` across openings.** The baseline capture at opening counts as a recapture (§8, Dirty Tracking). A consumer that closed a dirty container receives `false` when it next opens.
 - **Dirty tracking before the first capture.** `isDirty` is `false` until the content of the opening has rendered. Content that renders later, such as an async component, needs `resetDirtyBaseline()`.
-- **Unknown `onSubmit` results.** A value that is neither `undefined` nor a `SubmitResult` is treated as success, with a development warning.
-- **Changing `position` between `inline` and a positioned value while open** remounts the form and loses its DOM-held values. This is a change by the consumer, not a breakpoint transition, and is warned about in development. Breakpoint transitions never cross that boundary (§5).
 - **Toggling `open` off and on within one tick** is not observed, because Vue applies only the final value.
+- **Dialog primitives in slot content.** The regions are rendered once, outside the dialog's component tree, so that a position change keeps the form. reka dialog primitives such as `DialogClose` cannot be used in slot content; close with `requestClose`.
+- **Server rendering.** The server's markup holds the form directly. After hydration it mounts once more into the movable surface, so a value typed before hydration is lost.
 
 ## Not implemented (optional)
 

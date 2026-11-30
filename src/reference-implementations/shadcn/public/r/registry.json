@@ -7,7 +7,7 @@
       "name": "form-container",
       "type": "registry:block",
       "title": "Form Container",
-      "description": "A form in a modal, sheet, drawer or inline, implementing Form Container Specification v0.2.0.",
+      "description": "A form in a modal, sheet, drawer or inline, implementing Form Container Specification v0.3.0.",
       "dependencies": [
         "radix-ui",
         "class-variance-authority",
@@ -78,6 +78,11 @@
           "target": "@components/base/form-container/RadixTitleAnchor.tsx"
         },
         {
+          "path": "src/components/base/form-container/SurfaceHost.tsx",
+          "type": "registry:component",
+          "target": "@components/base/form-container/SurfaceHost.tsx"
+        },
+        {
           "path": "src/components/base/form-container/SurfaceLifetime.tsx",
           "type": "registry:component",
           "target": "@components/base/form-container/SurfaceLifetime.tsx"
@@ -101,6 +106,11 @@
           "path": "src/components/base/form-container/dirtyNotifier.ts",
           "type": "registry:component",
           "target": "@components/base/form-container/dirtyNotifier.ts"
+        },
+        {
+          "path": "src/components/base/form-container/escape.ts",
+          "type": "registry:component",
+          "target": "@components/base/form-container/escape.ts"
         },
         {
           "path": "src/components/base/form-container/fieldMessages.ts",

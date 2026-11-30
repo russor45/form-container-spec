@@ -1,7 +1,7 @@
 {
   "name": "@form-container-protocol/lit",
   "version": "0.1.0",
-  "description": "Lit custom element implementing the Form Container Specification v0.2.0",
+  "description": "Lit custom element implementing the Form Container Specification v0.3.0",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

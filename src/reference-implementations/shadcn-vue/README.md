@@ -1,6 +1,6 @@
 # Form Container Specification — shadcn-vue reference implementation
 
-A Vue 3 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.2.0 on [reka-ui](https://reka-ui.com) with shadcn-vue styling. One `position` property renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
+A Vue 3 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.3.0 on [reka-ui](https://reka-ui.com) with shadcn-vue styling. One `position` property renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
 
 - [CONFORMANCE.md](CONFORMANCE.md) maps every implementation requirement to a test and lists the deviations.
 - `playground/` demonstrates every position and option.
@@ -68,7 +68,7 @@ Pass the submit handler as `:on-submit`. It is a function property whose return 
 | `footerPlacement` | `'insideForm' \| 'outsideForm'` | `'insideForm'` | |
 | `closeOnSuccess` | `boolean` | `true` | |
 | `preventCloseWhenDirty` | `boolean` | `false` | Provide a way to discard changes. |
-| `lazy` | `boolean` | `false` | See [CONFORMANCE.md](CONFORMANCE.md#deviations). |
+| `lazy` | `boolean` | `false` | Content is rendered only while open or closing. |
 | `debounceMs` | `number` | `300` | Delay for `dirtyChange`. |
 
 Additional, framework-specific props:

@@ -1,6 +1,6 @@
 # Design: `<fcs-form-container>`
 
-A Lit 3 custom element implementing the Form Container Specification (FCS) v0.2.0. This document was
+A Lit 3 custom element implementing the Form Container Specification (FCS) v0.3.0. This document was
 written before the component code. Log entry numbers (`A-nn`) refer to `AMBIGUITY-LOG.md`.
 
 ## 1. Decisions the specification leaves open

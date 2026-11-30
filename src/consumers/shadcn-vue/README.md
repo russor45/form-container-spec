@@ -1,6 +1,6 @@
 # Form Container Specification — shadcn-vue consumer example
 
-An application that **uses** a `FormContainer` implementing [Form Container Specification](../../../spec/specification.md) v0.2.0. The specification places requirements on two sides: implementations and the applications that consume them. This example shows the application side; the [reference](../../reference-implementations/shadcn-vue) shows the implementation side.
+An application that **uses** a `FormContainer` implementing [Form Container Specification](../../../spec/specification.md) v0.3.0. The specification places requirements on two sides: implementations and the applications that consume them. This example shows the application side; the [reference](../../reference-implementations/shadcn-vue) shows the implementation side.
 
 [CONFORMANCE.md](CONFORMANCE.md) maps every consumer requirement to a test.
 

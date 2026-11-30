@@ -1,7 +1,7 @@
 # `<fcs-form-container>`
 
 A Lit 3 custom element implementing the
-[Form Container Specification](../../spec/specification.md) (FCS) v0.2.0: one form that can be
+[Form Container Specification](../../spec/specification.md) (FCS) v0.3.0: one form that can be
 presented as a modal dialog (`center`), an edge panel (`left`, `right`, `top`, `bottom`) or in the
 page (`inline`), with the same lifecycle, submission and state behaviour in every position.
 

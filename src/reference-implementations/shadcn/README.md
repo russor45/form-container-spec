@@ -1,6 +1,6 @@
 # Form Container Specification — shadcn (React) reference implementation
 
-A React 19 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.2.0 on [Radix](https://www.radix-ui.com/primitives) with shadcn/ui styling. One `position` prop renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
+A React 19 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.3.0 on [Radix](https://www.radix-ui.com/primitives) with shadcn/ui styling. One `position` prop renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
 
 - [CONFORMANCE.md](CONFORMANCE.md) states how the specification is met and lists the deviations.
 - `playground/` demonstrates every position and option.
@@ -71,7 +71,7 @@ export function Settings() {
 | `footerPlacement` | `'insideForm' \| 'outsideForm'` | `'insideForm'` | |
 | `closeOnSuccess` | `boolean` | `true` | |
 | `preventCloseWhenDirty` | `boolean` | `false` | Provide a way to discard changes. |
-| `lazy` | `boolean` | `false` | See [CONFORMANCE.md](CONFORMANCE.md#deviations). |
+| `lazy` | `boolean` | `false` | Content is rendered only while open or closing. |
 | `debounceMs` | `number` | `300` | Delay for `onDirtyChange`. |
 
 Additional, framework-specific props:

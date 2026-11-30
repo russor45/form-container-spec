@@ -7,7 +7,7 @@
       "name": "form-container",
       "type": "registry:block",
       "title": "Form Container",
-      "description": "A form in a modal, sheet, drawer or inline, implementing Form Container Specification v0.2.0.",
+      "description": "A form in a modal, sheet, drawer or inline, implementing Form Container Specification v0.3.0.",
       "dependencies": [
         "reka-ui",
         "class-variance-authority",

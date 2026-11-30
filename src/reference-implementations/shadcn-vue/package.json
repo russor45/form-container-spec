@@ -1,7 +1,7 @@
 {
   "name": "@form-container-protocol/shadcn-vue",
-  "version": "0.2.0",
-  "description": "Form Container Specification v0.2.0 reference implementation for Vue 3, reka-ui and shadcn-vue",
+  "version": "0.3.0",
+  "description": "Form Container Specification v0.3.0 reference implementation for Vue 3, reka-ui and shadcn-vue",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

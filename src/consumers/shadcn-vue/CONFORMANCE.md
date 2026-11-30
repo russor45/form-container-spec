@@ -1,6 +1,6 @@
 # Consumer conformance
 
-Statement of conformance to [Form Container Specification](../../../spec/specification.md) **v0.2.0** for the consumer class (§1.2). Requirements addressed to implementations are covered by the [reference's statement](../../reference-implementations/shadcn-vue/CONFORMANCE.md).
+Statement of conformance to [Form Container Specification](../../../spec/specification.md) **v0.3.0** for the consumer class (§1.2). Requirements addressed to implementations are covered by the [reference's statement](../../reference-implementations/shadcn-vue/CONFORMANCE.md).
 
 Each row names a test file under `tests/` and test titles in it. A title with `%s` is parameterized.
 
@@ -14,6 +14,7 @@ Each row names a test file under `tests/` and test titles in it. A title with `%
 | 8 | SHOULD | Call `resetDirtyBaseline()` after setting values in an open container | `component/record.test.ts` — "is clean again once an edit is changed back to the loaded value" |
 | 8 | MUST | With `preventCloseWhenDirty`, provide a keyboard-operable control that discards and closes | `component/profile.test.ts` — "discards changes with the keyboard alone" |
 | 8 | MUST | Every promise returned by `onSubmit` settles | `unit/submit.test.ts` — "returns a timeout error when the work does not settle"; `component/signup.test.ts` — "becomes usable again with a message when the server hangs" |
+| 8.1 | MUST | Controls that contribute to the submit data are in the content slot | The implementation warns about a named field outside the content slot, and the test setup fails a test that leaves a warning unclaimed (see Development warnings). |
 | 8.1 | SHOULD | Titles describe the form | `component/settings.test.ts` — "is a dialog named by its own single heading"; `component/profile.test.ts` — "keeps unsaved changes when %s is used"; `component/signup.test.ts` — "is a dialog named Create account"; `component/record.test.ts` — "is a form landmark named Edit record" |
 | 8.1 | MUST | A `header` slot renders exactly one heading with `titleId` | `component/settings.test.ts` — "is a dialog named by its own single heading" |
 | 8.1 | SHOULD | A header close control calls `requestClose('close-button')` | `component/settings.test.ts` — "%s asks to close with reason %s" |

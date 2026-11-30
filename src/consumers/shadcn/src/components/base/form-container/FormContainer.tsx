@@ -1,11 +1,13 @@
+import { createPortal } from 'react-dom'
 import { ContainerRegions } from './ContainerRegions'
 import { InternalsContext, SlotContext } from './context'
 import { InlineShell } from './InlineShell'
 import { PositionedShell } from './PositionedShell'
+import { SurfaceHost } from './SurfaceHost'
 import type { FormContainerProps } from './types'
 import { useFormContainer } from './useFormContainer'
 
-/** A form in a modal, sheet, drawer or inline (Form Container Specification v0.2.0). */
+/** A form in a modal, sheet, drawer or inline (Form Container Specification v0.3.0). */
 export function FormContainer(props: FormContainerProps) {
   const {
     // Everything the container reads; the rest goes to the container element.
@@ -62,7 +64,7 @@ export function FormContainer(props: FormContainerProps) {
     children,
     header,
   })
-  const { slotProps, internals, effectivePosition, isOpen } = container
+  const { slotProps, internals, effectivePosition, isOpen, surface } = container
 
   const regions = (
     <ContainerRegions
@@ -74,12 +76,28 @@ export function FormContainer(props: FormContainerProps) {
     />
   )
 
+  // The regions are rendered once, into an element that moves from shell to shell, so a change
+  // between inline and positioned keeps the form (§10.1). On the server, and while hydrating,
+  // there is no such element and the shell renders them itself.
+  const body = surface.element ? <SurfaceHost onAttach={surface.attach} onDetach={surface.detach} /> : regions
+  // The handlers given to the container still see events from the content: React also delivers
+  // them to the elements around the surface. What the content portals elsewhere is only seen here.
+  const portal = surface.element && surface.rendered && createPortal(
+    <div
+      className="contents"
+      onPointerDownCapture={(event) => surface.markInside(event.nativeEvent)}
+    >
+      {regions}
+    </div>,
+    surface.element,
+  )
+
   return (
     <SlotContext value={slotProps}>
       <InternalsContext value={internals}>
         {effectivePosition === 'inline' ? (
           <InlineShell {...attributes} open={isOpen} className={className}>
-            {regions}
+            {body}
           </InlineShell>
         ) : (
           <PositionedShell
@@ -90,10 +108,13 @@ export function FormContainer(props: FormContainerProps) {
             closeOnInteractOutside={closeOnInteractOutside}
             onCloseRequest={container.closeRequest}
             onSurfaceChange={container.setSurfaceMounted}
+            isInside={surface.isInside}
+            onReturnFocus={container.returnFocus}
           >
-            {regions}
+            {body}
           </PositionedShell>
         )}
+        {portal}
       </InternalsContext>
     </SlotContext>
   )

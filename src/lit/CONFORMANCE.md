@@ -3,7 +3,7 @@
 ## 1. Statement
 
 `<fcs-form-container>` (`@form-container-protocol/lit` 0.1.0) claims conformance to the Form Container
-Specification v0.2.0 for the **implementation** class (§1.2): it satisfies the MUST and MUST NOT
+Specification v0.3.0 for the **implementation** class (§1.2): it satisfies the MUST and MUST NOT
 requirements addressed to implementations in §3–§11, as shown by the automated runs and the
 attestations below. Where the text allows more than one reading, the claim holds for the readings in
 section 5.
@@ -13,20 +13,20 @@ mobile device was done.
 
 ## 2. Automated requirements
 
-Run in `src/lit/`. Results of 2026-11-29 (see [RUN-LOG.md](RUN-LOG.md)).
+Run in `src/lit/`. Results of 2026-11-30, for v0.3.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 288 | 0 | 31 |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 27 | 0 | 292 |
+| MUST (blocking) | `pnpm test:conformance` | 311 | 0 | 33 |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 315 |
 
 Skips:
 
-- MUST run: 27 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
+- MUST run: 29 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
   top, bottom). The adapter reports every edge position as an overlay.
-- SHOULD run: the 288 MUST-level tests and the same 4 non-blocking tests.
+- SHOULD run: the 311 MUST-level tests and the same 4 non-blocking tests.
 
-Own tests: `pnpm test` (111 passed) and `pnpm typecheck` (strict, no errors).
+Own tests: `pnpm test` (112 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 
@@ -34,9 +34,11 @@ Test paths are relative to `src/lit/tests/`.
 
 | ID | Level | Requirement | Attestation |
 | --- | --- | --- | --- |
-| `FCS-4-default-lazy` | MUST | `lazy` defaults to `false`, so content loads when the component mounts | `component/structure.test.ts`, "renders content while closed without lazy": a container mounted closed has its content controls in the DOM, hidden. |
+| `FCS-4-default-lazy` | MUST | `lazy` defaults to `false`, which permits rendering content before the first opening | `component/structure.test.ts`, "renders content while closed without lazy": a container mounted closed has its content controls in the DOM, hidden. |
 | `FCS-6-library-same-source` | MUST | A form library source is also used for dirty tracking | Does not apply: no form library is integrated (§6, MAY). Submit data and dirty tracking both read `new FormData(form)`. |
 | `FCS-7-standard-patterns` | MUST | State is exposed through the framework's standard patterns | Read-only element properties `isDirty`, `isSubmitting`, `submitResult`, methods for the actions, an `fcs-state-change` event, and Lit render-function arguments for slots. `component/behaviour.test.ts`, "announces state changes and close requests as events". See A-26. |
+| `FCS-7-react-to-changes` | SHOULD | The consumer can react to state changes | The `fcs-state-change` event. |
+| `FCS-8-capture-before-input` | SHOULD | A deferred capture runs before further user input | The capture awaits the element's update and the `updateComplete` of custom elements in the content: microtasks with native content. A custom element with a slower update leaves a window (A-17). |
 | `FCS-8-library-api-changes` | MUST | Changes through an implementation or form library API are observed | Does not apply: the element has no API that changes form values, and no library is integrated. |
 | `FCS-8-recapture-skipped` | MUST | A deferred capture is skipped once the container has moved on | `unit/machine.test.ts`, "skips the deferred capture once idle has been left" and "…once another submission started": neither the capture nor `onOpenChange` happens. |
 | `FCS-5-mixed-warning` | SHOULD | Mixed positions warn during development | `console.warn` once per `mobilePosition` value when the two kinds are mixed (`FcsFormContainer.effectivePosition`). The warning is not removed from production builds; the package has no build-mode switch. The fallback itself is tested in `unit/position.test.ts`. |
@@ -56,7 +58,8 @@ of them are met:
 
 Known limits that no requirement forbids:
 
-- `inert` hides locked content from assistive technology during submission, as §8 notes (A-21).
+- `inert` hides locked content from assistive technology during submission, as §8 notes (A-21). The
+  notifications region is not made inert.
 - `isDirty` is not updated by DOM changes that dispatch no event (A-20).
 - Edits made while `onCloseStart` is pending are discarded if it allows the close, as transition #6
   specifies (A-15).
@@ -77,10 +80,10 @@ Known limits that no requirement forbids:
 | Closed inline container | Present but `hidden` | A-11 |
 | `closing` | Always asynchronous; dialog stays modal | A-12 |
 | `open` toggled in one task | Each assignment is an event | A-13 |
-| `onDirtyChange` on reopening | Debounced `false`, last-notified carried over | A-14 |
+| `onDirtyChange` on reopening | `false` at once if `true` was last reported (decided in v0.3.0) | A-14 |
 | Edits while confirming | Follow the table | A-15 |
 | Stale close answer | Ignored by request identity | A-16 |
-| Controls linked by `form=` | Tracked and locked | A-19, A-21 |
+| Controls linked by `form=` | Tracked and locked, although consumers must place them in `content` | A-19, A-21 |
 | Unannounced DOM changes | Not observed | A-20 |
 | Consumer changes `position` | Treated like a responsive change | A-22 |
 | Nothing focusable in content | Focus the dialog, even if the footer has buttons | A-23 |
