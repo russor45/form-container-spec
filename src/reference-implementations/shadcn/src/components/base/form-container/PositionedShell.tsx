@@ -1,7 +1,8 @@
 import { Dialog } from 'radix-ui'
-import { type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useFormContainerContext, useInternals } from './context'
+import { escapeIsCloseRequest } from './escape'
 import { overlayClasses, positionVariants } from './positionVariants'
 import { RadixTitleAnchor } from './RadixTitleAnchor'
 import { SurfaceLifetime } from './SurfaceLifetime'
@@ -40,11 +41,42 @@ export function PositionedShell({
 }: PositionedShellProps) {
   const { titleId, descriptionId } = useFormContainerContext()
   const { hasDescription } = useInternals()
+  const content = useRef<HTMLDivElement>(null)
+  /** Escape presses Radix gave to this dialog, the topmost layer, and what the content did with them. */
+  const escapes = useRef(new WeakMap<Event, { prevented: boolean }>())
+
+  // Radix calls this while the event is still on its way to the content. Cancelling it here keeps
+  // Radix from dismissing, so a later `preventDefault()` has to be recorded to be seen.
   const onEscapeKeyDown: ContentProps['onEscapeKeyDown'] = (event) => {
     event.preventDefault()
-    // Escape while composing text cancels the composition, not the container.
-    if (!event.isComposing) onCloseRequest('escape')
+    const escape = { prevented: false }
+    escapes.current.set(event, escape)
+    // An event that cannot be cancelled is cancelled again by Radix, which says nothing about the content.
+    if (!event.cancelable) return
+    Object.defineProperty(event, 'preventDefault', {
+      configurable: true,
+      value: () => {
+        escape.prevented = true
+      },
+    })
   }
+
+  // Decided once the content has had the event. One it stopped never arrives, and so is handled.
+  useEffect(() => {
+    if (!open) return
+    const decide = (event: KeyboardEvent): void => {
+      const escape = escapes.current.get(event)
+      const container = content.current
+      if (!escape || !container) return
+      const path = event.composedPath()
+      // A press on the page itself means focus was lost; it still belongs to the topmost dialog.
+      const orphaned = path[0] === document.body || path[0] === document.documentElement
+      if (!orphaned && !path.includes(container)) return
+      if (escapeIsCloseRequest(event, container, escape.prevented)) onCloseRequest('escape')
+    }
+    document.addEventListener('keydown', decide)
+    return () => document.removeEventListener('keydown', decide)
+  }, [open, onCloseRequest])
 
   const onPointerDownOutside: ContentProps['onPointerDownOutside'] = (event) => {
     event.preventDefault()
@@ -69,6 +101,7 @@ export function PositionedShell({
         <Dialog.Overlay data-fc-overlay="" className={overlayClasses} />
         <Dialog.Content
           {...attributes}
+          ref={content}
           className={cn(positionVariants({ position }), className)}
           data-fc-position={position}
           aria-modal="true"

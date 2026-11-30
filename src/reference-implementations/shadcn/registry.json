@@ -108,6 +108,11 @@
           "target": "@components/base/form-container/dirtyNotifier.ts"
         },
         {
+          "path": "src/components/base/form-container/escape.ts",
+          "type": "registry:component",
+          "target": "@components/base/form-container/escape.ts"
+        },
+        {
           "path": "src/components/base/form-container/fieldMessages.ts",
           "type": "registry:component",
           "target": "@components/base/form-container/fieldMessages.ts"

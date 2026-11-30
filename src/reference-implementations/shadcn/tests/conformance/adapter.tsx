@@ -31,7 +31,7 @@ const REACT_NAMES: Record<string, string> = {
 
 /** React reads an empty string as `false` for these. */
 const BOOLEANS = new Set([
-  'autoFocus', 'defaultChecked', 'disabled', 'hidden', 'inert', 'multiple', 'readOnly', 'required',
+  'autoFocus', 'defaultChecked', 'disabled', 'hidden', 'inert', 'multiple', 'open', 'readOnly', 'required',
 ])
 
 /** Attributes that describe a control's initial state, so user edits survive re-renders. */
