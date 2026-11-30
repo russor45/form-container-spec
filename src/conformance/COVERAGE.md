@@ -157,7 +157,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8.1-focus-return` | 8.1 | SHOULD | auto | Closing returns focus to the opener | Closing returns focus to the opener |
 | `FCS-9-lazy` | 9 | SHOULD | auto | lazy defers rendering content until the first opening | lazy defers rendering content until the first opening |
 | `FCS-9-debounce-not-isdirty` | 9 | MUST | auto | debounceMs does not delay isDirty | debounceMs does not delay isDirty |
-| `FCS-10-center-modal` | 10 | MUST | auto | center is modal, with trapped focus and an inert background | center is modal, with trapped focus and an inert background |
+| `FCS-10-center-modal` | 10 | MUST | auto | center is modal, with trapped focus and an inert background | center is modal, with trapped focus and an inert background (after a change from inline with focus elsewhere)<br>center is modal, with trapped focus and an inert background |
 | `FCS-10-overlay-modal` | 10 | MUST | auto | An overlay edge container has modal dialog semantics | An overlay edge container has modal dialog semantics |
 | `FCS-10-non-blocking` | 10 | MUST | auto | A non-blocking edge container is a non-modal dialog without a focus trap | A non-blocking edge container is a non-modal dialog without a focus trap |
 | `FCS-10-escape-closes` | 10 | MUST | auto | Escape requests closure of a positioned container | Escape requests closure of a positioned container |
@@ -169,7 +169,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-10.1-responsive-preserve` | 10.1 | MUST | auto | Values and state survive a responsive position change | Values and state survive a responsive position change (values, isDirty, submitResult and the baseline)<br>Values and state survive a responsive position change (a pending submission) |
 | `FCS-10.1-responsive-no-callbacks` | 10.1 | MUST | auto | A responsive change fires no callback | A responsive change fires no callback |
 | `FCS-10.1-responsive-focus` | 10.1 | MUST | auto | Focus stays inside across a responsive change | Focus stays inside across a responsive change |
-| `FCS-10.1-position-change` | 10.1 | MUST | auto | A consumer position change while open preserves values, state and focus | A consumer position change while open preserves values, state and focus (${from} to ${to}) |
+| `FCS-10.1-position-change` | 10.1 | MUST | auto | A consumer position change while open preserves values, state and focus | A consumer position change while open preserves values, state and focus (${from} to ${to})<br>A consumer position change while open preserves values, state and focus (${from} to ${to} while submitting) |
 | `FCS-10.1-framework-conventions` | 10.1 | SHOULD | manual | The implementation follows framework conventions | — |
 | `FCS-11-content-slot` | 11 | MUST | auto | The content slot renders inside the form | The content slot renders inside the form |
 | `FCS-11-optional-slots` | 11 | MUST | auto | Supplied header, notifications and footer slots replace the defaults | Supplied header, notifications and footer slots replace the defaults<br>Supplied header, notifications and footer slots replace the defaults (custom notifications replace the default messages) |

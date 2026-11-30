@@ -138,6 +138,42 @@ export function responsive(ctx: Context): void {
     })
   }
 
+  for (const [from, to] of [['center', 'inline'], ['inline', 'right']] as const) {
+    req('FCS-10.1-position-change', 'MUST', `${from} to ${to} while submitting`, async () => {
+      const submission = deferred<SubmitResult>()
+      const h = await ctx.open({ position: from, props: { onSubmit: () => submission.promise } })
+      // Submitting from a field leaves focus wherever the implementation keeps it meanwhile.
+      h.control('email').focus()
+      await ctx.userEvent.keyboard('{Enter}')
+      await vi.waitFor(() => expect(h.state().isSubmitting).toBe(true), wait)
+      await h.flush()
+      await settle()
+      const wasInside = h.container().contains(document.activeElement)
+
+      await h.update({ position: to })
+      if (to === 'inline') await vi.waitFor(() => expect(h.dialog()).toBeNull(), wait)
+      else await expectAnchor(h, to)
+      await sleep(200)
+
+      expect(h.state().isSubmitting).toBe(true)
+      if (wasInside) {
+        await vi.waitFor(
+          // An inline container is more than its form: the header and an outside footer belong to it.
+          () => expect(h.scope().contains(document.activeElement), 'focus stays inside').toBe(true), wait)
+      }
+      submission.resolve({ status: 'blocked', reason: 'No' })
+      await h.settledWith('blocked')
+    })
+  }
+
+  req('FCS-10-center-modal', 'MUST', 'after a change from inline with focus elsewhere', async () => {
+    const h = await ctx.open({ position: 'inline' })
+    h.opener.focus()
+    await h.update({ position: 'center' })
+    await expectAnchor(h, 'center')
+    await vi.waitFor(() => expect(h.dialog()!.contains(document.activeElement), 'focus moves in').toBe(true), wait)
+  })
+
   // ── Crossing the breakpoint while open ─────────────────────────────
   const crossing: Partial<SpecProps> = { position: 'right', mobilePosition: 'bottom' }
   const open = (props: Partial<SpecProps> = {}) =>
