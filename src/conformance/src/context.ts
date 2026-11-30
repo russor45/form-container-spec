@@ -6,7 +6,7 @@ import type {
   Level,
   Mounted,
   Position,
-  ProtocolProps,
+  SpecProps,
   RegionName,
   Runner,
   SlotData,
@@ -22,7 +22,7 @@ import { requirements } from './requirements.js'
 
 export interface HarnessOptions {
   position?: Position
-  props?: Partial<ProtocolProps>
+  props?: Partial<SpecProps>
   slots?: Partial<Slots>
   /** Whether the consumer applies `onOpenChange(false)`. Default true. */
   applyOpenChange?: boolean
@@ -90,10 +90,10 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
     openerClicks = 0
     document.body.innerHTML = ''
     opener = document.createElement('button')
-    opener.id = 'fcp-opener'
+    opener.id = 'fcs-opener'
     opener.type = 'button'
     opener.textContent = 'Opener'
-    opener.setAttribute('data-fcp-fixture', '')
+    opener.setAttribute('data-fcs-fixture', '')
     opener.style.cssText = 'position:fixed;left:8px;top:8px;width:80px;height:32px'
     opener.addEventListener('click', () => openerClicks++)
     document.body.append(opener)
@@ -113,10 +113,10 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
   }
 
   async function mount(opts: HarnessOptions = {}) {
-    const probe = `fcp-${++probes}`
+    const probe = `fcs-${++probes}`
     const position = opts.position ?? opts.props?.position ?? 'center'
     const host = document.createElement('div')
-    host.setAttribute('data-fcp-host', probe)
+    host.setAttribute('data-fcs-host', probe)
     document.body.append(host)
 
     const slotData: Partial<Record<SlotName, SlotData>> = {}
@@ -126,7 +126,7 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
       renders[name]++
       const nodes = markFixtures(render(data))
       return name === 'content'
-        ? [...markFixtures(el('span', { 'data-fcp-probe': probe, hidden: true })), ...nodes]
+        ? [...markFixtures(el('span', { 'data-fcs-probe': probe, hidden: true })), ...nodes]
         : nodes
     }
     const supplied: Slots = { content: defaultContent, ...opts.slots }
@@ -152,7 +152,7 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
     const closeComplete = vi.fn(() => given.onCloseComplete?.())
     const closeStart = given.onCloseStart ? vi.fn(given.onCloseStart) : undefined
 
-    const props: ProtocolProps = {
+    const props: SpecProps = {
       open: true,
       ...given,
       position,
@@ -176,9 +176,9 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
     watchSubmits()
     const api = mounted
 
-    // ── Locators: only DOM the protocol defines ──────────────────────
+    // ── Locators: only DOM the specification defines ──────────────────────
     const maybeForm = (): HTMLFormElement | null =>
-      document.querySelector(`[data-fcp-probe="${probe}"]`)?.closest('form') ?? null
+      document.querySelector(`[data-fcs-probe="${probe}"]`)?.closest('form') ?? null
 
     function form(): HTMLFormElement {
       const found = maybeForm()
@@ -203,7 +203,7 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
     /** Buttons the implementation rendered, found by accessible name. */
     const buttons = (label: string): HTMLButtonElement[] =>
       [...scope().querySelectorAll<HTMLButtonElement>('button, input[type="submit"], input[type="button"]')]
-        .filter((button) => !button.closest('[data-fcp-fixture]') && accessibleName(button) === label)
+        .filter((button) => !button.closest('[data-fcs-fixture]') && accessibleName(button) === label)
 
     function button(label: string): HTMLButtonElement {
       const found = buttons(label)
@@ -212,7 +212,7 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
     }
 
     function fixture<T extends Element = HTMLElement>(id: string): T {
-      const found = document.querySelector<T>(`[data-fcp-id="${id}"]`)
+      const found = document.querySelector<T>(`[data-fcs-id="${id}"]`)
       if (!found) throw new Error(`Fixture "${id}" is not rendered`)
       return found
     }
@@ -245,7 +245,7 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
       nativeSubmits,
       unmount,
 
-      update: (changes: Partial<ProtocolProps>) => api.update(changes),
+      update: (changes: Partial<SpecProps>) => api.update(changes),
       state: () => api.state(),
       actions: api.actions,
       flush: () => api.flush(),

@@ -2,7 +2,7 @@
 
 ### Update the Submit Handler (Breaking Change)
 
-A native `<form>` passes its submit handler an event. `onSubmit` instead receives the form values as a data object (protocol §6, Submit Data), so existing handlers need to be rewritten. The container cancels the native submission itself, so remove `event.preventDefault()`. A handler left unchanged throws when it calls that method, and the container reports a submission error.
+A native `<form>` passes its submit handler an event. `onSubmit` instead receives the form values as a data object (spec §6, Submit Data), so existing handlers need to be rewritten. The container cancels the native submission itself, so remove `event.preventDefault()`. A handler left unchanged throws when it calls that method, and the container reports a submission error.
 
 ```typescript
 // Before: receives the submit event

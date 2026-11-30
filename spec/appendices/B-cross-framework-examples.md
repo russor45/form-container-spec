@@ -1,6 +1,6 @@
 ## Appendix B: Implementation Examples
 
-These examples use an illustrative React-style API, in which slots are props and slot data is passed to render functions. The protocol does not prescribe this API (protocol §11).
+These examples use an illustrative React-style API, in which slots are props and slot data is passed to render functions. The specification does not prescribe this API (spec §11).
 
 ### Settings Form
 
@@ -81,7 +81,7 @@ With `preventCloseWhenDirty`, close requests are rejected while there are unsave
 
 ### Filter Drawer
 
-`handleClearFilters` changes the values through the implementation's API, or dispatches an `input` event afterwards, so that dirty tracking observes the change (protocol §8, Dirty Tracking).
+`handleClearFilters` changes the values through the implementation's API, or dispatches an `input` event afterwards, so that dirty tracking observes the change (spec §8, Dirty Tracking).
 
 ```tsx
 <FormContainer
@@ -118,7 +118,7 @@ With `preventCloseWhenDirty`, close requests are rejected while there are unsave
 
 ### Inline Edit Form (Default Header/Footer, Dedicated Content Component)
 
-To ask the user before discarding changes, use `onCloseStart` without `preventCloseWhenDirty`. A dirty form with `preventCloseWhenDirty` rejects the request before `onCloseStart` is called. Here, `containerRef` is the way this illustrative API exposes state to the consumer (protocol §7).
+To ask the user before discarding changes, use `onCloseStart` without `preventCloseWhenDirty`. A dirty form with `preventCloseWhenDirty` rejects the request before `onCloseStart` is called. Here, `containerRef` is the way this illustrative API exposes state to the consumer (spec §7).
 
 ```tsx
 <FormContainer

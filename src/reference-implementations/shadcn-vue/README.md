@@ -1,11 +1,11 @@
-# Form Container Protocol — shadcn-vue reference implementation
+# Form Container Specification — shadcn-vue reference implementation
 
-A Vue 3 `FormContainer` that implements [Form Container Protocol](../../../spec/protocol.md) v0.2.0 on [reka-ui](https://reka-ui.com) with shadcn-vue styling. One `position` property renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
+A Vue 3 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.2.0 on [reka-ui](https://reka-ui.com) with shadcn-vue styling. One `position` property renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
 
 - [CONFORMANCE.md](CONFORMANCE.md) maps every implementation requirement to a test and lists the deviations.
 - `playground/` demonstrates every position and option.
 
-**Who this is for:** application developers who want to install the component, and library authors who want to see how the protocol can be implemented. Application developers can start at [Install](#install) and see the [consumer example](../../consumers/shadcn-vue). Library authors can start at [CONFORMANCE.md](CONFORMANCE.md). See [reference implementations](../README.md) for how the two roles differ.
+**Who this is for:** application developers who want to install the component, and library authors who want to see how the specification can be implemented. Application developers can start at [Install](#install) and see the [consumer example](../../consumers/shadcn-vue). Library authors can start at [CONFORMANCE.md](CONFORMANCE.md). See [reference implementations](../README.md) for how the two roles differ.
 
 ## Install
 

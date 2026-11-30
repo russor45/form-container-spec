@@ -37,7 +37,7 @@ export function getAutofocusTarget(container: Element): HTMLElement | null {
   return Array.from(container.querySelectorAll<HTMLElement>('[autofocus]')).find(isFocusable) ?? null
 }
 
-/** Protocol §8.1, Accessibility: `autofocus`, else the first focusable content, else the container. */
+/** Spec §8.1, Accessibility: `autofocus`, else the first focusable content, else the container. */
 export function getInitialFocusTarget(container: HTMLElement, contentRegion: Element | null): HTMLElement {
   return getAutofocusTarget(container) ?? (contentRegion && getTabbable(contentRegion)[0]) ?? container
 }

@@ -9,7 +9,7 @@
 
 **Implementation Guidance:**
 
-- The container's `aria-labelledby` references `titleId`. A consumer-supplied `header` slot receives `titleId` and MUST put it on its title heading (protocol §8.1, Header Region).
+- The container's `aria-labelledby` references `titleId`. A consumer-supplied `header` slot receives `titleId` and MUST put it on its title heading (spec §8.1, Header Region).
 - For `notifications`, use `aria-live="polite"` for non-critical updates and `aria-live="assertive"` for errors.
 - Inline forms should avoid modal semantics entirely to preserve natural document flow.
-- Dialog semantics may be implicit, from a native `<dialog>`, or explicit, with ARIA attributes (protocol §10, Dialog Semantics).
+- Dialog semantics may be implicit, from a native `<dialog>`, or explicit, with ARIA attributes (spec §10, Dialog Semantics).

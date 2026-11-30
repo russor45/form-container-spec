@@ -35,7 +35,7 @@ function required<T>(value: T | undefined, consumer: string): T {
   return value
 }
 
-/** Reactive state, ids and actions of the nearest `FormContainer` (protocol §7, §11). */
+/** Reactive state, ids and actions of the nearest `FormContainer` (spec §7, §11). */
 export function useFormContainerContext(): Readonly<FormContainerSlotProps> {
   return required(inject(contextKey, undefined), 'useFormContainerContext()')
 }

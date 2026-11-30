@@ -1,17 +1,17 @@
-# 🛠️ Contributing to the Form Container Protocol
+# 🛠️ Contributing to the Form Container Specification
 
-Welcome! We're thrilled you're interested in contributing to the Form Container Protocol — a framework-agnostic, accessible, and agentic contract for form containers. This project aims to unify modal, side-panel, and inline form patterns across ecosystems. Whether you're here to refine the spec, improve reference implementations, or enhance documentation, your input is valued.
+Welcome! We're thrilled you're interested in contributing to the Form Container Specification — a framework-agnostic, accessible, and LLM-friendly contract for form containers on the web. This project aims to unify modal, side-panel, and inline form patterns across web frameworks. Whether you're here to refine the spec, improve reference implementations, or enhance documentation, your input is valued.
 
 ---
 
 ## 📦 Repository Structure
 
 - `README.md` — Overview and goals
-- `spec/` — Protocol definitions and appendices
+- `spec/` — The specification and its appendices
 - `docs/` — Extended documentation, mental models, migration guides
-- `docs/HISTORY.md` — Versioned evolution of the protocol
+- `docs/HISTORY.md` — Versioned evolution of the specification
 - `src/examples/` — Reference implementations (e.g., ShadCN Vue)
-- `tests/` — Protocol compliance tests
+- `tests/` — Specification compliance tests
 
 ---
 
@@ -47,7 +47,7 @@ Use semantic branch naming:
 Use conventional commits:
 
 ```bash
-git commit -m "feat(protocol): add slot contract for trigger responder"
+git commit -m "feat(spec): add slot contract for trigger responder"
 ```
 
 ### 5. Push & Open a PR
@@ -81,7 +81,7 @@ Before submitting a PR:
 - 🧪 Accessibility testing and WCAG alignment
 - 🧱 Reference implementations (Vue, React, Svelte)
 - 📚 Documentation, mental models, migration guides
-- 🧩 Agentic orchestration patterns and LLM-friendly contracts
+- 🧩 LLM-friendliness: documentation for LLMs, and evaluations of forms that LLMs generate with and without the specification
 
 ---
 

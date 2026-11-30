@@ -20,7 +20,7 @@ function toResult(error: unknown): SubmitResult {
 }
 
 /**
- * Turns server work into an `onSubmit` result that always settles (protocol §8) and carries
+ * Turns server work into an `onSubmit` result that always settles (spec §8) and carries
  * specific messages (§6). A timeout does not cancel the work.
  */
 export async function settle(

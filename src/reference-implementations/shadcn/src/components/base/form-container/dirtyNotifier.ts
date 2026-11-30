@@ -7,7 +7,7 @@ export interface DirtyNotifier {
   cancel(): void
 }
 
-/** `onDirtyChange` timing and de-duplication (protocol §8, Dirty Tracking). */
+/** `onDirtyChange` timing and de-duplication (spec §8, Dirty Tracking). */
 export function createDirtyNotifier(
   notify: (isDirty: boolean) => void,
   debounceMs: () => number,

@@ -1,5 +1,5 @@
 /** Dirty tracking and onDirtyChange (§7, §8, §9). Real timers throughout. */
-import type { ProtocolProps, SubmitResult } from '../adapter.js'
+import type { SpecProps, SubmitResult } from '../adapter.js'
 import type { Context, Harness } from '../context.js'
 import { deferred, settle, sleep } from '../dom.js'
 import { content, field, fixtureButton } from '../fixtures.js'
@@ -10,7 +10,7 @@ const DEBOUNCE = 50
 export function dirty(ctx: Context): void {
   const { req, expect, vi, userEvent, wait } = ctx
 
-  const open = (props: Partial<ProtocolProps> = {}) =>
+  const open = (props: Partial<SpecProps> = {}) =>
     ctx.open({ props: { debounceMs: DEBOUNCE, closeOnSuccess: false, ...props } })
 
   const notified = (h: Harness, ...values: boolean[]) =>
@@ -19,7 +19,7 @@ export function dirty(ctx: Context): void {
   const fire = (element: Element, type: 'input' | 'change'): void =>
     void element.dispatchEvent(new Event(type, { bubbles: true }))
 
-  req('FCP-8-dirty-baseline', 'MUST', async () => {
+  req('FCS-8-dirty-baseline', 'MUST', async () => {
     const h = await open()
     expect(h.state().isDirty).toBe(false)
     fire(h.control('name'), 'input')
@@ -27,7 +27,7 @@ export function dirty(ctx: Context): void {
   })
 
   for (const type of ['input', 'change'] as const) {
-    req('FCP-8-dirty-sync', 'MUST', type, async () => {
+    req('FCS-8-dirty-sync', 'MUST', type, async () => {
       const h = await open()
       h.control('name').value = 'Grace'
       fire(h.control('name'), type)
@@ -35,20 +35,20 @@ export function dirty(ctx: Context): void {
     })
   }
 
-  req('FCP-9-debounce-not-isdirty', 'MUST', async () => {
+  req('FCS-9-debounce-not-isdirty', 'MUST', async () => {
     const h = await open({ debounceMs: 5000 })
     h.type('name', 'Grace')
     expect(h.state().isDirty).toBe(true)
   })
 
-  req('FCP-8-dirty-by-value', 'MUST', 'reverting a text value', async () => {
+  req('FCS-8-dirty-by-value', 'MUST', 'reverting a text value', async () => {
     const h = await open()
     h.type('name', 'Grace')
     h.type('name', 'Ada')
     expect(h.state().isDirty).toBe(false)
   })
 
-  req('FCP-8-dirty-by-value', 'MUST', 'order of entries with one name', async () => {
+  req('FCS-8-dirty-by-value', 'MUST', 'order of entries with one name', async () => {
     const h = await ctx.open({
       slots: { content: content(field('First', 'tag', { value: 'a' }), field('Second', 'tag', { value: 'b' })) },
     })
@@ -71,7 +71,7 @@ export function dirty(ctx: Context): void {
     fire(input, 'change')
   }
 
-  req('FCP-8-dirty-by-value', 'MUST', 'files by name, size, type and time', async () => {
+  req('FCS-8-dirty-by-value', 'MUST', 'files by name, size, type and time', async () => {
     const h = await ctx.open({ slots: { content: fileField } })
     select(h, 'a.txt', 1000)
     expect(h.state().isDirty).toBe(true)
@@ -87,7 +87,7 @@ export function dirty(ctx: Context): void {
     expect(h.state().isDirty, 'another name').toBe(true)
   })
 
-  req('FCP-8-dirty-by-value', 'MUST', 'an emptied file input is clean', async () => {
+  req('FCS-8-dirty-by-value', 'MUST', 'an emptied file input is clean', async () => {
     const h = await ctx.open({ slots: { content: fileField } })
     await userEvent.upload(h.control('doc'), new File(['x'], 'x.txt', { type: 'text/plain' }))
     expect(h.state().isDirty).toBe(true)
@@ -98,7 +98,7 @@ export function dirty(ctx: Context): void {
 
   const resettable = content(field('Name', 'name', { value: 'Ada' }), fixtureButton('reset', undefined, { type: 'reset' }))
 
-  req('FCP-8-dirty-reset', 'MUST', 'a reset button', async () => {
+  req('FCS-8-dirty-reset', 'MUST', 'a reset button', async () => {
     const h = await ctx.open({ slots: { content: resettable } })
     h.type('name', 'Grace')
     await userEvent.click(h.fixture('reset'))
@@ -107,7 +107,7 @@ export function dirty(ctx: Context): void {
     expect(h.state().isDirty).toBe(false)
   })
 
-  req('FCP-8-dirty-reset', 'MUST', 'a cancelled reset', async () => {
+  req('FCS-8-dirty-reset', 'MUST', 'a cancelled reset', async () => {
     const h = await ctx.open({ slots: { content: resettable } })
     h.form().addEventListener('reset', (event) => event.preventDefault())
     h.type('name', 'Grace')
@@ -118,7 +118,7 @@ export function dirty(ctx: Context): void {
   })
 
   // ── onDirtyChange ──────────────────────────────────────────────────
-  req('FCP-8-dirty-debounce', 'MUST', 'one call once isDirty has held for debounceMs', async () => {
+  req('FCS-8-dirty-debounce', 'MUST', 'one call once isDirty has held for debounceMs', async () => {
     const h = await open()
     const changed = performance.now()
     h.type('name', 'G')
@@ -133,7 +133,7 @@ export function dirty(ctx: Context): void {
     expect(h.dirtyChange).toHaveBeenCalledTimes(1)
   })
 
-  req('FCP-8-dirty-debounce', 'MUST', 'a change of isDirty restarts the wait', async () => {
+  req('FCS-8-dirty-debounce', 'MUST', 'a change of isDirty restarts the wait', async () => {
     const h = await open({ debounceMs: 100 })
     h.type('name', 'Grace')
     await sleep(60)
@@ -144,7 +144,7 @@ export function dirty(ctx: Context): void {
     expect(h.dirtyLog[0]!.at - changed).toBeGreaterThanOrEqual(99)
   })
 
-  req('FCP-8-dirty-debounce', 'MUST', 'no call when reverted in time', async () => {
+  req('FCS-8-dirty-debounce', 'MUST', 'no call when reverted in time', async () => {
     const h = await open()
     h.type('name', 'Grace')
     h.type('name', 'Ada')
@@ -152,7 +152,7 @@ export function dirty(ctx: Context): void {
     expect(h.dirtyChange).not.toHaveBeenCalled()
   })
 
-  req('FCP-8-dirty-debounce', 'MUST', 'never the same value twice', async () => {
+  req('FCS-8-dirty-debounce', 'MUST', 'never the same value twice', async () => {
     const h = await open()
     h.type('name', 'Grace')
     await notified(h, true)
@@ -163,14 +163,14 @@ export function dirty(ctx: Context): void {
     await notified(h, true, false)
   })
 
-  req('FCP-8-dirty-debounce', 'MUST', 'no call while clean', async () => {
+  req('FCS-8-dirty-debounce', 'MUST', 'no call while clean', async () => {
     const h = await open()
     h.type('name', 'Ada')
     await sleep(DEBOUNCE * 4)
     expect(h.dirtyChange).not.toHaveBeenCalled()
   })
 
-  req('FCP-4-default-debounce', 'MUST', async () => {
+  req('FCS-4-default-debounce', 'MUST', async () => {
     const h = await ctx.open()
     const start = performance.now()
     h.type('name', 'Grace')
@@ -183,7 +183,7 @@ export function dirty(ctx: Context): void {
   })
 
   // ── Recapturing the baseline ───────────────────────────────────────
-  req('FCP-8-recapture-notifies', 'MUST', 'reports false at once after success', async () => {
+  req('FCS-8-recapture-notifies', 'MUST', 'reports false at once after success', async () => {
     const submission = deferred<SubmitResult>()
     const h = await open({ onSubmit: () => submission.promise, debounceMs: 200 })
     h.type('name', 'Grace')
@@ -196,7 +196,7 @@ export function dirty(ctx: Context): void {
     expect(h.dirtyLog[1]!.at - settledAt, 'without waiting for debounceMs').toBeLessThan(100)
   })
 
-  req('FCP-8-recapture-notifies', 'MUST', 'success cancels a pending call', async () => {
+  req('FCS-8-recapture-notifies', 'MUST', 'success cancels a pending call', async () => {
     const h = await open({ onSubmit: () => ({ status: 'success' }) })
     h.type('name', 'Grace')
     h.form().requestSubmit()
@@ -205,7 +205,7 @@ export function dirty(ctx: Context): void {
     expect(h.dirtyChange).not.toHaveBeenCalled()
   })
 
-  req('FCP-8-recapture-notifies', 'MUST', 'resetDirtyBaseline cancels a pending call', async () => {
+  req('FCS-8-recapture-notifies', 'MUST', 'resetDirtyBaseline cancels a pending call', async () => {
     const h = await open()
     h.type('name', 'Grace')
     h.actions.resetDirtyBaseline()
@@ -213,7 +213,7 @@ export function dirty(ctx: Context): void {
     expect(h.dirtyChange).not.toHaveBeenCalled()
   })
 
-  req('FCP-8-closing-cancels-notify', 'MUST', async () => {
+  req('FCS-8-closing-cancels-notify', 'MUST', async () => {
     const h = await open()
     h.type('name', 'Grace')
     await h.update({ open: false })
@@ -228,7 +228,7 @@ export function dirty(ctx: Context): void {
     await settle()
   }
 
-  req('FCP-8-reset-baseline', 'MUST', 'in idle', async () => {
+  req('FCS-8-reset-baseline', 'MUST', 'in idle', async () => {
     const h = await open()
     h.type('name', 'Grace')
     await reset(h)
@@ -237,7 +237,7 @@ export function dirty(ctx: Context): void {
     expect(h.state().isDirty, 'the old initial value now differs').toBe(true)
   })
 
-  req('FCP-8-reset-baseline', 'MUST', 'while confirming a close', async () => {
+  req('FCS-8-reset-baseline', 'MUST', 'while confirming a close', async () => {
     const answer = deferred<boolean>()
     const h = await open({ onCloseStart: () => answer.promise })
     h.type('name', 'Grace')
@@ -247,7 +247,7 @@ export function dirty(ctx: Context): void {
     expect(h.state().isDirty).toBe(false)
   })
 
-  req('FCP-8-reset-baseline-ignored', 'MUST', 'while submitting', async () => {
+  req('FCS-8-reset-baseline-ignored', 'MUST', 'while submitting', async () => {
     const submission = deferred<SubmitResult>()
     const h = await open({ onSubmit: () => submission.promise })
     h.type('name', 'Grace')
@@ -259,7 +259,7 @@ export function dirty(ctx: Context): void {
     expect(h.state().isDirty).toBe(true)
   })
 
-  req('FCP-8-reset-baseline-ignored', 'MUST', 'once closed', async () => {
+  req('FCS-8-reset-baseline-ignored', 'MUST', 'once closed', async () => {
     const h = await open()
     h.type('name', 'Grace')
     await h.update({ open: false })
@@ -271,7 +271,7 @@ export function dirty(ctx: Context): void {
   })
 
   /** A field whose default value the consumer replaces after opening, as when values load. */
-  async function loadable(props: Partial<ProtocolProps> = {}) {
+  async function loadable(props: Partial<SpecProps> = {}) {
     const source = { value: 'Ada' }
     const h = await ctx.open({
       props: { debounceMs: DEBOUNCE, closeOnSuccess: false, ...props },
@@ -292,14 +292,14 @@ export function dirty(ctx: Context): void {
     return { h, load, expectCleanWithLoadedValue }
   }
 
-  req('FCP-8-reset-includes-pending', 'MUST', async () => {
+  req('FCS-8-reset-includes-pending', 'MUST', async () => {
     const { h, load, expectCleanWithLoadedValue } = await loadable()
     load()
     h.actions.resetDirtyBaseline()
     await expectCleanWithLoadedValue()
   })
 
-  req('FCP-8-recapture-includes-pending', 'MUST', async () => {
+  req('FCS-8-recapture-includes-pending', 'MUST', async () => {
     let onSubmit = (): void => {}
     const { h, load, expectCleanWithLoadedValue } = await loadable({
       onSubmit: () => {

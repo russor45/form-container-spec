@@ -5,7 +5,7 @@ import { PositionedShell } from './PositionedShell'
 import type { FormContainerProps } from './types'
 import { useFormContainer } from './useFormContainer'
 
-/** A form in a modal, sheet, drawer or inline (Form Container Protocol v0.2.0). */
+/** A form in a modal, sheet, drawer or inline (Form Container Specification v0.2.0). */
 export function FormContainer(props: FormContainerProps) {
   const {
     // Everything the container reads; the rest goes to the container element.

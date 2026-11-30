@@ -1,15 +1,15 @@
 import type { HTMLAttributes } from 'vue'
 
-/** Spatial placement of the container (protocol §3). */
+/** Spatial placement of the container (spec §3). */
 export type Position = 'top' | 'bottom' | 'left' | 'right' | 'center' | 'inline'
 
-/** What caused a close request (protocol §4). */
+/** What caused a close request (spec §4). */
 export type CloseReason = 'cancel' | 'escape' | 'outside' | 'close-button' | 'success'
 
 /** The reasons of a close request: every reason except `success`. */
 export type CloseRequestReason = Exclude<CloseReason, 'success'>
 
-/** The reasons accepted by the `requestClose` action (protocol §7). */
+/** The reasons accepted by the `requestClose` action (spec §7). */
 export type ActionCloseReason = 'cancel' | 'close-button'
 
 export type FooterPlacement = 'insideForm' | 'outsideForm'
@@ -23,7 +23,7 @@ export interface ErrorDetails {
   global?: string[]
 }
 
-/** The outcome of a submission (protocol §6). */
+/** The outcome of a submission (spec §6). */
 export type SubmitResult =
   | { status: 'success'; data?: unknown }
   | { status: 'error'; errors: ErrorDetails; retry?: () => void }
@@ -31,7 +31,7 @@ export type SubmitResult =
 
 export type FormValue = FormDataEntryValue | FormDataEntryValue[]
 
-/** Submit data: one key per entry name; an array when a name has two or more entries (protocol §6). */
+/** Submit data: one key per entry name; an array when a name has two or more entries (spec §6). */
 export type FormValues = Record<string, FormValue>
 
 export type SubmitHandler = (data: FormValues) => void | SubmitResult | Promise<void | SubmitResult>
@@ -77,7 +77,7 @@ export interface FormContainerProps {
   contentClass?: HTMLAttributes['class']
 }
 
-/** Data passed to every slot and available through `useFormContainerContext()` (protocol §11). */
+/** Data passed to every slot and available through `useFormContainerContext()` (spec §11). */
 export interface FormContainerSlotProps {
   formId: string
   titleId: string

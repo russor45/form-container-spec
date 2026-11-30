@@ -3,7 +3,7 @@ import { getTabbable } from './focus.js'
 
 /**
  * Gives a region `tabindex="0"` while it scrolls and has nothing focusable inside,
- * so keyboard users can scroll it (protocol §8.1).
+ * so keyboard users can scroll it (spec §8.1).
  */
 export function useScrollableTabStop(region: Readonly<Ref<HTMLElement | null>>): void {
   let resize: ResizeObserver | undefined

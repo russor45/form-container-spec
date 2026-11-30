@@ -10,7 +10,7 @@ const NAMES: SlotName[] = ['header', 'content', 'footer', 'notifications']
 /** All four slots, each showing the state it receives and offering both actions. */
 function reporting(): Slots {
   const report = (name: SlotName, data: SlotData): NodeSpec[] => [
-    el('span', { 'data-fcp-id': `${name}-state` },
+    el('span', { 'data-fcs-id': `${name}-state` },
       `dirty:${data.isDirty} busy:${data.isSubmitting} result:${data.submitResult?.status ?? 'none'}`),
     fixtureButton(`${name}-reset`, () => data.resetDirtyBaseline()),
     fixtureButton(`${name}-close`, () => data.requestClose('close-button')),
@@ -21,7 +21,7 @@ function reporting(): Slots {
     notifications: (data) => report('notifications', data),
     footer: (data) => [
       ...report('footer', data),
-      el('button', { type: 'submit', form: data.formId ?? '', 'data-fcp-id': 'footer-submit' }, 'Send'),
+      el('button', { type: 'submit', form: data.formId ?? '', 'data-fcs-id': 'footer-submit' }, 'Send'),
     ],
   }
 }
@@ -30,13 +30,13 @@ export function slots(ctx: Context): void {
   const { req, expect, vi, userEvent, adapter, wait } = ctx
   const { defaultLabels } = adapter.capabilities
 
-  req('FCP-11-content-slot', 'MUST', async () => {
+  req('FCS-11-content-slot', 'MUST', async () => {
     const h = await ctx.open({ slots: reporting() })
     expect(h.form().contains(h.fixture('content-state'))).toBe(true)
   })
 
   for (const position of ['center', 'inline'] as const) {
-    req('FCP-11-optional-slots', 'MUST', position, async () => {
+    req('FCS-11-optional-slots', 'MUST', position, async () => {
       const h = await ctx.open({ position, slots: reporting() })
       const form = h.form()
       expect(precedes(h.fixture('header-state'), form), 'the header slot precedes the form').toBe(true)
@@ -48,7 +48,7 @@ export function slots(ctx: Context): void {
     })
   }
 
-  req('FCP-11-optional-slots', 'MUST', 'custom notifications replace the default messages', async () => {
+  req('FCS-11-optional-slots', 'MUST', 'custom notifications replace the default messages', async () => {
     const result: SubmitResult = { status: 'blocked', reason: 'Quota exceeded' }
     const received: Array<SubmitResult | null> = []
     const h = await ctx.open({
@@ -56,7 +56,7 @@ export function slots(ctx: Context): void {
       slots: {
         notifications: (data) => {
           received.push(data.submitResult)
-          return el('p', { 'data-fcp-id': 'custom' }, data.submitResult ? 'Custom message' : '')
+          return el('p', { 'data-fcs-id': 'custom' }, data.submitResult ? 'Custom message' : '')
         },
       },
     })
@@ -68,7 +68,7 @@ export function slots(ctx: Context): void {
   })
 
   for (const footerPlacement of ['insideForm', 'outsideForm'] as const) {
-    req('FCP-11-footer-form-id', 'MUST', footerPlacement, async () => {
+    req('FCS-11-footer-form-id', 'MUST', footerPlacement, async () => {
       const h = await ctx.open({ props: { footerPlacement, closeOnSuccess: false }, slots: reporting() })
       expect(h.slot('footer').formId).toBe(h.form().id)
       expect(h.form().contains(h.fixture('footer-submit'))).toBe(footerPlacement === 'insideForm')
@@ -77,14 +77,14 @@ export function slots(ctx: Context): void {
     })
   }
 
-  req('FCP-11-header-title-id', 'MUST', async () => {
+  req('FCS-11-header-title-id', 'MUST', async () => {
     const h = await ctx.open({ slots: reporting() })
     expect(h.slot('header').titleId).toBeTruthy()
     expect(h.container().getAttribute('aria-labelledby')).toBe(h.slot('header').titleId)
   })
 
   for (const name of NAMES) {
-    req('FCP-11-common-data', 'MUST', name, async () => {
+    req('FCS-11-common-data', 'MUST', name, async () => {
       const h = await ctx.open({ slots: reporting() })
       const data = h.slot(name)
       expect(data.isDirty).toBe(false)
@@ -94,7 +94,7 @@ export function slots(ctx: Context): void {
       expect(typeof data.requestClose).toBe('function')
     })
 
-    req('FCP-7-state-in-slots', 'MUST', name, async () => {
+    req('FCS-7-state-in-slots', 'MUST', name, async () => {
       const submission = deferred<SubmitResult>()
       const h = await ctx.open({ props: { onSubmit: () => submission.promise }, slots: reporting() })
       const shows = (text: string) => vi.waitFor(async () => {
@@ -110,7 +110,7 @@ export function slots(ctx: Context): void {
       await shows('dirty:true busy:false result:error')
     })
 
-    req('FCP-7-actions-slots', 'MUST', name, async () => {
+    req('FCS-7-actions-slots', 'MUST', name, async () => {
       const h = await ctx.open({ slots: reporting() })
       h.type('name', 'Grace')
       await h.flush()
@@ -123,7 +123,7 @@ export function slots(ctx: Context): void {
     })
   }
 
-  req('FCP-7-request-close-guarded', 'MUST', 'from slot content', async () => {
+  req('FCS-7-request-close-guarded', 'MUST', 'from slot content', async () => {
     const h = await ctx.open({
       props: { preventCloseWhenDirty: true },
       slots: { footer: (data) => fixtureButton('cancel', () => data.requestClose('cancel')) },
@@ -135,7 +135,7 @@ export function slots(ctx: Context): void {
     expect(h.openChange).not.toHaveBeenCalled()
   })
 
-  req('FCP-4-default-footer-placement', 'MUST', async () => {
+  req('FCS-4-default-footer-placement', 'MUST', async () => {
     const h = await ctx.open()
     expect(h.form().contains(h.submitButton())).toBe(true)
     expect(h.form().contains(h.cancelButton())).toBe(true)

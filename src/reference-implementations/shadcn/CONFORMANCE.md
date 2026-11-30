@@ -1,6 +1,6 @@
 # Conformance
 
-Statement of conformance to [Form Container Protocol](../../../spec/protocol.md) **v0.2.0** for the implementation class (§1.2). Requirements addressed to consumers are not listed.
+Statement of conformance to [Form Container Specification](../../../spec/specification.md) **v0.2.0** for the implementation class (§1.2). Requirements addressed to consumers are not listed.
 
 ## Automated requirements
 
@@ -19,15 +19,15 @@ The edge positions are overlays, so the tests for non-blocking rendering are ski
 
 | ID | Requirement | Attestation |
 | --- | --- | --- |
-| `FCP-4-default-lazy` | `lazy` defaults to `false`, so content loads when the component mounts | **Deviation**, see below. |
-| `FCP-5-mixed-warning` | Mixed positions warn during development | `component/attestation.test.tsx` — "§5 warns when %s is mixed with a mobilePosition of %s" |
-| `FCP-6-library-same-source` | A form library source is also used for dirty tracking | Does not apply: no form library is integrated. Submit data and dirty tracking both read `new FormData(form)`. |
-| `FCP-7-standard-patterns` | State is exposed through the framework's standard patterns | A `ref` handle, render-prop slots and a context hook: `component/api.test.tsx` — "shows live state straight after a synchronous input event", "passes state, ids and actions to every render prop and updates them", "gives nested components the live state and the actions" |
-| `FCP-8-library-api-changes` | Changes through an implementation or form library API are observed | The component has no API that changes values, and no form library. Radix form controls, which change values without typing, are observed: `component/controlled.test.tsx` — "tracks a Radix checkbox, whose hidden input reports only a click" |
-| `FCP-8-recapture-skipped` | A deferred capture is skipped once the container has moved on | `unit/machine.test.ts` — "skips the deferred capture and success call when %s first" |
-| `FCP-8.1-non-landmark-elements` | Regions are rendered as non-landmark elements | `component/attestation.test.tsx` — "§8.1 renders the regions of a %s container as plain div elements" |
-| `FCP-10-inline-practices` | Inline containers follow form accessibility practices | The inline `<form>` is named by its heading and described by its description, renders on the server, never traps or takes focus (apart from `autoFocus`): `unit/ssr.test.tsx` — "renders an open inline container, labelled, without browser globals"; `component/controlled.test.tsx` — "honours autoFocus in an inline container" |
-| `FCP-10.1-framework-conventions` | The implementation follows framework conventions | Controlled `open` with `onOpenChange`, `ref` as a prop, render props, a context hook, `useSyncExternalStore`, server rendering and StrictMode safety: `component/strict.test.tsx` — "%s runs open → dirty → submit → success close → reopen once each", "leaks no id claims across mounts"; `component/ids.test.tsx` |
+| `FCS-4-default-lazy` | `lazy` defaults to `false`, so content loads when the component mounts | **Deviation**, see below. |
+| `FCS-5-mixed-warning` | Mixed positions warn during development | `component/attestation.test.tsx` — "§5 warns when %s is mixed with a mobilePosition of %s" |
+| `FCS-6-library-same-source` | A form library source is also used for dirty tracking | Does not apply: no form library is integrated. Submit data and dirty tracking both read `new FormData(form)`. |
+| `FCS-7-standard-patterns` | State is exposed through the framework's standard patterns | A `ref` handle, render-prop slots and a context hook: `component/api.test.tsx` — "shows live state straight after a synchronous input event", "passes state, ids and actions to every render prop and updates them", "gives nested components the live state and the actions" |
+| `FCS-8-library-api-changes` | Changes through an implementation or form library API are observed | The component has no API that changes values, and no form library. Radix form controls, which change values without typing, are observed: `component/controlled.test.tsx` — "tracks a Radix checkbox, whose hidden input reports only a click" |
+| `FCS-8-recapture-skipped` | A deferred capture is skipped once the container has moved on | `unit/machine.test.ts` — "skips the deferred capture and success call when %s first" |
+| `FCS-8.1-non-landmark-elements` | Regions are rendered as non-landmark elements | `component/attestation.test.tsx` — "§8.1 renders the regions of a %s container as plain div elements" |
+| `FCS-10-inline-practices` | Inline containers follow form accessibility practices | The inline `<form>` is named by its heading and described by its description, renders on the server, never traps or takes focus (apart from `autoFocus`): `unit/ssr.test.tsx` — "renders an open inline container, labelled, without browser globals"; `component/controlled.test.tsx` — "honours autoFocus in an inline container" |
+| `FCS-10.1-framework-conventions` | The implementation follows framework conventions | Controlled `open` with `onOpenChange`, `ref` as a prop, render props, a context hook, `useSyncExternalStore`, server rendering and StrictMode safety: `component/strict.test.tsx` — "%s runs open → dirty → submit → success close → reopen once each", "leaks no id claims across mounts"; `component/ids.test.tsx` |
 
 ## Deviations
 

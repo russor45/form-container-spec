@@ -6,7 +6,7 @@ export function isPosition(value: unknown): value is Position {
   return (POSITIONS as readonly unknown[]).includes(value)
 }
 
-/** Protocol §5, Default Mobile Mappings. */
+/** Spec §5, Default Mobile Mappings. */
 export const DEFAULT_MOBILE_MAP: Readonly<Record<Position, Position>> = {
   left: 'bottom',
   right: 'bottom',

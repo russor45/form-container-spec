@@ -1,12 +1,12 @@
-#  Form Container Protocol
+#  Form Container Specification
 
-A framework-agnostic protocol for orchestrating accessible, agentic form containers across modal, inline, and side-panel contexts. Designed to unify interaction boundaries, reduce cognitive overhead, and enable LLM-friendly automation.
+A framework-agnostic web specification for accessible form containers across modal, inline, and side-panel contexts. Designed to unify interaction boundaries, reduce cognitive overhead, and give developers and LLMs a component whose behavior is already built and tested.
 
 ---
 
 ## 🚧 Draft Spec - Feedback Welcome
 
-This branch contains a **draft of the Form Container Protocol spec**.  
+This branch contains a **draft of the Form Container Specification**.  
 We're actively seeking feedback from framework authors, accessibility experts, and UI architects.  
 Please share thoughts via [GitHub Issues](https://github.com/russor45/form-container-protocol/issues) or [Discussions](https://github.com/russor45/form-container-protocol/discussions).
 
@@ -16,17 +16,17 @@ Please share thoughts via [GitHub Issues](https://github.com/russor45/form-conta
 
 ## 🚀 Purpose
 
-This protocol formalizes the behavioral contract for form containers—how they open, submit, close, and communicate state—without prescribing implementation details. It empowers design systems to remain flexible while ensuring consistency, accessibility, and composability.
+This specification formalizes the behavioral contract for form containers—how they open, submit, close, and communicate state—without prescribing implementation details. It empowers design systems to remain flexible while ensuring consistency, accessibility, and composability.
 
 ---
 
 ## 📐 Core Principles
 
-- Protocol over pattern: Abstracts common form behaviors into a reproducible contract.
+- Contract over pattern: Abstracts common form behaviors into a reproducible, testable contract.
 - Accessibility-first: Aligns with ARIA roles and WCAG standards.
 - Slot-aware: Supports declarative slot contracts for header, body, footer, and affordances.
-- Agentic orchestration: Enables automation and LLM integration via predictable state flows.
-- Framework-neutral: The contract is not tied to any UI framework. Reference implementations are provided for shadcn-vue and for shadcn (React).
+- LLM-friendly: An LLM that generates a form uses a component whose lifecycle, accessibility and submission behavior are already specified and tested, so it does not have to build that behavior, or forget to. It writes `onSubmit` and picks a `position`; close guards, stale-submission handling, focus and error announcements come with the component.
+- Framework-neutral on the web: The contract is not tied to any web UI framework. It is defined in terms of the DOM, HTML forms and ARIA, so it targets browsers, not native UI platforms. Reference implementations are provided for shadcn-vue and for shadcn (React).
 
 ---
 
@@ -37,14 +37,14 @@ This protocol formalizes the behavioral contract for form containers—how they 
 /src/conformance/                 # Conformance suite for any implementation
 /src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn)
 /src/consumers/                   # Example applications that use them
-/docs/                            # Protocol at a glance, FAQ, changelog
+/docs/                            # Specification at a glance, FAQ, changelog
 ```
 
 ---
 
 ## 📜 Specification
 
-The full protocol is defined in [spec/protocol.md](spec/protocol.md), covering:
+The full specification is in [spec/specification.md](spec/specification.md), covering:
 
 - §1–2: Purpose, conformance and scope
 - §3: Position-based containers
@@ -79,7 +79,7 @@ See appendices for migration guides, mental models, and implementation examples.
 
 ## 🧠 Mental Model
 
-Form containers are treated as orchestrators—not just wrappers. They expose a predictable interface for agents and humans alike, enabling automation, accessibility, and composability without sacrificing flexibility.
+Form containers are treated as orchestrators—not just wrappers. They expose the same predictable interface in every position and framework, so whoever writes the form, a developer or an LLM, gets consistent behavior, accessibility, and composability without sacrificing flexibility.
 
 See [Appendix F](spec/appendices/F-mental-model.md) for a deep dive.
 
@@ -87,7 +87,7 @@ See [Appendix F](spec/appendices/F-mental-model.md) for a deep dive.
 
 ## ✅ Conformance
 
-Check your implementation against the protocol with the **[conformance suite](src/conformance)**. It is framework-agnostic: you write a small adapter, and it tests the rendered DOM in a real browser.
+Check your implementation against the specification with the **[conformance suite](src/conformance)**. It is framework-agnostic: you write a small adapter, and it tests the rendered DOM in a real browser.
 
 Some requirements can't be tested automatically; the [coverage table](src/conformance/COVERAGE.md) marks them. See [Appendix E](spec/appendices/E-testing-guidelines.md) for what passing means, and [Appendix I](spec/appendices/I-compliance-checklist.md) for the manual checklist.
 
@@ -111,15 +111,15 @@ Evolution, milestones, and version rationale.
 ## 📄 License & Attribution
 
 This project is licensed under the **Apache 2.0 License** — you are free to use, modify, and distribute, but **must provide attribution** to the original author.
-When referencing this protocol, please cite:
+When referencing this specification, please cite:
 
-> Form Container Protocol — Created by Richard, 2025
+> Form Container Specification — Created by Richard, 2025
 
 
 ---
 
 ## 🧭 Learn More
 
-- [Protocol at a Glance](docs/protocol-at-a-glance.md)
+- [Specification at a Glance](docs/specification-at-a-glance.md)
 - [FAQ](docs/FAQ.md)
 - [Changelog](docs/CHANGELOG.md)

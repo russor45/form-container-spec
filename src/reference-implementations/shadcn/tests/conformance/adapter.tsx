@@ -1,10 +1,10 @@
-/** Connects the protocol conformance suite to this implementation. */
+/** Connects the conformance suite to this implementation. */
 import {
   domAttributes,
   type ActionCloseReason,
   type Adapter,
   type NodeSpec,
-  type ProtocolProps,
+  type SpecProps,
   type SlotData,
   type SlotRenderer,
 } from '@form-container-protocol/conformance'
@@ -146,7 +146,7 @@ export const adapter: Adapter = {
     const exposed = handle!
 
     return {
-      update(changes: Partial<ProtocolProps>) {
+      update(changes: Partial<SpecProps>) {
         Object.assign(props, changes)
         revision++
         flushSync(() => root.render(element()))

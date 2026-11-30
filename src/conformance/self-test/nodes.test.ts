@@ -23,8 +23,8 @@ describe('markFixtures', () => {
     expect(markFixtures([input, 'text'])).toEqual([
       {
         tag: 'label',
-        attrs: { 'data-fcp-fixture': true },
-        children: ['Name', { tag: 'input', attrs: { name: 'name', 'data-fcp-fixture': true } }],
+        attrs: { 'data-fcs-fixture': true },
+        children: ['Name', { tag: 'input', attrs: { name: 'name', 'data-fcs-fixture': true } }],
       },
       'text',
     ])

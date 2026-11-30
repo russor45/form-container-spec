@@ -5,7 +5,7 @@
 ### Core Principles
 
 #### 1. Behavioral Contract Over Visual Specification
-The protocol defines **what forms do** (lifecycle, state management, submission flow) rather than **how they look** (colors, animations, exact positioning).
+The specification defines **what forms do** (lifecycle, state management, submission flow) rather than **how they look** (colors, animations, exact positioning).
 
 #### 2. Position as Pattern Intent
 Position values communicate **interaction patterns** familiar to users:
@@ -19,4 +19,4 @@ inline → "I'm part of content flow (embedded pattern)"
 Containers SHOULD adapt their presentation based on context (viewport, platform, user preferences) while maintaining consistent form behavior.
 
 #### 4. Framework Implementation, Universal Contract
-Each framework implements the protocol using its own patterns (React hooks, Vue composables, Svelte stores) while honoring the same behavioral contract.
+Each framework implements the specification using its own patterns (React hooks, Vue composables, Svelte stores) while honoring the same behavioral contract.

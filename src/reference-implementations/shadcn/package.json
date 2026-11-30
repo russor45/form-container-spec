@@ -1,7 +1,7 @@
 {
   "name": "@form-container-protocol/shadcn",
   "version": "0.2.0",
-  "description": "Form Container Protocol v0.2.0 reference implementation for React 19, Radix and shadcn/ui",
+  "description": "Form Container Specification v0.2.0 reference implementation for React 19, Radix and shadcn/ui",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     "test:unit": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
     "test:conformance": "vitest run --project conformance",
-    "test:conformance:advisory": "node -e \"process.env.FCP_ADVISORY='1';process.exit(require('node:child_process').spawnSync('vitest run --project conformance-advisory',{shell:true,stdio:'inherit'}).status??1)\""
+    "test:conformance:advisory": "node -e \"process.env.FCS_ADVISORY='1';process.exit(require('node:child_process').spawnSync('vitest run --project conformance-advisory',{shell:true,stdio:'inherit'}).status??1)\""
   },
   "pnpm": {
     "onlyBuiltDependencies": [

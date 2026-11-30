@@ -1,6 +1,6 @@
-# Form Container Protocol — shadcn-vue consumer example
+# Form Container Specification — shadcn-vue consumer example
 
-An application that **uses** a `FormContainer` implementing [Form Container Protocol](../../../spec/protocol.md) v0.2.0. The protocol places requirements on two sides: implementations and the applications that consume them. This example shows the application side; the [reference](../../reference-implementations/shadcn-vue) shows the implementation side.
+An application that **uses** a `FormContainer` implementing [Form Container Specification](../../../spec/specification.md) v0.2.0. The specification places requirements on two sides: implementations and the applications that consume them. This example shows the application side; the [reference](../../reference-implementations/shadcn-vue) shows the implementation side.
 
 [CONFORMANCE.md](CONFORMANCE.md) maps every consumer requirement to a test.
 
@@ -31,7 +31,7 @@ The copied source is committed, as in any shadcn project. In this repository it 
 
 ## Screens
 
-| Screen | Shows | Consumer rules (protocol section) |
+| Screen | Shows | Consumer rules (spec section) |
 | --- | --- | --- |
 | [`SettingsDialog`](src/screens/SettingsDialog.vue) | Centered dialog with a custom header, a footer outside the form, and shadcn `Select` and `Checkbox` | One heading with `titleId`; `form={formId}` on the submit button; close and cancel controls call `requestClose` (§8.1). Failures become an `error` result (§6). |
 | [`EditProfilePanel`](src/screens/EditProfilePanel.vue) | Side panel, bottom sheet on narrow viewports, guarded while dirty | A keyboard-operable "Discard changes" control (§8); a descriptive title (§8.1). |

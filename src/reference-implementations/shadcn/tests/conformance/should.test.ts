@@ -1,4 +1,4 @@
-/** Advisory: the SHOULD requirements of the protocol. */
+/** Advisory: the SHOULD requirements of the specification. */
 import { runConformance } from '@form-container-protocol/conformance'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'

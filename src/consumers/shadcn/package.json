@@ -1,5 +1,5 @@
 {
-  "name": "fcp-shadcn-consumer",
+  "name": "fcs-shadcn-consumer",
   "private": true,
   "type": "module",
   "scripts": {

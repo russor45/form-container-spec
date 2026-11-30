@@ -20,14 +20,14 @@ export function focus(ctx: Context): void {
     vi.waitFor(() => expect(document.activeElement).toBe(element()), wait)
 
   for (const position of POSITIONED) {
-    req('FCP-8.1-focus-inside', 'MUST', position, async () => {
+    req('FCS-8.1-focus-inside', 'MUST', position, async () => {
       const h = await ctx.mount({ position, props: { open: false } })
       h.opener.focus()
       await h.update({ open: true })
       await vi.waitFor(() => expect(h.dialog()?.contains(document.activeElement)).toBe(true), wait)
     })
 
-    req('FCP-8.1-focus-return', 'SHOULD', position, async () => {
+    req('FCS-8.1-focus-return', 'SHOULD', position, async () => {
       const h = await ctx.open({ position })
       h.actions.requestClose('cancel')
       await h.closed()
@@ -35,7 +35,7 @@ export function focus(ctx: Context): void {
     })
   }
 
-  req('FCP-8-initial-state', 'MUST', 'mounting open moves focus inside without callbacks', async () => {
+  req('FCS-8-initial-state', 'MUST', 'mounting open moves focus inside without callbacks', async () => {
     const h = await shown()
     await vi.waitFor(() => expect(h.dialog()?.contains(document.activeElement)).toBe(true), wait)
     await sleep(100)
@@ -43,20 +43,20 @@ export function focus(ctx: Context): void {
     expect(h.closeComplete).not.toHaveBeenCalled()
   })
 
-  req('FCP-8.1-focus-autofocus', 'SHOULD', async () => {
+  req('FCS-8.1-focus-autofocus', 'SHOULD', async () => {
     const h = await shown({
       slots: { content: content(field('First', 'first'), field('Second', 'second', { autofocus: true })) },
     })
     await focused(() => h.control('second'))
   })
 
-  req('FCP-8.1-focus-first', 'SHOULD', async () => {
+  req('FCS-8.1-focus-first', 'SHOULD', async () => {
     const h = await shown({ slots: { content: content(field('First', 'first'), field('Second', 'second')) } })
     await focused(() => h.control('first'))
   })
 
   for (const position of ['center', 'right'] as const) {
-    req('FCP-8.1-focus-container', 'MUST', position, async () => {
+    req('FCS-8.1-focus-container', 'MUST', position, async () => {
       // Nothing anywhere in the container can take focus.
       const h = await shown({
         position,

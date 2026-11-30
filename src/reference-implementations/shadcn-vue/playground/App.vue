@@ -1,7 +1,7 @@
 <template>
   <main class="mx-auto flex max-w-3xl flex-col gap-8 p-6">
     <header class="flex flex-col gap-1">
-      <h1 class="text-xl font-semibold">Form Container Protocol playground</h1>
+      <h1 class="text-xl font-semibold">Form Container Specification playground</h1>
       <p class="text-sm text-muted-foreground">
         Resize the window below 768px to see positioned containers move to their mobile position.
       </p>

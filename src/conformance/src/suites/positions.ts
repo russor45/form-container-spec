@@ -10,7 +10,7 @@ export function positions(ctx: Context): void {
   const { req, expect, vi, wait } = ctx
 
   for (const position of POSITIONS) {
-    req('FCP-3-six-positions', 'MUST', position, async () => {
+    req('FCS-3-six-positions', 'MUST', position, async () => {
       const h = await ctx.open({ position })
       expect(h.shown()).toBe(true)
       expect(h.dialog() === null, 'only inline is not a dialog').toBe(position === 'inline')
@@ -18,7 +18,7 @@ export function positions(ctx: Context): void {
   }
 
   for (const placement of PLACEMENTS) {
-    req('FCP-3-position-pattern', 'MUST', placement, async () => {
+    req('FCS-3-position-pattern', 'MUST', placement, async () => {
       const h = await ctx.open({ position: placement as Position })
       await vi.waitFor(async () => {
         const rect = await stableRect(h.dialog()!)
@@ -27,13 +27,13 @@ export function positions(ctx: Context): void {
     })
   }
 
-  req('FCP-3-position-pattern', 'MUST', 'inline', async () => {
+  req('FCS-3-position-pattern', 'MUST', 'inline', async () => {
     const h = await ctx.open({ position: 'inline' })
     expect(h.host.contains(h.form())).toBe(true)
     expect(h.form().closest(DIALOG_SELECTOR)).toBeNull()
   })
 
-  req('FCP-3-invalid-position', 'MUST', async () => {
+  req('FCS-3-invalid-position', 'MUST', async () => {
     let h
     try {
       h = await ctx.mount({ position: 'sideways' as Position })

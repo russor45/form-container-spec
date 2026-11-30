@@ -36,7 +36,7 @@ const suites: Array<[string, (ctx: Context) => void]> = [
 
 export function runConformance({ adapter, runner, browser, levels = ['MUST', 'SHOULD'] }: ConformanceOptions): void {
   const ctx = createContext({ adapter, runner, browser, levels })
-  runner.describe(`FCP conformance: ${adapter.name}`, () => {
+  runner.describe(`FCS conformance: ${adapter.name}`, () => {
     runner.beforeEach(ctx.setup)
     runner.afterEach(ctx.teardown)
     for (const [name, suite] of suites) runner.describe(name, () => suite(ctx))

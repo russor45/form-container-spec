@@ -36,7 +36,7 @@ export function markFixtures(spec: NodeSpec | NodeSpec[]): NodeSpec[] {
 
 function markFixture(spec: NodeSpec): NodeSpec {
   if (typeof spec === 'string') return spec
-  const marked: ElementSpec = { ...spec, attrs: { ...spec.attrs, 'data-fcp-fixture': true } }
+  const marked: ElementSpec = { ...spec, attrs: { ...spec.attrs, 'data-fcs-fixture': true } }
   if (spec.children) marked.children = spec.children.map(markFixture)
   return marked
 }

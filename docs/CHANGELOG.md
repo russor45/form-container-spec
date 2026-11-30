@@ -1,6 +1,6 @@
 # 📦 CHANGELOG
 
-All notable changes to the Form Container Protocol will be documented in this file.
+All notable changes to the Form Container Specification will be documented in this file.
 
 ---
 
@@ -17,6 +17,9 @@ All notable changes to the Form Container Protocol will be documented in this fi
 - Appendix D pattern for loading values after opening (informative).
 
 ### Changed
+- Renamed from Form Container Protocol (FCP) to **Form Container Specification (FCS)**. The document is now `spec/specification.md`, and conformance requirement IDs start with `FCS-` instead of `FCP-`. Requirements are unchanged.
+- The scope is stated as the web platform (§1, §1.2, §2): the specification is framework-agnostic among web UI frameworks, and native UI platforms are out of scope.
+- The LLM-friendly claim (§1.1) is stated as what it means: an LLM that generates a form gets specified, tested behavior from the component instead of building it.
 - When `mobilePosition` is unset, the default mobile mapping now applies. Set `mobilePosition` equal to `position` to opt out.
 - The mobile breakpoint is a configurable default (768px) instead of a fixed value.
 - A `void` return from `onSubmit` is defined as success. Thrown errors and rejections are defined as `error`.
@@ -31,6 +34,6 @@ All notable changes to the Form Container Protocol will be documented in this fi
 
 ## [v0.1.0] — 2025-07-01
 ### Added
-- Initial draft of the protocol spec
+- Initial draft of the spec, as the Form Container Protocol
 - Defined core interaction boundaries
 - Created repo structure and documentation scaffolding

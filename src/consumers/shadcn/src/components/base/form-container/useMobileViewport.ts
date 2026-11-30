@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 const query = (breakpoint: number): string => `(max-width: ${breakpoint - 0.02}px)`
 
 /**
- * Whether the viewport is narrower than `breakpoint` (protocol §5).
+ * Whether the viewport is narrower than `breakpoint` (spec §5).
  * SSR-safe: reports desktop on the server and while hydrating.
  */
 export function useMobileViewport(breakpoint: number): boolean {

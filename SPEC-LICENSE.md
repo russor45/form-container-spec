@@ -1,6 +1,6 @@
 # 📜 Specification License
 
-This specification — the Form Container Protocol — is licensed under the **Open Web Foundation Agreement (OWFa) 1.0**.
+This specification — the Form Container Specification — is licensed under the **Open Web Foundation Agreement (OWFa) 1.0**.
 
 You are free to implement, use, and distribute this specification under the terms of the OWFa 1.0, which includes both copyright and patent grants.
 
@@ -16,6 +16,6 @@ This license applies **only to the specification documents** found in the `/spec
 Please credit the original author when referencing or adapting this specification:
 
 ```text
-Form Container Protocol by Richard Russoniello - https://github.com/russor45/form-container-protocol
+Form Container Specification by Richard Russoniello - https://github.com/russor45/form-container-protocol
 Licensed under OWFa 1.0
 ```

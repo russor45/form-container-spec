@@ -95,7 +95,7 @@ export function App() {
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-8 p-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold">Form Container Protocol playground</h1>
+        <h1 className="text-xl font-semibold">Form Container Specification playground</h1>
         <p className="text-sm text-muted-foreground">
           Resize the window below 768px to see positioned containers move to their mobile position.
         </p>

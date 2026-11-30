@@ -2,7 +2,7 @@ import type { FormValues } from './types'
 
 export type FormEntries = Array<[string, FormDataEntryValue]>
 
-/** The entries `new FormData(form)` produces without a submitter (protocol §6, Submit Data). */
+/** The entries `new FormData(form)` produces without a submitter (spec §6, Submit Data). */
 export function collectFormValues(form: HTMLFormElement): FormEntries {
   return Array.from(new FormData(form))
 }
@@ -32,7 +32,7 @@ function entryEqual(a: FormDataEntryValue, b: FormDataEntryValue): boolean {
   return a.name === b.name && a.size === b.size && a.type === b.type && a.lastModified === b.lastModified
 }
 
-/** Protocol §8, Dirty Tracking: same names, and equal entries in the same order for each name. */
+/** Spec §8, Dirty Tracking: same names, and equal entries in the same order for each name. */
 export function valuesEqual(a: FormEntries, b: FormEntries): boolean {
   if (a.length !== b.length) return false
   const left = groupByName(a)

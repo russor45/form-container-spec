@@ -22,7 +22,7 @@ function fieldLabel(form: HTMLFormElement | null, name: string): string {
   return (label && textWithoutControls(label)) || control.getAttribute('aria-label')?.trim() || name
 }
 
-/** The text protocol §6 requires in the default notifications region. */
+/** The text spec §6 requires in the default notifications region. */
 export function resultMessages(result: SubmitResult | null, form: HTMLFormElement | null): string[] {
   if (result?.status === 'blocked') return [result.reason]
   if (result?.status !== 'error') return []

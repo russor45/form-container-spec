@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, readonly, ref, watch, type Ref } from 'vue'
 
 /**
- * Whether the viewport is narrower than `breakpoint` (protocol §5).
+ * Whether the viewport is narrower than `breakpoint` (spec §5).
  * SSR-safe: reports desktop until mounted.
  */
 export function useMobileViewport(breakpoint: () => number): Readonly<Ref<boolean>> {

@@ -8,7 +8,7 @@ import {
 import { DEFAULT_LABELS, resolveLabels } from '../../src/components/base/form-container/labels.js'
 
 describe('positions', () => {
-  it('accepts exactly the six protocol positions', () => {
+  it('accepts exactly the six specified positions', () => {
     expect([...POSITIONS].sort()).toEqual(['bottom', 'center', 'inline', 'left', 'right', 'top'])
     for (const position of POSITIONS) expect(isPosition(position)).toBe(true)
   })

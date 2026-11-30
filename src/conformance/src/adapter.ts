@@ -1,11 +1,11 @@
 /**
- * The contract between the suite and an implementation. Protocol types mirror
- * spec/protocol.md §4, §6, §7 and §11.
+ * The contract between the suite and an implementation. Specification types mirror
+ * spec/specification.md §4, §6, §7 and §11.
  */
 import type { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { NodeSpec } from './nodes.js'
 
-// ── Protocol types ─────────────────────────────────────────────────────
+// ── Specification types ─────────────────────────────────────────────────────
 
 export type Position = 'top' | 'bottom' | 'left' | 'right' | 'center' | 'inline'
 export type CloseReason = 'cancel' | 'escape' | 'outside' | 'close-button' | 'success'
@@ -27,7 +27,7 @@ export type SubmitHandler = (data: SubmitData) => void | SubmitResult | Promise<
 export type CloseStartHandler = (reason: Exclude<CloseReason, 'success'>) => Promise<boolean> | boolean
 
 /** Spec §4, exactly. */
-export interface ProtocolProps {
+export interface SpecProps {
   position: Position
   open: boolean
   onOpenChange: (open: boolean, details?: { reason: CloseReason }) => void
@@ -69,7 +69,7 @@ export type SlotName = keyof Slots
 
 export interface MountOptions {
   host: HTMLElement
-  props: ProtocolProps
+  props: SpecProps
   slots: Slots
 }
 
@@ -78,7 +78,7 @@ export interface Mounted {
    * Changes props the way a consumer's re-render would, re-running the slot renderers.
    * The change is made synchronously; the promise resolves after the framework flushes.
    */
-  update(props: Partial<ProtocolProps>): Promise<void>
+  update(props: Partial<SpecProps>): Promise<void>
   /** §7, consumer side. */
   state(): { isDirty: boolean; isSubmitting: boolean; submitResult: SubmitResult | null }
   /** §7, Actions, consumer side. */

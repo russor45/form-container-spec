@@ -1,5 +1,5 @@
 /**
- * Every MUST and SHOULD statement in §3–§11 of spec/protocol.md.
+ * Every MUST and SHOULD statement in §3–§11 of spec/specification.md.
  * MAY statements are optional and are not catalogued.
  *
  * check: `auto` is tested by the suite; `manual` cannot be checked automatically;
@@ -17,7 +17,7 @@ type Row = [slug: string, level: Requirement['level'], summary: string, check?: 
 
 const section = (number: string, rows: Row[]): Requirement[] =>
   rows.map(([slug, level, summary, check = 'auto']) => ({
-    id: `FCP-${number}-${slug}`,
+    id: `FCS-${number}-${slug}`,
     section: number,
     level,
     summary,

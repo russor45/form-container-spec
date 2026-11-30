@@ -40,7 +40,7 @@ const server = {
   },
 }
 
-/** A run of the protocol conformance suite (src/conformance). */
+/** A run of the conformance suite (src/conformance). */
 const conformanceProject = (name: string, file: string) => ({
   plugins: [react(), tailwindcss()],
   resolve,
@@ -72,7 +72,7 @@ export default defineConfig({
       },
       conformanceProject('conformance', 'must.test.ts'),
       // Opt-in, so that advisory results never fail `pnpm test`.
-      ...(process.env.FCP_ADVISORY === '1'
+      ...(process.env.FCS_ADVISORY === '1'
         ? [conformanceProject('conformance-advisory', 'should.test.ts')]
         : []),
     ],

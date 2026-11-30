@@ -1,7 +1,7 @@
 {
   "name": "@form-container-protocol/conformance",
   "version": "0.1.0",
-  "description": "Framework-agnostic DOM conformance suite for the Form Container Protocol",
+  "description": "Framework-agnostic DOM conformance suite for the Form Container Specification",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

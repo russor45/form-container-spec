@@ -1,11 +1,11 @@
-# Form Container Protocol — shadcn (React) reference implementation
+# Form Container Specification — shadcn (React) reference implementation
 
-A React 19 `FormContainer` that implements [Form Container Protocol](../../../spec/protocol.md) v0.2.0 on [Radix](https://www.radix-ui.com/primitives) with shadcn/ui styling. One `position` prop renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
+A React 19 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.2.0 on [Radix](https://www.radix-ui.com/primitives) with shadcn/ui styling. One `position` prop renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
 
-- [CONFORMANCE.md](CONFORMANCE.md) states how the protocol is met and lists the deviations.
+- [CONFORMANCE.md](CONFORMANCE.md) states how the specification is met and lists the deviations.
 - `playground/` demonstrates every position and option.
 
-**Who this is for:** application developers who want to install the component, and library authors who want to see how the protocol can be implemented. Application developers can start at [Install](#install) and see the [consumer example](../../consumers/shadcn). Library authors can start at [CONFORMANCE.md](CONFORMANCE.md). See [reference implementations](../README.md) for how the two roles differ.
+**Who this is for:** application developers who want to install the component, and library authors who want to see how the specification can be implemented. Application developers can start at [Install](#install) and see the [consumer example](../../consumers/shadcn). Library authors can start at [CONFORMANCE.md](CONFORMANCE.md). See [reference implementations](../README.md) for how the two roles differ.
 
 ## Install
 

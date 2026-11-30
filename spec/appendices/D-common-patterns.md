@@ -136,7 +136,7 @@ An edit form often opens before its values have arrived. This pattern keeps an u
 1. On each opening, and when the record changes, clear the previous values.
 2. Until the values arrive, render no fields, disable the submit button, and return `blocked` from `onSubmit`.
 3. Ignore the answer to a load that has been superseded, and show a message if the load fails.
-4. Apply the values, then call `resetDirtyBaseline()` (protocol §8, Dirty Tracking).
+4. Apply the values, then call `resetDirtyBaseline()` (spec §8, Dirty Tracking).
 
 Rendering the fields only after the load also prevents the reset in step 4 from treating something the user typed in the meantime as unchanged.
 

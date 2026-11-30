@@ -7,8 +7,8 @@
 | `footer`        | No               | No landmark role; MUST NOT be exposed as a `contentinfo` landmark | If absent, a default footer region MUST be rendered with a submit button and a cancel button (labels SHOULD be "Save"/"Cancel" or localized equivalents; button order is implementation-defined, but visual order MUST match DOM order). The cancel button is `type="button"` and issues a `cancel` close request. Placement relative to the `<form>` is controlled by `footerPlacement`: `"insideForm"` (default) renders the footer inside the `<form>`; `"outsideForm"` renders it outside the `<form>` but within the container, with submit buttons linked through `form="<id>"` (the id is exposed to the slot as `formId`). | Action buttons, links, or other form submission controls.              |
 | `notifications` | No               | `role="status"` live region, present in the DOM whenever the container is open; `role="alert"` may be nested for error and blocked messages | If the slot is absent, shows `errors.global` and `errors.fields`, or the blocked `reason`, from `submitResult`. Not in the tab sequence; may be focused programmatically (`tabindex="-1"`).               | Inline status messages, validation summaries, or global error notices. |
 
-Custom cancel and close controls in the `header` or `footer` slot call `requestClose` (provided as slot data), so that close guards apply (see protocol §7, Actions).
+Custom cancel and close controls in the `header` or `footer` slot call `requestClose` (provided as slot data), so that close guards apply (see spec §7, Actions).
 
-A region that scrolls and contains no focusable element SHOULD be keyboard focusable (see protocol §8.1, Accessibility).
+A region that scrolls and contains no focusable element SHOULD be keyboard focusable (see spec §8.1, Accessibility).
 
-Footer placement relative to the form element is governed by `footerPlacement` (see protocol §8.1, Footer Placement).
+Footer placement relative to the form element is governed by `footerPlacement` (see spec §8.1, Footer Placement).

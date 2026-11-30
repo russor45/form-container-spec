@@ -1,5 +1,5 @@
 /** Close requests, guards and the state machine (§4, §8). */
-import type { CloseStartHandler, Position, ProtocolProps, SubmitResult } from '../adapter.js'
+import type { CloseStartHandler, Position, SpecProps, SubmitResult } from '../adapter.js'
 import type { Context, Harness, HarnessOptions } from '../context.js'
 import { deferred, settle, sleep } from '../dom.js'
 import { content, field, fixtureButton } from '../fixtures.js'
@@ -27,7 +27,7 @@ export function lifecycle(ctx: Context): void {
   })
 
   // ── Close reasons ──────────────────────────────────────────────────
-  req('FCP-4-close-reasons', 'MUST', 'cancel from the default footer', async () => {
+  req('FCS-4-close-reasons', 'MUST', 'cancel from the default footer', async () => {
     const h = await ctx.open()
     await userEvent.click(h.cancelButton())
     await requested(h, 'cancel')
@@ -35,19 +35,19 @@ export function lifecycle(ctx: Context): void {
     expect(h.shown()).toBe(false)
   })
 
-  req('FCP-7-actions-consumer', 'MUST', "requestClose('cancel')", async () => {
+  req('FCS-7-actions-consumer', 'MUST', "requestClose('cancel')", async () => {
     const h = await ctx.open()
     h.actions.requestClose('cancel')
     await requested(h, 'cancel')
   })
 
-  req('FCP-7-actions-consumer', 'MUST', "requestClose('close-button')", async () => {
+  req('FCS-7-actions-consumer', 'MUST', "requestClose('close-button')", async () => {
     const h = await ctx.open()
     h.actions.requestClose('close-button')
     await requested(h, 'close-button')
   })
 
-  req('FCP-4-close-reasons', 'MUST', 'close-button from a header control', async () => {
+  req('FCS-4-close-reasons', 'MUST', 'close-button from a header control', async () => {
     const h = await ctx.open({ slots: closeButton() })
     await userEvent.click(h.fixture('close'))
     await requested(h, 'close-button')
@@ -55,7 +55,7 @@ export function lifecycle(ctx: Context): void {
   })
 
   for (const position of POSITIONED) {
-    req('FCP-10-escape-closes', 'MUST', position, async () => {
+    req('FCS-10-escape-closes', 'MUST', position, async () => {
       const h = await ctx.open({ position })
       await escape()
       await requested(h, 'escape')
@@ -65,7 +65,7 @@ export function lifecycle(ctx: Context): void {
   }
 
   for (const position of ['center', 'right'] as const) {
-    req('FCP-8-outside-reason', 'MUST', position, async () => {
+    req('FCS-8-outside-reason', 'MUST', position, async () => {
       const h = await ctx.open({ position })
       await h.clickOutside()
       if (capabilities.outsideInteractionCloses) {
@@ -77,14 +77,14 @@ export function lifecycle(ctx: Context): void {
     })
   }
 
-  req('FCP-4-default-prevent-close', 'MUST', async () => {
+  req('FCS-4-default-prevent-close', 'MUST', async () => {
     const h = await ctx.open()
     h.type('name', 'Grace')
     h.actions.requestClose('cancel')
     await requested(h, 'cancel')
   })
 
-  req('FCP-8-close-request', 'MUST', 'a clean form with preventCloseWhenDirty', async () => {
+  req('FCS-8-close-request', 'MUST', 'a clean form with preventCloseWhenDirty', async () => {
     const h = await ctx.open({ props: { preventCloseWhenDirty: true } })
     h.actions.requestClose('cancel')
     await requested(h, 'cancel')
@@ -101,7 +101,7 @@ export function lifecycle(ctx: Context): void {
   ]
 
   for (const [name, request] of requests) {
-    req('FCP-8-controlled-visibility', 'MUST', name, async () => {
+    req('FCS-8-controlled-visibility', 'MUST', name, async () => {
       const h = await ctx.open({ applyOpenChange: false })
       await request(h)
       await vi.waitFor(() => expect(h.openChange).toHaveBeenCalledTimes(1), wait)
@@ -110,7 +110,7 @@ export function lifecycle(ctx: Context): void {
     })
   }
 
-  req('FCP-8-stays-usable', 'MUST', async () => {
+  req('FCS-8-stays-usable', 'MUST', async () => {
     const h = await ctx.open({ applyOpenChange: false, props: { closeOnSuccess: false } })
     h.actions.requestClose('cancel')
     await requested(h, 'cancel')
@@ -124,7 +124,7 @@ export function lifecycle(ctx: Context): void {
     }
   })
 
-  req('FCP-8-never-open-true', 'MUST', async () => {
+  req('FCS-8-never-open-true', 'MUST', async () => {
     const h = await ctx.open()
     h.actions.requestClose('cancel')
     await h.closed()
@@ -135,7 +135,7 @@ export function lifecycle(ctx: Context): void {
     expect(h.openChange.mock.calls.map((call) => call[0])).toEqual([false, false])
   })
 
-  req('FCP-8-consumer-close-unguarded', 'MUST', async () => {
+  req('FCS-8-consumer-close-unguarded', 'MUST', async () => {
     const h = await ctx.open({ props: { preventCloseWhenDirty: true, onCloseStart: () => false } })
     h.type('name', 'Grace')
     await h.update({ open: false })
@@ -167,19 +167,19 @@ export function lifecycle(ctx: Context): void {
   }
 
   for (const [name, request] of guarded) {
-    req('FCP-8-reject-dirty', 'MUST', name, async () => {
+    req('FCS-8-reject-dirty', 'MUST', name, async () => {
       const h = await dirtyGuarded(request)
       expect(h.openChange).not.toHaveBeenCalled()
       expect(h.closeStart).not.toHaveBeenCalled()
     })
   }
 
-  req('FCP-7-request-close-guarded', 'MUST', 'preventCloseWhenDirty', async () => {
+  req('FCS-7-request-close-guarded', 'MUST', 'preventCloseWhenDirty', async () => {
     const h = await dirtyGuarded((harness) => harness.actions.requestClose('cancel'))
     expect(h.openChange).not.toHaveBeenCalled()
   })
 
-  req('FCP-8-reject-dismissal', 'MUST', 'repeated Escape on a dirty form', async () => {
+  req('FCS-8-reject-dismissal', 'MUST', 'repeated Escape on a dirty form', async () => {
     const h = await dirtyGuarded(async () => {
       for (let i = 0; i < 3; i++) await escape()
     })
@@ -188,7 +188,7 @@ export function lifecycle(ctx: Context): void {
   })
 
   // ── onCloseStart ───────────────────────────────────────────────────
-  req('FCP-8-close-start', 'MUST', async () => {
+  req('FCS-8-close-start', 'MUST', async () => {
     const h = await ctx.open({ props: { onCloseStart: () => false } })
     await escape()
     await vi.waitFor(() => expect(h.closeStart).toHaveBeenCalledTimes(1), wait)
@@ -207,7 +207,7 @@ export function lifecycle(ctx: Context): void {
     ['a promise of true', async () => true],
     ['a delayed true', () => sleep(50).then(() => true)],
   ])) {
-    req('FCP-8-close-start-allow', 'MUST', name, async () => {
+    req('FCS-8-close-start-allow', 'MUST', name, async () => {
       const h = await ctx.open({ props: { onCloseStart } })
       h.actions.requestClose('cancel')
       await requested(h, 'cancel')
@@ -223,7 +223,7 @@ export function lifecycle(ctx: Context): void {
     ['a promise of false', async () => false],
     ['a rejection', () => Promise.reject(new Error('veto'))],
   ])) {
-    req('FCP-8-close-start-veto', 'MUST', name, async () => {
+    req('FCS-8-close-start-veto', 'MUST', name, async () => {
       const h = await ctx.open({ props: { onCloseStart } })
       await escape()
       await h.expectStillOpen()
@@ -234,7 +234,7 @@ export function lifecycle(ctx: Context): void {
     })
   }
 
-  async function confirming(props: Partial<ProtocolProps> = {}) {
+  async function confirming(props: Partial<SpecProps> = {}) {
     const answer = deferred<boolean>()
     const h = await ctx.open({ props: { ...props, onCloseStart: () => answer.promise } })
     h.actions.requestClose('cancel')
@@ -244,7 +244,7 @@ export function lifecycle(ctx: Context): void {
   }
 
   for (const [name, request] of guarded) {
-    req('FCP-8-reject-close-busy', 'MUST', `${name} while confirming`, async () => {
+    req('FCS-8-reject-close-busy', 'MUST', `${name} while confirming`, async () => {
       const { h } = await confirming()
       await request(h)
       await h.expectStillOpen()
@@ -253,7 +253,7 @@ export function lifecycle(ctx: Context): void {
     })
   }
 
-  req('FCP-8-late-answer', 'MUST', 'after the consumer closed', async () => {
+  req('FCS-8-late-answer', 'MUST', 'after the consumer closed', async () => {
     const { h, answer } = await confirming()
     await h.update({ open: false })
     await h.closed()
@@ -262,7 +262,7 @@ export function lifecycle(ctx: Context): void {
     expect(h.openChange).not.toHaveBeenCalled()
   })
 
-  req('FCP-8-late-answer', 'MUST', 'after reopening', async () => {
+  req('FCS-8-late-answer', 'MUST', 'after reopening', async () => {
     const { h, answer } = await confirming()
     await h.update({ open: false })
     await h.closed()
@@ -274,7 +274,7 @@ export function lifecycle(ctx: Context): void {
     await h.expectStillOpen()
   })
 
-  req('FCP-7-request-close-closed', 'MUST', async () => {
+  req('FCS-7-request-close-closed', 'MUST', async () => {
     const h = await ctx.open({ props: { onCloseStart: () => true } })
     await h.update({ open: false })
     h.actions.requestClose('cancel')
@@ -287,7 +287,7 @@ export function lifecycle(ctx: Context): void {
 
   // ── Opening and closing ────────────────────────────────────────────
   for (const position of ['center', 'inline'] as const) {
-    req('FCP-8-initial-state', 'MUST', `mounted open, ${position}`, async () => {
+    req('FCS-8-initial-state', 'MUST', `mounted open, ${position}`, async () => {
       const h = await ctx.open({ position, props: { debounceMs: 50 } })
       await sleep(200)
       expect(h.openChange).not.toHaveBeenCalled()
@@ -297,7 +297,7 @@ export function lifecycle(ctx: Context): void {
       expect(h.state()).toEqual({ isDirty: false, isSubmitting: false, submitResult: null })
     })
 
-    req('FCP-8-initial-state', 'MUST', `mounted closed, ${position}`, async () => {
+    req('FCS-8-initial-state', 'MUST', `mounted closed, ${position}`, async () => {
       const h = await ctx.mount({ position, props: { open: false } })
       await sleep(300)
       expect(h.shown()).toBe(false)
@@ -308,7 +308,7 @@ export function lifecycle(ctx: Context): void {
     })
   }
 
-  req('FCP-8-inline-removal', 'MUST', async () => {
+  req('FCS-8-inline-removal', 'MUST', async () => {
     const h = await ctx.open({ position: 'inline' })
     const form = h.form()
     expect(h.host.contains(form)).toBe(true)
@@ -318,7 +318,7 @@ export function lifecycle(ctx: Context): void {
   })
 
   for (const position of ['center', 'bottom', 'inline'] as const) {
-    req('FCP-8-close-complete', 'MUST', position, async () => {
+    req('FCS-8-close-complete', 'MUST', position, async () => {
       const h = await ctx.open({ position })
       for (let cycle = 1; cycle <= 2; cycle++) {
         await h.update({ open: false })
@@ -339,7 +339,7 @@ export function lifecycle(ctx: Context): void {
   for (const position of ['center', 'inline'] as const) {
     for (const immediate of [false, true]) {
       const detail = `${position}, reopened ${immediate ? 'before onCloseComplete' : 'after closing'}`
-      req('FCP-8-values-between-openings', 'MUST', detail, async () => {
+      req('FCS-8-values-between-openings', 'MUST', detail, async () => {
         const h = await ctx.open({ position, slots: { content: values } })
         h.type('name', 'Grace')
         h.control('agree').click()
@@ -356,7 +356,7 @@ export function lifecycle(ctx: Context): void {
     }
   }
 
-  req('FCP-8-open-resets-state', 'MUST', async () => {
+  req('FCS-8-open-resets-state', 'MUST', async () => {
     const result: SubmitResult = { status: 'error', errors: { global: ['No'] } }
     const h = await ctx.open({ props: { onSubmit: () => result } })
     h.type('name', 'Grace')
@@ -370,7 +370,7 @@ export function lifecycle(ctx: Context): void {
   })
 
   for (const position of ALL) {
-    req('FCP-10-state-machine', 'MUST', position, async () => {
+    req('FCS-10-state-machine', 'MUST', position, async () => {
       const answers = [false, true]
       const h = await ctx.open({
         position,

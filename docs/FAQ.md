@@ -1,12 +1,12 @@
 # ❓ Frequently Asked Questions (FAQ)
 
-This FAQ addresses common questions about the Form Container Protocol — a framework-agnostic, accessible contract for managing modal, side-panel, and inline form interactions.
+This FAQ addresses common questions about the Form Container Specification — a framework-agnostic, accessible contract for managing modal, side-panel, and inline form interactions on the web.
 
 ---
 
-## 💡 What is the Form Container Protocol?
+## 💡 What is the Form Container Specification?
 
-The Form Container Protocol defines a semantic contract for form-related UI patterns. It abstracts interaction boundaries (e.g., modal, drawer, inline) into a unified, accessible structure that can be implemented across frameworks.
+The Form Container Specification defines a semantic contract for form-related UI patterns. It abstracts interaction boundaries (e.g., modal, drawer, inline) into a unified, accessible structure that can be implemented across frameworks.
 
 ---
 
@@ -15,13 +15,19 @@ The Form Container Protocol defines a semantic contract for form-related UI patt
 - Fragmented form patterns across libraries
 - Inconsistent accessibility and ARIA role usage
 - High cognitive overhead for developers
-- Poor interoperability with agents and automation tools
+- Generated code, including code written by LLMs, that omits or reinvents form container behavior
 
 ---
 
 ## 🧪 Is it framework-specific?
 
-No. The protocol is **implementation-agnostic**. Reference implementations exist for Vue (ShadCN), and others (React, Svelte, Web Components) are planned.
+No. The specification is **framework-agnostic on the web**: any web UI framework can implement it. Reference implementations exist for Vue (shadcn-vue) and React (shadcn), and others (Svelte, Web Components) are planned.
+
+---
+
+## 📱 Does it apply to native mobile or desktop apps?
+
+Not in this version. The requirements are written in terms of web platform features: the `<form>` element, `FormData`, DOM events, focus and WAI-ARIA. Native UI platforms, such as WinUI, iOS and Android, and frameworks that render to them, such as React Native and Flutter, are out of scope. The lifecycle, submission contract and state model do not depend on the web, so native bindings may be defined in a later version.
 
 ---
 
@@ -42,23 +48,27 @@ No. The protocol is **implementation-agnostic**. Reference implementations exist
 
 ---
 
-## 🤖 Is it agent-friendly?
+## 🤖 How is it LLM-friendly?
 
-Yes. The protocol is designed to be **LLM-compatible**, with predictable slot naming, semantic boundaries, and behavioral contracts that support automation and orchestration.
+When an LLM writes a form container from scratch, it tends to get the visible parts right and miss the behavior: blocking close when there are unsaved changes, ignoring a stale submission after the container reopens, keeping the cancel button from submitting, locking fields during submission, announcing errors, and returning focus.
+
+With a conforming component, that behavior is already specified and tested. The LLM picks a `position`, writes `onSubmit`, and returns a `SubmitResult`. It has fewer decisions to make and fewer things to forget, and every form it writes behaves the same, whatever the position or framework. The reference implementations also print development warnings for consumer mistakes they can detect, which a coding agent reads and corrects.
+
+The LLM needs the component's documentation in its context, such as the reference implementation's README, because the specification is not part of its training data.
 
 ---
 
 ## 📦 How do I implement it?
 
 - Start with the [Reference Implementation](../src/reference-implementations/shadcn-vue/README.md)
-- Follow the [Spec](../spec/protocol.md) and [Appendices](../spec/appendices/)
+- Follow the [Spec](../spec/specification.md) and [Appendices](../spec/appendices/)
 - Use the [Compliance Checklist](../spec/appendices/I-compliance-checklist.md) to validate your implementation
 
 ---
 
 ## 🔄 Can I use it with existing design systems?
 
-Yes. The protocol is compatible with Radix, Material, Carbon, and other systems. Migration guides are available to help bridge legacy patterns.
+Yes. The specification is compatible with Radix, Material, Carbon, and other systems. Migration guides are available to help bridge legacy patterns.
 
 ---
 
@@ -74,6 +84,6 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines. We welcome spec refine
 
 ---
 
-## 📬 Who maintains this protocol?
+## 📬 Who maintains this specification?
 
-The protocol is maintained by a community of UI architects, accessibility experts, and design system contributors. For questions or feedback, open a [Discussion](https://github.com/russor45/form-container-protocol/discussions).
+The specification is maintained by a community of UI architects, accessibility experts, and design system contributors. For questions or feedback, open a [Discussion](https://github.com/russor45/form-container-protocol/discussions).

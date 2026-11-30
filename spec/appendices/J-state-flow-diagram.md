@@ -1,10 +1,10 @@
 ## Appendix J: State Flow Diagram
 
-*This appendix is informative. The normative state machine is defined in protocol §8, and it governs where this appendix or the diagram differs.*
+*This appendix is informative. The normative state machine is defined in spec §8, and it governs where this appendix or the diagram differs.*
 
 ![Form Container Diagram](../../docs/form-container-state-flow.svg)
 
-> **Note:** The diagram predates the §8 state machine. It does not show the `confirmingClose` and `closing` states or close guards, and it still refers to `resetOnClose`, which is not part of the protocol.
+> **Note:** The diagram predates the §8 state machine. It does not show the `confirmingClose` and `closing` states or close guards, and it still refers to `resetOnClose`, which is not part of the specification.
 
 ### Key Transition Rules
 

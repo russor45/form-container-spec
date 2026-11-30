@@ -1,5 +1,5 @@
 /** Responsive positioning (§5, §10.1). */
-import type { Position, ProtocolProps, SubmitResult } from '../adapter.js'
+import type { Position, SpecProps, SubmitResult } from '../adapter.js'
 import type { Context, Harness } from '../context.js'
 import { anchored, deferred, settle, sleep, stableRect, type Anchor } from '../dom.js'
 
@@ -33,16 +33,16 @@ export function responsive(ctx: Context): void {
     }, wait)
   }
 
-  const swapping: Partial<ProtocolProps> = { position: 'left', mobilePosition: 'right' }
+  const swapping: Partial<SpecProps> = { position: 'left', mobilePosition: 'right' }
 
-  req('FCP-5-mobile-position', 'MUST', async () => {
+  req('FCS-5-mobile-position', 'MUST', async () => {
     const h = await ctx.open({ position: 'left', props: swapping })
     await expectAnchor(h, 'left')
     await resize(mobile)
     await expectAnchor(h, 'right')
   })
 
-  req('FCP-5-breakpoint-definition', 'MUST', async () => {
+  req('FCS-5-breakpoint-definition', 'MUST', async () => {
     await resize(breakpoint - 1)
     const h = await ctx.open({ position: 'left', props: swapping })
     await expectAnchor(h, 'right')
@@ -50,7 +50,7 @@ export function responsive(ctx: Context): void {
     await expectAnchor(h, 'left')
   })
 
-  req('FCP-5-default-breakpoint', 'SHOULD', async () => {
+  req('FCS-5-default-breakpoint', 'SHOULD', async () => {
     await resize(767)
     const h = await ctx.open({ position: 'left', props: swapping })
     await expectAnchor(h, 'right')
@@ -66,37 +66,37 @@ export function responsive(ctx: Context): void {
     ['bottom', 'bottom'],
   ]
   for (const [position, expected] of mappings) {
-    req('FCP-5-default-mapping', 'SHOULD', `${position} to ${expected}`, async () => {
+    req('FCS-5-default-mapping', 'SHOULD', `${position} to ${expected}`, async () => {
       await resize(mobile)
       const h = await ctx.open({ position })
       await expectAnchor(h, expected)
     })
   }
 
-  req('FCP-5-default-mapping', 'SHOULD', 'inline stays inline', async () => {
+  req('FCS-5-default-mapping', 'SHOULD', 'inline stays inline', async () => {
     await resize(mobile)
     const h = await ctx.open({ position: 'inline' })
     expect(h.dialog()).toBeNull()
   })
 
-  req('FCP-5-mixed-positions', 'SHOULD', 'inline with a positioned mobilePosition', async () => {
+  req('FCS-5-mixed-positions', 'SHOULD', 'inline with a positioned mobilePosition', async () => {
     await resize(mobile)
     const h = await ctx.open({ position: 'inline', props: { mobilePosition: 'bottom' } })
     expect(h.dialog()).toBeNull()
   })
 
-  req('FCP-5-mixed-positions', 'SHOULD', 'positioned with an inline mobilePosition', async () => {
+  req('FCS-5-mixed-positions', 'SHOULD', 'positioned with an inline mobilePosition', async () => {
     await resize(mobile)
     const h = await ctx.open({ position: 'left', props: { mobilePosition: 'inline' } })
     await expectAnchor(h, 'bottom')
   })
 
   // ── Crossing the breakpoint while open ─────────────────────────────
-  const crossing: Partial<ProtocolProps> = { position: 'right', mobilePosition: 'bottom' }
-  const open = (props: Partial<ProtocolProps> = {}) =>
+  const crossing: Partial<SpecProps> = { position: 'right', mobilePosition: 'bottom' }
+  const open = (props: Partial<SpecProps> = {}) =>
     ctx.open({ position: 'right', props: { ...crossing, debounceMs: 50, ...props } })
 
-  req('FCP-10.1-responsive-transition', 'MUST', 'in both directions', async () => {
+  req('FCS-10.1-responsive-transition', 'MUST', 'in both directions', async () => {
     const h = await open()
     await expectAnchor(h, 'right')
     await resize(mobile)
@@ -105,7 +105,7 @@ export function responsive(ctx: Context): void {
     await expectAnchor(h, 'right')
   })
 
-  req('FCP-10.1-responsive-preserve', 'MUST', 'values, isDirty, submitResult and the baseline', async () => {
+  req('FCS-10.1-responsive-preserve', 'MUST', 'values, isDirty, submitResult and the baseline', async () => {
     const result: SubmitResult = { status: 'error', errors: { global: ['No'] } }
     const h = await open({ onSubmit: () => result })
     h.type('name', 'Grace')
@@ -121,7 +121,7 @@ export function responsive(ctx: Context): void {
     expect(h.state().isDirty, 'the baseline is unchanged').toBe(false)
   })
 
-  req('FCP-10.1-responsive-preserve', 'MUST', 'a pending submission', async () => {
+  req('FCS-10.1-responsive-preserve', 'MUST', 'a pending submission', async () => {
     const submission = deferred<SubmitResult>()
     const h = await open({ onSubmit: () => submission.promise })
     h.form().requestSubmit()
@@ -132,7 +132,7 @@ export function responsive(ctx: Context): void {
     await h.settledWith('blocked')
   })
 
-  req('FCP-10.1-responsive-no-callbacks', 'MUST', async () => {
+  req('FCS-10.1-responsive-no-callbacks', 'MUST', async () => {
     const h = await open({ onCloseStart: () => true })
     h.type('name', 'Grace')
     await vi.waitFor(() => expect(h.dirtyChange).toHaveBeenCalledTimes(1), wait)
@@ -145,7 +145,7 @@ export function responsive(ctx: Context): void {
     for (const spy of [h.openChange, h.closeStart!, h.closeComplete, h.submit]) expect(spy).not.toHaveBeenCalled()
   })
 
-  req('FCP-10.1-responsive-focus', 'MUST', async () => {
+  req('FCS-10.1-responsive-focus', 'MUST', async () => {
     const h = await open()
     h.control('email').focus()
     for (const [width, anchor] of [[mobile, 'bottom'], [DESKTOP, 'right']] as const) {

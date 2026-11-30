@@ -1,5 +1,5 @@
 /**
- * The container lifecycle of protocol §8 as a framework-free state machine.
+ * The container lifecycle of spec §8 as a framework-free state machine.
  * Transition numbers (#1–#13) refer to the table in §8.
  */
 import { devWarn } from './dev'

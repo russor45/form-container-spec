@@ -1,6 +1,6 @@
 # Consumer conformance
 
-Statement of conformance to [Form Container Protocol](../../../spec/protocol.md) **v0.2.0** for the consumer class (§1.2). Requirements addressed to implementations are covered by the [reference's statement](../../reference-implementations/shadcn-vue/CONFORMANCE.md).
+Statement of conformance to [Form Container Specification](../../../spec/specification.md) **v0.2.0** for the consumer class (§1.2). Requirements addressed to implementations are covered by the [reference's statement](../../reference-implementations/shadcn-vue/CONFORMANCE.md).
 
 Each row names a test file under `tests/` and test titles in it. A title with `%s` is parameterized.
 

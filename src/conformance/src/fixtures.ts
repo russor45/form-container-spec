@@ -1,4 +1,4 @@
-/** Consumer content the suite supplies. Fixtures obey the consumer requirements of the protocol. */
+/** Consumer content the suite supplies. Fixtures obey the consumer requirements of the specification. */
 import type { SlotRenderer } from './adapter.js'
 import { el, type ElementSpec, type NodeSpec } from './nodes.js'
 
@@ -20,7 +20,7 @@ export function fixtureButton(
 ): ElementSpec {
   return el(
     'button',
-    { type: 'button', 'data-fcp-id': id, ...attrs, ...(onClick ? { on: { click: onClick } } : {}) } as never,
+    { type: 'button', 'data-fcs-id': id, ...attrs, ...(onClick ? { on: { click: onClick } } : {}) } as never,
     id,
   )
 }

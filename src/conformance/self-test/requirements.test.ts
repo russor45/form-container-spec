@@ -16,7 +16,7 @@ describe('the requirements catalog', () => {
     expect(ids.length).toBeGreaterThan(0)
     expect(new Set(ids).size).toBe(ids.length)
     for (const { id, section } of requirements) {
-      expect(id.startsWith(`FCP-${section}-`), id).toBe(true)
+      expect(id.startsWith(`FCS-${section}-`), id).toBe(true)
     }
   })
 

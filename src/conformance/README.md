@@ -1,12 +1,12 @@
-# FCP conformance suite
+# FCS conformance suite
 
-Tests an implementation of the [Form Container Protocol](../../spec/protocol.md) (v0.2.0) in a real browser, against the DOM it renders. It works with any framework: you write a small adapter and one test file.
+Tests an implementation of the [Form Container Specification](../../spec/specification.md) (v0.2.0) in a real browser, against the DOM it renders. It works with any framework: you write a small adapter and one test file.
 
 ## What it checks
 
-Each test is tied to one requirement in [`src/requirements.ts`](src/requirements.ts), and its name starts with the level and ID, for example `[MUST] FCP-8-reject-dirty`.
+Each test is tied to one requirement in [`src/requirements.ts`](src/requirements.ts), and its name starts with the level and ID, for example `[MUST] FCS-8-reject-dirty`.
 
-The suite reads only what the protocol says an implementation exposes:
+The suite reads only what the specification says an implementation exposes:
 
 - the DOM
 - the callbacks (`onOpenChange`, `onSubmit`, `onDirtyChange`, `onCloseStart`, `onCloseComplete`)

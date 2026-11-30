@@ -1,5 +1,5 @@
 {
-  "name": "fcp-shadcn-vue-consumer",
+  "name": "fcs-shadcn-vue-consumer",
   "private": true,
   "type": "module",
   "scripts": {

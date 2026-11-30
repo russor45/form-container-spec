@@ -8,7 +8,7 @@ const REGISTRY = Symbol.for('form-container-protocol.ids')
 
 /**
  * Makes a framework id unique within the document. React's `useId()` restarts in every root,
- * so two roots on one page would otherwise produce the same ids (protocol §8.1).
+ * so two roots on one page would otherwise produce the same ids (spec §8.1).
  * On the server the id is returned unchanged, so the first claim in the browser hydrates cleanly.
  */
 export function claimId(base: string): IdClaim {

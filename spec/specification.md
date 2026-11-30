@@ -1,4 +1,4 @@
-# Form Container Protocol (FCP)
+# Form Container Specification (FCS)
 
 - **Status:** Draft  
 - **Version:** 0.2.0
@@ -8,7 +8,7 @@
 
 ## 1. Purpose
 
-This protocol defines a standardized interface for form containers that unifies modal dialogs, sidebars, drawers, and inline forms under a single positioning-based API. The protocol specifies form lifecycle management, submission contracts, and positioning behavior to ensure consistency across implementations.
+This specification defines a standardized interface for form containers in web applications that unifies modal dialogs, sidebars, drawers, and inline forms under a single positioning-based API. It specifies form lifecycle management, submission contracts, and positioning behavior to ensure consistency across implementations.
 
 ## 1.1. What This Is & What This Is Not
 
@@ -18,8 +18,8 @@ This protocol defines a standardized interface for form containers that unifies 
 - **Unified form container interface:** Consolidates modal, sidebar, drawer, and inline patterns.
 - **Positioning-based abstraction:** Container presentation is determined by spatial placement.
 - **Form lifecycle contract:** Standardizes submission, state management, and closure behavior.
-- **Framework-agnostic protocol:** Ensures consistent form behavior across implementations.
-- **LLM-friendly contracts:** Exposes a consistent contract for automated tools, LLMs, and AI-driven agents
+- **Framework-agnostic web specification:** Ensures consistent form behavior across implementations in any web UI framework, such as React, Vue, Svelte, Angular, or Web Components.
+- **LLM-friendly contracts:** An LLM that generates a form uses a component whose lifecycle, accessibility, and submission behavior are already specified and tested, so it does not have to build that behavior, or forget to. The same small API applies to every position and framework.
 
 ### 🚫 What This Is Not
 
@@ -27,12 +27,13 @@ This protocol defines a standardized interface for form containers that unifies 
 - **Complete form solution:** Not focused on fields, validation, or data management.
 - **Animation specification:** Does not specify transition timing or motion design.
 - **Rigid positioning specification:** Does not require pixel-perfect positioning.
-- **Single-framework solution:** Not tied to any specific UI framework.
+- **Single-framework solution:** Not tied to any specific web UI framework.
+- **Native platform specification:** Does not define behavior for native UI platforms, such as WinUI, iOS, or Android, or for frameworks that render to them, such as React Native or Flutter.
 - **Container‑first bias:** Does not prioritize container type over form behavior.
 
 ### Framework-Agnostic Contract, Framework-Specific Implementation
 
-This protocol defines behavioral contracts that work across frameworks:
+This specification targets the web platform. Its requirements are stated in terms of web platform features: the HTML `<form>` and `<dialog>` elements, `FormData`, DOM events, focus, and WAI-ARIA. They therefore hold for any web UI framework. Within that platform, it defines behavioral contracts that work across frameworks:
 
 - **Contract**: `onSubmit` callback, `isDirty` state exposure, position-based presentation hints
 - **Implementation**: Framework-specific components that honor the contract (React components, Vue composables, Svelte stores, etc.)
@@ -59,7 +60,7 @@ The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "S
 
 This specification places requirements on two classes:
 
-- **Implementation**: a component or library that provides a form container, for example a `FormContainer` component for a particular framework.
+- **Implementation**: a component or library that renders a form container in a web page, for example a `FormContainer` component for a particular web framework.
 - **Consumer**: application code that uses an implementation.
 
 A requirement applies to implementations unless its subject is explicitly "consumers" or "the consumer".
@@ -82,8 +83,8 @@ A consumer conforms if it satisfies every requirement addressed to consumers. Wh
 
 ## 2. Scope
 
-- **In Scope:** Form container positioning, form lifecycle management, submission contracts, state exposure, responsive behavior, and footer placement control.
-- **Out of Scope:** Visual styling, form validation, field components, backend integration, animation specifications.
+- **In Scope:** Form container positioning, form lifecycle management, submission contracts, state exposure, responsive behavior, and footer placement control, for form containers rendered in the DOM of a web browser.
+- **Out of Scope:** Visual styling, form validation, field components, backend integration, animation specifications, and native (non-web) UI platforms.
 
 ---
 
@@ -156,7 +157,7 @@ interface FormContainerProps {
 }
 ```
 
-Implementations MAY accept additional framework-specific properties, for example for styling or stacking order. Such properties are not part of this protocol.
+Implementations MAY accept additional framework-specific properties, for example for styling or stacking order. Such properties are not part of this specification.
 
 ### Default Values
 
