@@ -435,7 +435,7 @@ describe('dirty tracking', () => {
     expect(host.log.some((e) => e.startsWith('dirty'))).toBe(false)
   })
 
-  it('after reopening, reports false once the new state has held (A-14)', () => {
+  it('on reopening, reports false at once with the capture (A-14)', () => {
     const { host, machine } = opened()
     dirty(host, machine)
     vi.advanceTimersByTime(300)
@@ -444,8 +444,6 @@ describe('dirty tracking', () => {
     host.log.length = 0
     machine.setOpen(true)
     host.render()
-    expect(host.log).not.toContain('dirty:false')
-    vi.advanceTimersByTime(300)
     expect(host.log).toContain('dirty:false')
   })
 })

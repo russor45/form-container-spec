@@ -201,13 +201,13 @@ export class ContainerMachine {
     this.result = null
     this.baselineReady = false
     this.dirty = false
-    this.notifier.changed(false)
     this.host.opening()
     this.host.changed()
     this.host.afterRender(() => {
       if (this.destroyed || opening !== this.opening || !this.isOpen) return
       this.host.captureBaseline()
       this.baselineReady = true
+      this.notifier.recaptured() // the capture on opening is a recapture
     })
   }
 
