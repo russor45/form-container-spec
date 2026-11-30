@@ -609,7 +609,8 @@ export class FcsFormContainer extends LitElement {
     if (!form) return
     const dialog = this.#dialog
     if (this.#machine.state === 'submitting') {
-      const regions = [this.#region('content'), this.#region('notifications')].filter((r) => r !== null)
+      // The notifications region stays readable; named controls in it are still locked one by one.
+      const regions = [this.#region('content')].filter((r) => r !== null)
       this.#lock.apply(form, regions)
       const focused = this.#submitFocus
       if (!dialog || !focused) return

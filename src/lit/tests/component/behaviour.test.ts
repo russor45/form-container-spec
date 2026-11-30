@@ -106,6 +106,24 @@ describe('submission (§6)', () => {
   })
 })
 
+describe('the notifications region while submitting (§8)', () => {
+  it('is not inert, but a named control inside it is locked', async () => {
+    const result = pending()
+    const { element } = await mount(
+      { slots: { ...nameSlot, notifications: () => html`<input name="note" />` } },
+      () => result.promise,
+    )
+    button(element, 'Save').click()
+    await element.updateComplete
+    expect(element.isSubmitting).toBe(true)
+    expect(region(element, 'notifications').closest('[inert]')).toBeNull()
+    const note = $<HTMLInputElement>(element, 'input[name=note]')
+    expect(note.inert).toBe(true)
+    result.resolve()
+    await expect.poll(() => note.inert).toBe(false)
+  })
+})
+
 describe('dirty tracking (§8)', () => {
   it('follows input events, including controls outside the form', async () => {
     const { element } = await mount({
