@@ -256,3 +256,35 @@ describe('events and callbacks', () => {
     expect(seen).toEqual(['fcs-state-change', 'fcs-open-change'])
   })
 })
+
+describe('robustness', () => {
+  it('captures the baseline even if content reports a failed update', async () => {
+    class Broken extends HTMLElement {
+      get updateComplete() {
+        return Promise.reject(new Error('render failed'))
+      }
+    }
+    if (!customElements.get('fcs-test-broken')) customElements.define('fcs-test-broken', Broken)
+    const { element } = await mount({
+      slots: { content: () => html`<input name="name" value="Ada" /><fcs-test-broken></fcs-test-broken>` },
+    })
+    type(nameInput(element), 'Grace')
+    expect(element.isDirty).toBe(true)
+  })
+
+  it('keeps the opener when reopened during the exit', async () => {
+    const opener = document.createElement('button')
+    document.body.append(opener)
+    opener.focus()
+    const complete = vi.fn()
+    const { element } = await mount({ onCloseComplete: complete })
+    element.open = false
+    await element.updateComplete
+    element.open = true
+    await element.updateComplete
+    expect(complete).not.toHaveBeenCalled()
+    element.open = false
+    await expect.poll(() => complete.mock.calls.length).toBe(1)
+    expect(document.activeElement).toBe(opener)
+  })
+})

@@ -113,8 +113,11 @@ export class FcsFormContainer extends LitElement {
   /** Post-render work that `updateComplete` waits for. */
   readonly #pending = new Set<Promise<void>>()
   #focusRequested = false
+  /** True from #11 until the exit completes or the container reopens. */
+  #exiting = false
+  /** Identifies the current exit, so that an aborted one cannot complete. */
   #exitToken = 0
-  #exitRequested = false
+  #runningExit = -1
   #opener: HTMLElement | null = null
   readonly #lock = new EditLock()
   /** The element focused when the current submission started. */
@@ -241,7 +244,7 @@ export class FcsFormContainer extends LitElement {
     this.#machine = this.#createMachine()
     this.#announced = [false, false, null]
     this.#exitToken++
-    this.#exitRequested = false
+    this.#exiting = false
     this.#focusRequested = false
     this.#submitFocus = null
     this.#lock.release()
@@ -330,7 +333,7 @@ export class FcsFormContainer extends LitElement {
       opening: () => this.#opening(),
       beginExit: () => {
         this.#exitToken++
-        this.#exitRequested = true
+        this.#exiting = true
         this.#focusRequested = false
         this.requestUpdate()
       },
@@ -359,12 +362,12 @@ export class FcsFormContainer extends LitElement {
 
   #opening(): void {
     // A reopening during the exit keeps the original opener (A-24).
-    if (!this.#exitRequested) {
+    if (!this.#exiting) {
       const active = activeElement()
       this.#opener = active && !contains(this, active) ? active : null
     }
     this.#exitToken++
-    this.#exitRequested = false
+    this.#exiting = false
     if (this.#hasOpened) this.#contentEpoch++
     this.#hasOpened = true
     this.#focusRequested = true
@@ -374,7 +377,7 @@ export class FcsFormContainer extends LitElement {
 
   /** #12 */
   #closed(): void {
-    this.#exitRequested = false
+    this.#exiting = false
     this.#leaveModalStack()
     this.#dialog?.close()
     this.#returnFocus()
@@ -407,7 +410,8 @@ export class FcsFormContainer extends LitElement {
     for (const element of this.querySelectorAll('*')) {
       if (element.localName.includes('-')) updates.push((element as { updateComplete?: unknown }).updateComplete)
     }
-    await Promise.all(updates)
+    // A content element that fails to render must not stop the capture.
+    await Promise.allSettled(updates)
   }
 
   protected override async getUpdateComplete(): Promise<boolean> {
@@ -561,7 +565,7 @@ export class FcsFormContainer extends LitElement {
       this.#focusRequested = false
       this.#afterRender(() => this.#moveInitialFocus())
     }
-    if (this.#exitRequested && this.#machine.state === 'closing') this.#runExit()
+    if (this.#exiting && this.#runningExit !== this.#exitToken) this.#runExit()
   }
 
   #syncDialog(): void {
@@ -627,8 +631,8 @@ export class FcsFormContainer extends LitElement {
   }
 
   #runExit(): void {
-    this.#exitRequested = false
     const token = this.#exitToken
+    this.#runningExit = token
     const finish = () => {
       if (token === this.#exitToken) this.#machine.exitFinished()
     }
@@ -637,16 +641,9 @@ export class FcsFormContainer extends LitElement {
       setTimeout(finish) // inline: no transition, but still asynchronous (A-12)
       return
     }
-    // Remember that an exit is running, so a reopening keeps the opener.
-    this.#exitRequested = true
-    const running = this.#exitRunning
-    if (running === token) return
-    this.#exitRunning = token
     dialog.getBoundingClientRect() // flush styles so that the transition exists
     void Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished)).then(finish)
   }
-
-  #exitRunning = -1
 
   #watchRegions(): void {
     const observer = this.#resizeObserver
