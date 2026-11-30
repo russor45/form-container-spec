@@ -122,6 +122,8 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
   })
   /** What had focus in the surface when it left a shell. */
   let keptFocus: HTMLElement | null = null
+  /** Set when the surface leaves a shell; whether the shell itself had focus, as while submitting. */
+  let leaving: { shellFocused: boolean } | null = null
 
   function attach(host: HTMLElement): void {
     const surface = element.value
@@ -131,11 +133,20 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     keptFocus = null
     if (target && surface.contains(target)) target.focus()
     runWhenReady()
+    const left = leaving
+    leaving = null
+    // A change of shell while open, not an opening: the regions came along.
+    if (!left || !form.value || !surface.contains(form.value) || !isOpen()) return
+    if (host.parentElement?.contains(document.activeElement)) return
+    // A modal takes focus even if it was elsewhere; an inline form only keeps what it had.
+    if (positioned.value) moveFocus()
+    else if (left.shellFocused) host.parentElement?.focus()
   }
 
   function detach(): void {
     const active = document.activeElement
     if (active instanceof HTMLElement && element.value?.contains(active)) keptFocus = active
+    leaving = { shellFocused: active !== null && active === element.value?.parentElement?.parentElement }
   }
 
   let pendingReady: { openingId: number, run: () => void } | null = null
@@ -222,10 +233,12 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
   /** What had focus when the container opened (#1), kept across a reopening (#13). */
   let opener: Element | null = props.open && typeof document !== 'undefined' ? document.activeElement : null
 
+  const isOpen = (): boolean => snapshot.state !== 'closing' && snapshot.state !== 'closed'
+
   function returnFocus(): void {
     // A task later, when the surface has left the document.
     setTimeout(() => {
-      if (snapshot.state !== 'closing' && snapshot.state !== 'closed') return
+      if (isOpen()) return
       const active = document.activeElement
       // Leave focus alone if something else has taken it since.
       if (opener instanceof HTMLElement && opener.isConnected && (!active || active === document.body)) {
@@ -242,6 +255,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       if (open && snapshot.state === 'closed') {
         opener = document.activeElement
         keptFocus = null
+        leaving = null
       }
       machine.setOpen(open)
       if (open) return
