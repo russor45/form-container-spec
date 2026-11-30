@@ -90,6 +90,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/base/form-container/escape.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/base/form-container/fieldMessages.ts",
           "type": "registry:component"
         },

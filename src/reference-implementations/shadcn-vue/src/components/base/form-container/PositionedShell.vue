@@ -5,7 +5,8 @@
         <DialogOverlay data-fc-overlay :class="overlayClasses" />
         <!-- Every dismissal is cancelled: only the consumer changes `open` (§8, Control Model). -->
         <DialogContent
-          v-bind="$attrs" :class="classes" :data-fc-position="position"
+          ref="content" v-bind="$attrs" :class="classes"
+          :data-fc-position="position"
           aria-modal="true" :aria-labelledby="context.titleId" :aria-describedby="describedBy"
           @open-auto-focus.prevent @escape-key-down="onEscape"
           @pointer-down-outside="onPointerDownOutside" @focus-outside.prevent
@@ -21,10 +22,11 @@
 
 <script setup lang="ts">
 import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, type DialogContentEmits } from 'reka-ui'
-import { computed, type HTMLAttributes } from 'vue'
+import { computed, useTemplateRef, type HTMLAttributes } from 'vue'
 import { cn } from '@/lib/utils'
 import { useFormContainerContext, useInternals } from './context.js'
 import type { Position } from './types.js'
+import { escapeIsCloseRequest } from './escape.js'
 import DialogIds from './DialogIds.vue'
 import { overlayClasses, positionVariants } from './positionVariants.js'
 import SurfaceLifetime from './SurfaceLifetime.vue'
@@ -56,10 +58,20 @@ const classes = computed(() => cn(positionVariants({ position: props.position })
 // Explicitly `undefined` without a description, which also silences reka's warning.
 const describedBy = computed(() => (internals.hasDescription ? context.descriptionId : undefined))
 
+const content = useTemplateRef<InstanceType<typeof DialogContent>>('content')
+
+// reka listens on `window`, after the content has had the event, and dismisses only what is not
+// prevented. An event the content stopped never arrives.
 function onEscape(event: DialogContentEmits['escapeKeyDown'][0]): void {
-  event.preventDefault()
-  // Escape while composing text cancels the composition, not the container.
-  if (!event.isComposing) emit('closeRequest', 'escape')
+  const contentPrevented = event.defaultPrevented
+  if (escapeIsCloseRequest(event, content.value!.$el as Element, contentPrevented)) {
+    event.preventDefault()
+    emit('closeRequest', 'escape')
+  } else if (event.repeat || event.isComposing) {
+    event.preventDefault()
+  }
+  // Otherwise an inner popover or dialog may still close itself. `DialogRoot` is controlled, so
+  // reka's own dismissal has no effect here.
 }
 
 function onPointerDownOutside(event: DialogContentEmits['pointerDownOutside'][0]): void {
