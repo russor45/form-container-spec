@@ -41,3 +41,27 @@ Playwright 1.65.1 (Chromium), viewport 1280×800.
 - A pass shows the suite found no violation. It does not confirm the readings recorded in
   `AMBIGUITY-LOG.md`; where the suite accepts more than one reading, the log notes it (see the
   `suite` entries, added after this run).
+
+## Iteration after Run 1 (phase 6)
+
+No conformance failure required a change. After Run 1 the suite sources were read, and the element
+was reviewed:
+
+- **Fixed:** a content element whose `updateComplete` rejects stopped the baseline capture (found in
+  review; a component test was seen failing first).
+- **Changed:** exit-transition bookkeeping simplified, with a component test for keeping the opener
+  across a reopening (it passed before the change too).
+- **Experiment, not committed:** with the Tab wrap removed, `FCS-10-center-modal` and the four
+  `FCS-10-overlay-modal` tests fail (5 failed, 314 skipped by the name filter). See A-46.
+- **Added:** playground; log entries A-40 to A-47.
+
+## Run 2: final
+
+- **Date:** 2026-11-29
+- **Code:** commit "fix(lit): capture the baseline when content fails to render, and simplify exit
+  tracking" plus the playground and documents.
+- **MUST:** 319 tests: **288 passed, 0 failed, 31 skipped**. Duration 64 s.
+- **SHOULD:** 319 tests: **27 passed, 0 failed, 292 skipped**.
+- **Skips:** as in Run 1.
+- **Own tests:** 111 passed (106 plus 5 unit tests for result interpretation, written after the code
+  they cover). **Type-check:** no errors.

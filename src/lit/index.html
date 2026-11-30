@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>fcs-form-container playground</title>
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 48rem; padding: 1rem; }
+      fieldset { margin-bottom: 1rem; }
+      .controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+      [data-fcs-region='content'] label { display: block; margin-block: 0.5rem; }
+      [data-fcs-region='notifications'] p { color: #b00020; }
+      div[data-fcs-container] { border: 1px dashed GrayText; margin-block: 1rem; }
+      #log { background: rgb(127 127 127 / 0.12); min-height: 6rem; padding: 0.5rem; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>fcs-form-container</h1>
+
+    <fieldset>
+      <legend>Options</legend>
+      <div class="controls">
+        <label><input type="checkbox" id="guard" /> preventCloseWhenDirty</label>
+        <label><input type="checkbox" id="confirm" /> onCloseStart asks first</label>
+        <label><input type="checkbox" id="outside" /> footer outsideForm</label>
+        <label><input type="checkbox" id="stay" /> closeOnSuccess=false</label>
+        <label>
+          Submit result
+          <select id="result">
+            <option value="success">success</option>
+            <option value="error">error</option>
+            <option value="blocked">blocked</option>
+            <option value="throw">throws</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <p class="controls" id="openers"></p>
+    <p>Below 768px, <code>left</code>, <code>right</code> and <code>top</code> become <code>bottom</code>.</p>
+
+    <fcs-form-container id="demo" position="center"></fcs-form-container>
+
+    <h2>Events</h2>
+    <pre id="log" aria-live="off"></pre>
+
+    <script type="module" src="./playground.ts"></script>
+  </body>
+</html>

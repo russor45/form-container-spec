@@ -19,6 +19,11 @@ at that point.
   position-kind change between openings). Decisions on position-kind changes (A-22) and late answers (A-16)
   are derived from the specification text, but a reader should know the hints were visible.
 
+### I-02: a root file outside the allowed list was requested
+- **When:** phase 3.
+- **What happened:** one command ran `cat .gitignore` at the repository root, which is not on the brief's
+  list of readable files (nor on the forbidden list). It printed nothing, so no content was seen.
+
 ## Entries
 
 ### A-01 — Rejecting or ignoring an invalid position is two different behaviours
@@ -188,7 +193,7 @@ at that point.
 - **Phase:** read
 - **Question:** The container is `idle` and editable between settlement and capture. (1) Edits made in that window are absorbed into the baseline, so unsaved input is treated as saved. (2) A close request in the window enters `confirmingClose`: capture is skipped, `isDirty` stays `true` after a successful save, and the user may be asked to discard saved changes.
 - **Readings considered:** (a) capture synchronously where possible; (b) keep the lock until the capture.
-- **Decision:** keep the deferral to the container's own render (microtasks only, no user input can interleave), with a task-free chain.
+- **Decision:** keep the deferral as short as possible: the container's own render, plus the `updateComplete` of custom elements in the content (A-09). With native content that is microtasks only, so no user input can interleave. A custom element whose update takes longer reopens both windows.
 - **Suggested spec change:** "The lock of Editing During Submission remains until the capture."
 
 ### A-18 — "Changes not yet written to the DOM" cannot be known across rendering systems
@@ -410,3 +415,114 @@ at that point.
 - **Readings considered:** (a) content only; (b) every consumer slot.
 - **Decision:** (b): with `lazy=true` no slot function runs before the first opening; with `lazy=false` all run from mount.
 - **Suggested spec change:** "content" → "the `content` slot".
+
+### A-40 — Content and focus rules assume a rendering tree the platform does not guarantee
+- **Where:** §8, Dirty Tracking, "an `input`, `change`, or `reset` event dispatched within the container's `<form>`".
+- **Category:** web-components-fit
+- **Severity:** material
+- **Phase:** implement
+- **Question:** Web-component controls do not behave like native ones here. `change` events are not composed, so one from inside a control's shadow root never reaches the form. A form-associated element that calls `setFormValue` dispatches nothing. A control in a shadow root that is not form-associated is in no `FormData` at all.
+- **Readings considered:** (a) require such controls to dispatch `input` on the host; (b) intercept `ElementInternals`.
+- **Decision:** (a), the platform behaviour; documented in the README. Listeners are attached to the element's root node in both phases.
+- **Suggested spec change:** Add a note: custom form controls MUST (consumer requirement) be form-associated and dispatch a bubbling `input` event when their value changes.
+
+### A-41 — An element can mount before the consumer has configured it
+- **Where:** §8, Initial State, "If `open` is `true` at mount, transition #1 applies immediately: the dirty baseline is captured".
+- **Category:** web-components-fit
+- **Severity:** material
+- **Phase:** implement
+- **Question:** `<fcs-form-container open>` in markup mounts when parsed or upgraded, before any script has assigned `slots` or `onSubmit`. The baseline is then taken from an empty form; content assigned later makes the form "dirty" at the first event, even when no value differs from what was shown.
+- **Readings considered:** (a) mount is `connectedCallback`; (b) wait until `slots` is assigned (invents a state, and a slot-less container would never open).
+- **Decision:** (a). The README tells consumers to assign `slots` and callbacks before `open`, or to call `resetDirtyBaseline()`.
+- **Suggested spec change:** "…captured once the content supplied at mount has rendered", with a note for declarative hosts.
+
+### A-42 — "Slot data stays current" does not cover the consumer's own state
+- **Where:** §11, "Implementations MUST provide the following to slot content".
+- **Category:** web-components-fit
+- **Severity:** minor
+- **Phase:** design
+- **Question:** The container re-runs render functions when its own state changes, but cannot know that the consumer's state changed. Frameworks with one render tree get this for free.
+- **Readings considered:** (a) consumer reassigns `slots` or calls `requestUpdate()`; (b) a reactive-store protocol.
+- **Decision:** (a).
+- **Suggested spec change:** none.
+
+### A-43 — Opening focus on a native modal dialog happens twice
+- **Where:** §8 #1, "Capture the dirty baseline. Move focus"; §8.1, "A native `<dialog>` MUST NOT be given a `tabindex` attribute".
+- **Category:** web-components-fit
+- **Severity:** minor
+- **Phase:** implement
+- **Question:** `showModal()` runs the platform's focusing steps at once (possibly on a header or footer control), before the baseline capture and the specified target selection. Focusing the dialog itself without `tabindex` relies on the engine treating `dialog.focus()` as valid; only Chromium was tested.
+- **Readings considered:** (a) override after the capture; (b) steer the platform with temporary `autofocus` attributes.
+- **Decision:** (a).
+- **Suggested spec change:** Note that a transient platform focus before the specified one is acceptable.
+
+### A-44 — When must a scrolling region's `tabindex` be right?
+- **Where:** §8.1, Accessibility, "a region that scrolls and contains no focusable element SHOULD take `tabindex="0"`".
+- **Category:** spec-ambiguous
+- **Severity:** minor
+- **Phase:** implement
+- **Question:** Scrolling depends on content, viewport, fonts and images, all of which change without any container state change.
+- **Readings considered:** (a) check on render; (b) observe sizes and DOM changes.
+- **Decision:** (b): `ResizeObserver` and `MutationObserver`, plus a check after each update.
+- **Suggested spec change:** none.
+
+### A-45 — The suite requires light DOM for consumer content
+- **Where:** `src/conformance/src/context.ts` (`maybeForm`, `title`, `status`), against the README's "works with any framework".
+- **Category:** suite
+- **Severity:** material
+- **Phase:** iterate
+- **Question:** The suite finds the form with `document.querySelector(probe).closest('form')`, the title with `document.getElementById`, and the status region with `form.querySelector('[role="status"]')`. None crosses a shadow boundary, so a shadow-DOM implementation that conforms to the specification could not pass, and a role set through `ElementInternals` would not be seen.
+- **Readings considered:** n/a.
+- **Decision:** No effect here (light DOM was chosen from the specification before the sources were read). Recorded.
+- **Suggested spec change:** Either state in the specification that regions and the form must be in the document tree, or let adapters supply the locators.
+
+### A-46 — The suite demands a stricter focus trap than a native modal dialog
+- **Where:** `suites/semantics.ts`, `expectModal`; spec §10, "focus trapped within the container".
+- **Category:** suite
+- **Severity:** material
+- **Phase:** iterate
+- **Question:** Resolves A-32 in the suite's favour without the specification saying so. Verified by experiment: with the Tab wrap removed (native `showModal()` only), `FCS-10-center-modal` and all four `FCS-10-overlay-modal` tests fail with "focus stays inside after Tab 5".
+- **Readings considered:** see A-32.
+- **Decision:** keep the wrap.
+- **Suggested spec change:** As A-32. The specification presents the native element as providing the semantics, so an implementer will not expect to need extra code.
+
+### A-47 — The suite accepts either reading of many material ambiguities
+- **Where:** `src/conformance/src/suites/`.
+- **Category:** suite
+- **Severity:** material
+- **Phase:** iterate
+- **Question:** Two implementations could both pass and behave differently. No test was found that constrains: a stale answer meeting a new confirmation (A-16; the "after reopening" test makes no second request); `onDirtyChange` across openings (A-14); `null` and malformed results (A-06); controls associated through `form=`, for dirty tracking or the lock (A-19, A-21); edits during `confirmingClose` (A-15); Escape handled by content (A-30); focus when only the footer is focusable (A-23; the test empties the footer); `lazy` for slots other than content (A-39); the fallback for an invalid position (A-01); inline hidden against removed (A-11); a consumer-driven position change (A-22); element moves (A-25).
+- **Readings considered:** n/a.
+- **Decision:** own component tests cover most of the readings chosen here.
+- **Suggested spec change:** Decide these in the specification, then add tests.
+
+## Summary
+
+47 entries (A-01 to A-47), plus 2 access incidents (I-01, I-02). 39 entries were written at first read,
+before any code existed. A-40 to A-47 were written together after the first full run, including those
+whose `Phase` records that the issue arose earlier, during design or implementation.
+
+| Category | blocking | material | minor | total |
+| --- | --- | --- | --- | --- |
+| spec-gap | 0 | 11 | 2 | 13 |
+| spec-ambiguous | 0 | 7 | 3 | 10 |
+| spec-contradiction | 0 | 1 | 1 | 2 |
+| spec-editorial | 0 | 0 | 4 | 4 |
+| web-components-fit | 1 | 10 | 4 | 15 |
+| suite | 0 | 3 | 0 | 3 |
+| **total** | **1** | **32** | **14** | **47** |
+
+### The three entries that matter most
+
+1. **A-16, a stale `onCloseStart` answer can close a newer confirmation.** The rule tests only the
+   state, so following it literally lets an answer to an abandoned request close the container.
+   Submissions have identity tracking; close confirmations need it too.
+2. **A-15, edits made while confirming a close are lost, even with `preventCloseWhenDirty`.** Following
+   the transition table exactly discards unsaved work in a container configured to protect it.
+3. **A-19, controls associated through `form=` are submitted but not covered.** Their events are not
+   "within the `<form>`" and the one named locking technique does not reach them, in exactly the layout
+   (`outsideForm`) the specification offers.
+
+For the research question (can this be built in another paradigm?), also see A-04 and A-05 (the
+content model assumes one DOM tree and render-function slots) and A-45 (the suite cannot test a
+shadow-DOM implementation at all).

@@ -1,0 +1,126 @@
+# `<fcs-form-container>`
+
+A Lit 3 custom element implementing the
+[Form Container Specification](../../spec/specification.md) (FCS) v0.2.0: one form that can be
+presented as a modal dialog (`center`), an edge panel (`left`, `right`, `top`, `bottom`) or in the
+page (`inline`), with the same lifecycle, submission and state behaviour in every position.
+
+It was built from the specification alone. See [AMBIGUITY-LOG.md](AMBIGUITY-LOG.md) for where the
+specification needed interpretation, [CONFORMANCE.md](CONFORMANCE.md) for the conformance statement,
+and [DESIGN.md](DESIGN.md) for the design.
+
+## Using the element
+
+```ts
+import { html } from 'lit'
+import '@form-container-protocol/lit'
+
+const container = document.createElement('fcs-form-container')
+
+// Configure before opening: the dirty baseline is taken from the content present at opening.
+container.position = 'right'
+container.formTitle = 'Edit profile'
+container.slots = {
+  content: ({ submitResult }) => html`
+    <label>Name <input name="name" value="Ada" /></label>
+    ${submitResult?.status === 'error' ? html`<p>${submitResult.errors.fields?.name}</p>` : ''}
+  `,
+}
+container.onSubmit = async (data) => {
+  await save(data) // returning nothing means success
+}
+container.onOpenChange = (open) => {
+  container.open = open // the element never closes itself
+}
+document.body.append(container)
+
+editButton.addEventListener('click', () => (container.open = true))
+```
+
+In a Lit template:
+
+```ts
+html`<fcs-form-container
+  position="center"
+  form-title="New item"
+  .open=${this.open}
+  .slots=${{ content: () => html`<label>Title <input name="title" /></label>` }}
+  .onOpenChange=${(open: boolean) => (this.open = open)}
+  .onSubmit=${(data: Record<string, unknown>) => this.create(data)}
+></fcs-form-container>`
+```
+
+### API
+
+| Property | Attribute | Default |
+| --- | --- | --- |
+| `position` | `position` | required |
+| `open` | `open` | `false` |
+| `formTitle` | `form-title` | `"Form"` |
+| `mobilePosition` | `mobile-position` | left, right, top → bottom; others unchanged |
+| `footerPlacement` | `footer-placement` | `insideForm` |
+| `closeOnSuccess` | `close-on-success` (`"false"` turns it off) | `true` |
+| `preventCloseWhenDirty` | `prevent-close-when-dirty` | `false` |
+| `lazy` | `lazy` | `false` |
+| `debounceMs` | `debounce-ms` | `300` |
+| `mobileBreakpoint` | `mobile-breakpoint` | `768` |
+| `headingLevel` | `heading-level` | `2` |
+| `submitLabel`, `cancelLabel` | `submit-label`, `cancel-label` | `"Save"`, `"Cancel"` |
+| `onSubmit`, `onOpenChange`, `onCloseStart`, `onDirtyChange`, `onCloseComplete` | property only | — |
+| `slots` | property only | — |
+
+- **State:** `isDirty`, `isSubmitting`, `submitResult` (read-only).
+- **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`.
+- **Events** (do not bubble): `fcs-state-change`, `fcs-open-change`, `fcs-dirty-change`,
+  `fcs-close-complete`.
+
+### Slots
+
+`slots` holds render functions `(data) => renderable` named `header`, `content`, `footer` and
+`notifications`. Each receives `formId`, `titleId`, `isDirty`, `isSubmitting`, `submitResult`,
+`resetDirtyBaseline` and `requestClose`. HTML `<slot>` and child elements are **not** used.
+
+### Things to know
+
+- **Your obligations** (spec §8, §8.1): a `header` slot renders exactly one heading with
+  `id=${titleId}`; with `preventCloseWhenDirty`, provide a control that discards and closes; every
+  `onSubmit` promise settles; outside the form, submit buttons set `form=${formId}`; a
+  `notifications` slot presents every message as text.
+- **Order matters in markup.** `<fcs-form-container open>` opens as soon as the element exists. Assign
+  `slots` and callbacks first, or call `resetDirtyBaseline()` once the content is there (A-41).
+- **Your state changed?** Assign a new `slots` object or call `requestUpdate()` (A-42).
+- **`this` in slot listeners** is the container, because Lit binds listeners to the rendering host. Use
+  arrow functions.
+- **Custom form controls** must be form-associated and dispatch a bubbling `input` event (A-40).
+- **Values set from script** are not observed until you dispatch `input` or reset the baseline.
+- **Styling:** the element renders into light DOM, so your CSS applies. Hooks:
+  `[data-fcs-container]`, `[data-position]`, `[data-state]`, `[data-fcs-region]`.
+- **Shadow roots:** the element works inside your component's shadow root; `formId` and `titleId`
+  then resolve within that root.
+
+## Development
+
+Requires Node 22.18+, pnpm 10 and Playwright's Chromium. In `src/lit/`:
+
+```sh
+pnpm install --ignore-workspace
+pnpm dev                        # playground (index.html)
+pnpm typecheck
+pnpm test                       # unit (Node) and component (Chromium) tests
+pnpm test:conformance           # conformance suite, MUST (blocking)
+pnpm test:conformance:advisory  # conformance suite, SHOULD (advisory)
+```
+
+If `src/conformance/node_modules` is missing, run `pnpm install` there first.
+
+## Design in brief
+
+- **Light DOM with render-function slots**, so consumer controls are real descendants of the one
+  `<form>` and ids resolve.
+- **The §8 state machine is framework-free** ([src/machine.ts](src/machine.ts)) and tested row by row.
+- **Native `<dialog>` with `showModal()`** for positioned containers, with `closedby="none"`, own
+  Escape and backdrop handling, and a Tab wrap-around. All edge positions are overlays.
+- **The `open` setter drives the machine synchronously**; DOM work follows Lit's update, and
+  `updateComplete` waits for it.
+- **Submission locking uses `inert`**, which keeps values in the form data.
+- **Content is re-created on each later opening**, so entered values do not carry over.
