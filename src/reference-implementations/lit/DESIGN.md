@@ -29,6 +29,7 @@ children of the element are not used.
   `onCloseStart` (#4 against #5).
 - Notification-only callbacks are *additionally* dispatched as non-bubbling events
   (`fcs-open-change`, `fcs-dirty-change`, `fcs-close-complete`), after the callback.
+- `onDirtyInactivity` has no event, because its presence is what turns dirty inactivity on (spec §8) and an element cannot tell whether an event has listeners.
 - An exception thrown by a notification callback is reported with `reportError` and does not
   interrupt the state machine.
 
