@@ -9,6 +9,7 @@ import type {
   CloseRequestReason,
   ContainerState,
   FormValues,
+  SubmitDetails,
   SubmitResult,
 } from './types'
 import { createDirtyNotifier } from './dirtyNotifier'
@@ -28,7 +29,7 @@ export interface MachineEffects {
   emitOpenChange(reason: CloseReason): void
   emitDirtyChange(isDirty: boolean): void
   emitCloseComplete(): void
-  callOnSubmit(data: FormValues): unknown
+  callOnSubmit(data: FormValues, details: SubmitDetails): unknown
   /** The consumer's `onCloseStart`, if one is provided right now. */
   closeStartHandler(): ((reason: CloseRequestReason) => unknown) | undefined
   /** The consumer's `onDirtyInactivity`, if one is provided right now. */
@@ -55,7 +56,7 @@ export interface FormContainerMachine {
   mount(open: boolean): void
   setOpen(open: boolean): void
   /** #2. Returns whether a submission started. Native submission is cancelled by the caller. */
-  submit(): boolean
+  submit(submitter?: HTMLElement | null): boolean
   /** A close request from any source. */
   closeRequest(reason: CloseRequestReason): void
   /** The public `requestClose` action. */
@@ -298,7 +299,7 @@ export function createFormContainerMachine(
       snapshot.state = 'closing'
     },
 
-    submit() {
+    submit(submitter = null) {
       if (unmounted || snapshot.state !== 'idle') return false
 
       const data = toSubmitData(effects.captureValues() ?? [])
@@ -312,7 +313,7 @@ export function createFormContainerMachine(
 
       let outcome: unknown
       try {
-        outcome = effects.callOnSubmit(data)
+        outcome = effects.callOnSubmit(data, { submitter })
         if (isThenable(outcome)) {
           Promise.resolve(outcome).then(
             (value) => settle(submission, () => interpret(value)),

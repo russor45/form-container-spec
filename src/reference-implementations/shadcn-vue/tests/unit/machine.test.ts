@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FormEntries } from '../../src/components/base/form-container/formValues.js'
 import { createFormContainerMachine } from '../../src/components/base/form-container/machine.js'
-import type { CloseRequestReason, FormValues } from '../../src/components/base/form-container/types.js'
+import type { CloseRequestReason, FormValues, SubmitDetails } from '../../src/components/base/form-container/types.js'
 
 function deferred<T>() {
   let resolve!: (value: T) => void
@@ -31,7 +31,7 @@ function setup() {
     ready: [] as Array<() => void>,
     log: [] as string[],
   }
-  const onSubmit = vi.fn<(data: FormValues) => unknown>()
+  const onSubmit = vi.fn<(data: FormValues, details: SubmitDetails) => unknown>()
   const closeStart = { handler: undefined as ((reason: CloseRequestReason) => unknown) | undefined }
 
   const effects = {
@@ -256,7 +256,13 @@ describe('machine', () => {
       t.onSubmit.mockReturnValue(new Promise(() => {}))
       expect(t.machine.submit()).toBe(true)
       expect(t.snapshot).toMatchObject({ state: 'submitting', isSubmitting: true, submitResult: null })
-      expect(t.onSubmit).toHaveBeenCalledWith({ name: 'Ada' })
+      expect(t.onSubmit).toHaveBeenCalledWith({ name: 'Ada' }, { submitter: null })
+    })
+
+    it('passes the submitter in the submit details', () => {
+      const submitter = {} as HTMLElement
+      t.machine.submit(submitter)
+      expect(t.onSubmit.mock.calls[0]![1]!.submitter).toBe(submitter)
     })
 
     it('clears the previous result', async () => {

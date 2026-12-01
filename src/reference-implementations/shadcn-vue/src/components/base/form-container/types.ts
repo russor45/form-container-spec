@@ -34,6 +34,12 @@ export type FormValue = FormDataEntryValue | FormDataEntryValue[]
 /** Submit data: one key per entry name; an array when a name has two or more entries (spec §6). */
 export type FormValues = Record<string, FormValue>
 
+/** The second argument of `onSubmit` (spec §6, Submit Details). */
+export interface SubmitDetails {
+  /** What submitted the form: the submit button, or `null` for `requestSubmit()` without one. */
+  submitter: HTMLElement | null
+}
+
 export type SubmitHandler = (data: FormValues) => void | SubmitResult | Promise<void | SubmitResult>
 
 export type CloseStartHandler = (reason: CloseRequestReason) => boolean | Promise<boolean>
