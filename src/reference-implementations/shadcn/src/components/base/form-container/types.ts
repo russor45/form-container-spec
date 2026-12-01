@@ -70,6 +70,8 @@ export interface FormContainerSlotProps {
   requestClose: (reason: ActionCloseReason) => void
   /** Submits again; takes effect only while `idle` after a retryable error (spec §7). */
   retry: () => void
+  /** Discards the edits and starts over; takes effect only while open (spec §8, #14). */
+  restart: () => void
 }
 
 /** A slot as a render prop (spec Appendix B). Call no hooks directly inside it. */
@@ -90,6 +92,7 @@ export interface FormContainerHandle {
   resetDirtyBaseline: () => void
   requestClose: (reason: ActionCloseReason) => void
   retry: () => void
+  restart: () => void
 }
 
 /** Every other attribute is applied to the container element. */
@@ -112,6 +115,11 @@ export interface FormContainerProps
   onCloseComplete?: () => void
   /** Default header title. Falls back to `labels.title`, then "Form". */
   title?: string
+  /**
+   * What the form is showing, such as a record id. A change while open restarts the container, so
+   * that nothing carries from one record to another (spec §8, #14).
+   */
+  formKey?: string | number
   mobilePosition?: Position
   footerPlacement?: FooterPlacement
   closeOnSuccess?: boolean

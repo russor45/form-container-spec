@@ -22,8 +22,8 @@ import {
 } from './harness.js'
 
 const SLOT_KEYS = [
-  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'requestClose', 'resetDirtyBaseline', 'retry', 'submitResult',
-  'titleId',
+  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'requestClose', 'resetDirtyBaseline', 'restart', 'retry',
+  'submitResult', 'titleId',
 ]
 
 const nameField = <input name="name" aria-label="Name" />
