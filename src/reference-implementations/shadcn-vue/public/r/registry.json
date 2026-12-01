@@ -110,6 +110,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/base/form-container/inactivityTimer.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/base/form-container/index.ts",
           "type": "registry:component"
         },

@@ -133,6 +133,11 @@
           "target": "@components/base/form-container/ids.ts"
         },
         {
+          "path": "src/components/base/form-container/inactivityTimer.ts",
+          "type": "registry:component",
+          "target": "@components/base/form-container/inactivityTimer.ts"
+        },
+        {
           "path": "src/components/base/form-container/index.ts",
           "type": "registry:component",
           "target": "@components/base/form-container/index.ts"

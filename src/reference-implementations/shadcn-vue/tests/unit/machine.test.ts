@@ -18,7 +18,13 @@ const flushPromises = async (): Promise<void> => {
 }
 
 function setup() {
-  const config = { closeOnSuccess: true, preventCloseWhenDirty: false, debounceMs: 100 }
+  const config = {
+    closeOnSuccess: true,
+    preventCloseWhenDirty: false,
+    debounceMs: 100,
+    dirtyInactivityMs: 1000 as number | undefined,
+  }
+  const inactivity = { handler: undefined as (() => void) | undefined }
   const world = {
     values: [['name', 'Ada']] as FormEntries,
     rendered: [] as Array<() => void>,
@@ -34,6 +40,7 @@ function setup() {
     emitCloseComplete: vi.fn(),
     callOnSubmit: onSubmit,
     closeStartHandler: () => closeStart.handler,
+    dirtyInactivityHandler: () => inactivity.handler,
     captureValues: vi.fn(() => {
       world.log.push('capture')
       return world.values.map((entry): [string, FormDataEntryValue] => [...entry])
@@ -47,6 +54,7 @@ function setup() {
     closeOnSuccess: () => config.closeOnSuccess,
     preventCloseWhenDirty: () => config.preventCloseWhenDirty,
     debounceMs: () => config.debounceMs,
+    dirtyInactivityMs: () => config.dirtyInactivityMs,
     genericError: () => 'Generic failure',
   })
 
@@ -64,7 +72,19 @@ function setup() {
     machine.updateDirty()
   }
 
-  return { machine, snapshot: machine.snapshot, config, world, onSubmit, closeStart, effects, flush, openNow, type }
+  return {
+    machine,
+    snapshot: machine.snapshot,
+    config,
+    world,
+    onSubmit,
+    closeStart,
+    inactivity,
+    effects,
+    flush,
+    openNow,
+    type,
+  }
 }
 
 describe('machine', () => {
@@ -582,6 +602,215 @@ describe('machine', () => {
       t.machine.requestClose('escape' as never)
       expect(t.effects.emitOpenChange.mock.calls).toEqual([['cancel'], ['close-button']])
       expect(warn).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('dirty inactivity', () => {
+    let notify: ReturnType<typeof vi.fn<() => void>>
+
+    beforeEach(() => {
+      notify = vi.fn<() => void>()
+      t.inactivity.handler = notify
+      t.openNow()
+    })
+
+    const quiet = (ms = 5000): void => {
+      vi.advanceTimersByTime(ms)
+      expect(notify).not.toHaveBeenCalled()
+    }
+    /** The call comes after exactly the full duration from now. */
+    const callsAfterFullDuration = (): void => {
+      quiet(999)
+      vi.advanceTimersByTime(1)
+      expect(notify).toHaveBeenCalledTimes(1)
+    }
+
+    it('calls once, with no arguments, after the full duration', () => {
+      t.type('Grace')
+      callsAfterFullDuration()
+      vi.advanceTimersByTime(5000)
+      expect(notify.mock.calls).toEqual([[]])
+    })
+
+    it('changes nothing when it fires', () => {
+      t.type('Grace')
+      const before = { ...t.snapshot }
+      vi.advanceTimersByTime(1000)
+      expect(t.snapshot).toEqual(before)
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it.each(['Linus', 'Grace'])('a further value change to %s restarts it', (value) => {
+      t.type('Grace')
+      vi.advanceTimersByTime(600)
+      t.type(value)
+      callsAfterFullDuration()
+    })
+
+    it('stops when the form becomes clean', () => {
+      t.type('Grace')
+      t.type('Ada')
+      quiet()
+    })
+
+    it('does not start without a handler', () => {
+      t.inactivity.handler = undefined
+      t.type('Grace')
+      t.inactivity.handler = notify
+      quiet()
+    })
+
+    it.each(['handler', 'duration'] as const)('stops when synced without a %s', (missing) => {
+      t.type('Grace')
+      if (missing === 'handler') t.inactivity.handler = undefined
+      else t.config.dirtyInactivityMs = undefined
+      t.machine.syncDirtyInactivity()
+      t.inactivity.handler = notify
+      t.config.dirtyInactivityMs = 1000
+      t.machine.syncDirtyInactivity()
+      quiet()
+    })
+
+    it('a sync while enabled leaves the running timer and its duration alone', () => {
+      t.type('Grace')
+      vi.advanceTimersByTime(600)
+      t.config.dirtyInactivityMs = 5000
+      t.machine.syncDirtyInactivity()
+      vi.advanceTimersByTime(400)
+      expect(notify).toHaveBeenCalledTimes(1)
+    })
+
+    it('stops when the baseline is recaptured', () => {
+      t.type('Grace')
+      t.machine.resetDirtyBaseline()
+      t.flush()
+      quiet()
+    })
+
+    it.each(['closing', 'closed'] as const)('stops on entering %s', (state) => {
+      t.type('Grace')
+      t.machine.setOpen(false)
+      if (state === 'closed') t.machine.exitComplete()
+      quiet()
+    })
+
+    it('stops on reopening from closing', () => {
+      t.type('Grace')
+      t.machine.setOpen(false)
+      t.openNow()
+      quiet()
+    })
+
+    it('stops on unmount', () => {
+      t.type('Grace')
+      t.machine.unmount()
+      quiet()
+    })
+
+    it('stops while submitting, even if a value changes', () => {
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      t.type('Grace')
+      t.machine.submit()
+      t.type('Linus')
+      quiet()
+    })
+
+    it.each([
+      ['error', { status: 'error', errors: {} }],
+      ['blocked', { status: 'blocked', reason: 'No' }],
+    ])('#10 starts it again after an %s result', async (_, result) => {
+      const submission = deferred<unknown>()
+      t.onSubmit.mockReturnValue(submission.promise)
+      t.type('Grace')
+      t.machine.submit()
+      vi.advanceTimersByTime(600)
+      submission.resolve(result)
+      await flushPromises()
+      callsAfterFullDuration()
+    })
+
+    it('does not start after a success that leaves the container open', () => {
+      t.config.closeOnSuccess = false
+      t.type('Grace')
+      t.machine.submit()
+      t.flush()
+      quiet()
+    })
+
+    it('does not start for a settlement after the container closed', async () => {
+      const submission = deferred<unknown>()
+      t.onSubmit.mockReturnValue(submission.promise)
+      t.type('Grace')
+      t.machine.submit()
+      t.machine.setOpen(false)
+      submission.resolve({ status: 'error', errors: {} })
+      await flushPromises()
+      quiet()
+    })
+
+    it('stops while confirming a close, even if a value changes', () => {
+      t.closeStart.handler = () => new Promise(() => {})
+      t.type('Grace')
+      t.machine.closeRequest('cancel')
+      t.type('Linus')
+      quiet()
+    })
+
+    it.each([
+      ['#6', true],
+      ['#7', false],
+    ])('%s starts it again when onCloseStart answers %s', async (_, value) => {
+      const answer = deferred<boolean>()
+      t.closeStart.handler = () => answer.promise
+      t.type('Grace')
+      t.machine.closeRequest('cancel')
+      vi.advanceTimersByTime(600)
+      answer.resolve(value)
+      await flushPromises()
+      callsAfterFullDuration()
+    })
+
+    it('does not start when the consumer closes during #6', () => {
+      t.closeStart.handler = () => true
+      t.effects.emitOpenChange.mockImplementation(() => t.machine.setOpen(false))
+      t.type('Grace')
+      t.machine.closeRequest('cancel')
+      quiet()
+    })
+
+    it('does not start after #7 when the form became clean while confirming', async () => {
+      const answer = deferred<boolean>()
+      t.closeStart.handler = () => answer.promise
+      t.type('Grace')
+      t.machine.closeRequest('cancel')
+      t.type('Ada')
+      answer.resolve(false)
+      await flushPromises()
+      quiet()
+    })
+
+    it('a stale answer does not restart it', async () => {
+      const stale = deferred<boolean>()
+      t.closeStart.handler = () => stale.promise
+      t.machine.closeRequest('cancel')
+      t.machine.setOpen(false)
+      t.openNow()
+      t.type('Grace')
+      vi.advanceTimersByTime(600)
+      stale.resolve(false)
+      await flushPromises()
+      vi.advanceTimersByTime(400)
+      expect(notify).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps a throwing handler from escaping', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      notify.mockImplementation(() => {
+        throw new Error('x')
+      })
+      t.type('Grace')
+      expect(() => vi.advanceTimersByTime(1000)).not.toThrow()
+      expect(error).toHaveBeenCalledOnce()
     })
   })
 
