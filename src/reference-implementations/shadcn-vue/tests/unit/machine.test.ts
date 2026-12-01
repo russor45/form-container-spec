@@ -647,6 +647,30 @@ describe('machine', () => {
       callsAfterFullDuration()
     })
 
+    it('a recheck that finds the same values is not activity', () => {
+      t.type('Grace')
+      vi.advanceTimersByTime(600)
+      t.machine.recheckDirty()
+      vi.advanceTimersByTime(400)
+      expect(notify).toHaveBeenCalledTimes(1)
+    })
+
+    it('a recheck that finds other values restarts it', () => {
+      t.type('Grace')
+      vi.advanceTimersByTime(600)
+      t.world.values = [['name', 'Linus']]
+      t.machine.recheckDirty()
+      callsAfterFullDuration()
+    })
+
+    it('a recheck that finds the baseline stops it', () => {
+      t.type('Grace')
+      t.world.values = [['name', 'Ada']]
+      t.machine.recheckDirty()
+      expect(t.snapshot.isDirty).toBe(false)
+      quiet()
+    })
+
     it('stops when the form becomes clean', () => {
       t.type('Grace')
       t.type('Ada')
@@ -772,7 +796,7 @@ describe('machine', () => {
 
     it('does not start when the consumer closes during #6', () => {
       t.closeStart.handler = () => true
-      t.effects.emitOpenChange.mockImplementation(() => t.machine.setOpen(false))
+      t.effects.emitOpenChange.mockImplementation(() => void t.machine.setOpen(false))
       t.type('Grace')
       t.machine.closeRequest('cancel')
       quiet()

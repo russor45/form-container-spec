@@ -63,6 +63,11 @@ export interface FormContainerMachine {
   resetDirtyBaseline(): void
   /** Re-evaluates `isDirty` after an observable value change. */
   updateDirty(): void
+  /**
+   * Reads the values again after a change already reported, for example once the framework has
+   * put a rejected edit back. Counts as activity only if they differ.
+   */
+  recheckDirty(): void
   /** `dirtyInactivityMs` or `onDirtyInactivity` changed. */
   syncDirtyInactivity(): void
   /** #12: the exit transition completed. */
@@ -89,6 +94,8 @@ export function createFormContainerMachine(
   let submissionCounter = 0
   let currentSubmission: number | null = null
   let confirmToken = 0
+  /** The values as last read after a value change. */
+  let observed: FormEntries | null = null
   /** Increments whenever the container leaves `idle` or starts over. */
   let idleEpoch = 0
   let unmounted = false
@@ -207,6 +214,18 @@ export function createFormContainerMachine(
         })
       })
     })
+  }
+
+  function evaluateDirty(isRecheck: boolean): void {
+    if (unmounted || !isOpenState() || baseline === null) return
+    const values = effects.captureValues()
+    if (values === null) return
+    const unchanged = observed !== null && valuesEqual(observed, values)
+    observed = values
+    setDirty(!valuesEqual(baseline, values))
+    // Every value change counts as activity, also one that leaves `isDirty` as it was.
+    if (!snapshot.isDirty) inactivity.stop()
+    else if (snapshot.state === 'idle' && !(isRecheck && unchanged)) inactivity.restart()
   }
 
   function answerClose(token: number, reason: CloseRequestReason, answer: unknown): void {
@@ -330,15 +349,8 @@ export function createFormContainerMachine(
       })
     },
 
-    updateDirty() {
-      if (unmounted || !isOpenState() || baseline === null) return
-      const values = effects.captureValues()
-      if (values === null) return
-      setDirty(!valuesEqual(baseline, values))
-      // Every value change counts as activity, also one that leaves `isDirty` as it was.
-      if (!snapshot.isDirty) inactivity.stop()
-      else if (snapshot.state === 'idle') inactivity.restart()
-    },
+    updateDirty: () => evaluateDirty(false),
+    recheckDirty: () => evaluateDirty(true),
 
     syncDirtyInactivity() {
       if (!isTimerDuration(inactivityDuration())) inactivity.stop()

@@ -65,6 +65,7 @@ export function Settings() {
 | `onSubmit` | `(data: FormValues) => void \| SubmitResult \| Promise<…>` | required | Make sure the promise settles. |
 | `onCloseStart` | `(reason) => boolean \| Promise<boolean>` | — | Answer `false` to stay open. |
 | `onDirtyChange` | `(isDirty: boolean) => void` | — | `isDirty` stayed unchanged for `debounceMs`. |
+| `onDirtyInactivity` | `() => void` | — | The form stayed dirty, with no value change, for `dirtyInactivityMs`. |
 | `onCloseComplete` | `() => void` | — | The exit transition finished. |
 | `title` | `string` | `labels.title` ("Form") | Default header title. |
 | `mobilePosition` | `Position` | derived from `position` | |
@@ -73,6 +74,7 @@ export function Settings() {
 | `preventCloseWhenDirty` | `boolean` | `false` | Provide a way to discard changes. |
 | `lazy` | `boolean` | `false` | Content is rendered only while open or closing. |
 | `debounceMs` | `number` | `300` | Delay for `onDirtyChange`. |
+| `dirtyInactivityMs` | `number` | — | A positive number turns `onDirtyInactivity` on. |
 
 Additional, framework-specific props:
 

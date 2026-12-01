@@ -8,7 +8,7 @@ Every MUST and SHOULD requirement marked **auto** is tested by the [conformance 
 
 | Run | Command | Result |
 | --- | --- | --- |
-| MUST (blocking, part of `pnpm test`) | `pnpm test:conformance` | 314 passed, 33 skipped (29 SHOULD-level, 4 non-blocking). |
+| MUST (blocking, part of `pnpm test`) | `pnpm test:conformance` | 343 passed, 33 skipped (29 SHOULD-level, 4 non-blocking). |
 | SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 passed; the rest not selected or not applicable. |
 
 The edge positions are overlays, so the tests for non-blocking rendering are skipped. The suite runs the component under `StrictMode`.
@@ -41,7 +41,7 @@ The edge positions are overlays, so the tests for non-blocking rendering are ski
 
 - **When rendered slot data changes.** After a value changes, the `ref` handle shows the new `isDirty` at once. Render props and `useFormContainerContext()` receive it in the next task, because a render during the event would overwrite the user's edit in a controlled field.
 - **When the content has rendered.** The dirty baseline is captured, and focus moved, one task after the content appears, so that controls that fill in over several renders (such as a Radix `Select`) are included.
-- **Hidden trees.** While React hides a mounted container (`<Activity>`, Suspense), answers from `onSubmit` and `onCloseStart` wait, and apply when it is shown again.
+- **Hidden trees.** While React hides a mounted container (`<Activity>`, Suspense), answers from `onSubmit` and `onCloseStart` wait, and apply when it is shown again. Hiding also stops a running inactivity timer; the next value change starts it again.
 - **Toggling `open` within one batch** is not observed: React applies only the final value.
 - **Escape and popovers.** Radix cancels an Escape `keydown` while the container is the topmost layer, so a native `[popover]` inside a positioned container cannot close itself with Escape. The press is not a close request.
 - **Escape after focus is lost.** A press on the page itself, with nothing focused, is a close request of the topmost dialog.

@@ -16,6 +16,7 @@ import { getAutofocusTarget, getInitialFocusTarget } from './focus'
 import { collectFormValues } from './formValues'
 import { claimId } from './ids'
 import { resolveLabels } from './labels'
+import { isTimerDuration } from './inactivityTimer'
 import { createFormContainerMachine } from './machine'
 import { isPosition, resolveEffectivePosition } from './positions'
 import { createSnapshotStore } from './store'
@@ -189,6 +190,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
         const ask = props.onCloseStart
         return ask && ((reason) => holdWhileHidden(ask(reason)))
       },
+      dirtyInactivityHandler: () => props.onDirtyInactivity,
       captureValues: () => (form ? collectFormValues(form) : null),
       afterRender,
       whenContentReady: (run) => {
@@ -212,6 +214,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
       closeOnSuccess: () => props.closeOnSuccess,
       preventCloseWhenDirty: () => props.preventCloseWhenDirty,
       debounceMs: () => props.debounceMs,
+      dirtyInactivityMs: () => props.dirtyInactivityMs,
       genericError: () => resolveLabels(props.labels).genericError,
     },
     snapshot,
@@ -280,7 +283,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     // React puts a controlled field back after the event if the consumer did not accept the edit.
     if (handled.has(event)) return
     handled.add(event)
-    setTimeout(() => machine.updateDirty(), 0)
+    setTimeout(() => machine.recheckDirty(), 0)
   }
 
   function handleReset(): void {
@@ -426,6 +429,9 @@ export function useFormContainer(props: ResolvedProps) {
     return controller.detach
   }, [controller])
   useLayoutEffect(() => controller.setOpen(props.open), [controller, props.open])
+  // Disabling dirty inactivity stops a running timer (§8, Dirty Inactivity).
+  const inactivityEnabled = isTimerDuration(props.dirtyInactivityMs) && Boolean(props.onDirtyInactivity)
+  useLayoutEffect(() => controller.machine.syncDirtyInactivity(), [controller, inactivityEnabled])
   useLayoutEffect(() => controller.restoreFocus())
   // A passive effect, so that the effects of the content (such as the focus trap) are in place first.
   useEffect(() => controller.drain(tick))
