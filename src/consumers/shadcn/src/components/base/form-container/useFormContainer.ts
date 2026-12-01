@@ -184,7 +184,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
       emitOpenChange: (reason) => props.onOpenChange(false, { reason }),
       emitDirtyChange: (isDirty) => props.onDirtyChange?.(isDirty),
       emitCloseComplete: () => props.onCloseComplete?.(),
-      callOnSubmit: (data) => holdWhileHidden(props.onSubmit(data)),
+      callOnSubmit: (data, details) => holdWhileHidden(props.onSubmit(data, details)),
       closeStartHandler: () => {
         const ask = props.onCloseStart
         return ask && ((reason) => holdWhileHidden(ask(reason)))
@@ -253,7 +253,8 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     // Cancel the native submission in every state (§8, Native Submission).
     event.preventDefault()
     const active = document.activeElement
-    if (!machine.submit() || snapshot.state !== 'submitting') return
+    const { submitter } = event as SubmitEvent
+    if (!machine.submit(submitter) || snapshot.state !== 'submitting') return
     // The content is not inert until the next render, so focus can still be moved out of it first.
     if (active instanceof HTMLElement && regions.content?.contains(active)) {
       focusToRestore = active

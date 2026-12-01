@@ -192,7 +192,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       emitOpenChange: events.openChange,
       emitDirtyChange: events.dirtyChange,
       emitCloseComplete: events.closeComplete,
-      callOnSubmit: (data) => props.onSubmit(data),
+      callOnSubmit: (data, details) => props.onSubmit(data, details),
       closeStartHandler: () => props.onCloseStart,
       dirtyInactivityHandler: () => props.onDirtyInactivity,
       captureValues: () => (form.value ? collectFormValues(form.value) : null),
@@ -376,7 +376,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       if (event.target !== event.currentTarget) return
       // Cancel the native submission in every state (§8, Native Submission).
       event.preventDefault()
-      machine.submit()
+      machine.submit((event as SubmitEvent).submitter)
     },
     handleValueChange: () => machine.updateDirty(),
     handleReset() {
