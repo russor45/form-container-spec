@@ -204,6 +204,13 @@ export function inactivity(ctx: Context): void {
     await calledAfter(h, changed, 300)
   })
 
+  // `setTimeout` runs a longer delay than 2^31 - 1 milliseconds at once.
+  req('FCS-8-inactivity-not-early', 'MUST', 'a duration longer than one browser timeout holds', async () => {
+    const h = await open({ dirtyInactivityMs: 2 ** 31 })
+    h.type('name', 'Grace')
+    await quiet(h)
+  })
+
   req('FCS-8-inactivity-duration-change', 'MUST', 'a longer duration', async () => {
     const h = await open()
     const first = performance.now()
