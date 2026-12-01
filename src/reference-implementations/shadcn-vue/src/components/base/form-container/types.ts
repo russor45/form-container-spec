@@ -26,7 +26,8 @@ export interface ErrorDetails {
 /** The outcome of a submission (spec §6). */
 export type SubmitResult =
   | { status: 'success'; data?: unknown }
-  | { status: 'error'; errors: ErrorDetails; retry?: () => void }
+  /** `retryable` says that submitting again may succeed, so a retry may be offered. */
+  | { status: 'error'; errors: ErrorDetails; retryable?: boolean }
   | { status: 'blocked'; reason: string; allowOverride?: boolean }
 
 export type FormValue = FormDataEntryValue | FormDataEntryValue[]
@@ -107,4 +108,6 @@ export interface FormContainerSlotProps {
   submitResult: SubmitResult | null
   resetDirtyBaseline: () => void
   requestClose: (reason: ActionCloseReason) => void
+  /** Submits again; takes effect only while `idle` after a retryable error (spec §7). */
+  retry: () => void
 }

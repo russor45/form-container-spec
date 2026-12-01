@@ -6,6 +6,7 @@ import type {
   FormContainerProps,
   FormContainerSlotProps,
   FormValues,
+  SubmitDetails,
 } from '../../src/components/base/form-container/index.js'
 
 export type SlotFn = (props: FormContainerSlotProps) => VNodeChild
@@ -50,7 +51,7 @@ export function mount(options: MountOptions = {}) {
     updateOpen: vi.fn<(open: boolean) => void>(),
     dirtyChange: vi.fn<(isDirty: boolean) => void>(),
     closeComplete: vi.fn<() => void>(),
-    submit: vi.fn<(data: FormValues) => unknown>(),
+    submit: vi.fn<(data: FormValues, details: SubmitDetails) => unknown>(),
   }
   const instance = shallowRef<Instance>()
 

@@ -106,7 +106,7 @@ Other attributes are applied to the container element.
 | `footer` | Replaces the default Cancel and Save buttons. |
 | `notifications` | Replaces the default error and blocked messages. Present every message as text, here or next to its field. |
 
-Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline` and `requestClose`.
+Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose` and `retry`.
 
 ### State and actions
 
@@ -117,7 +117,7 @@ The same state is available in three ways.
 const container = useTemplateRef('container')
 container.value?.isDirty
 container.value?.resetDirtyBaseline()
-// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose.
+// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose, retry.
 
 // 2. Slot props:  <template #footer="{ isSubmitting, requestClose }">
 
@@ -125,6 +125,8 @@ container.value?.resetDirtyBaseline()
 const context = useFormContainerContext()
 context.requestClose('cancel')
 ```
+
+To offer a retry, return `{ status: 'error', errors, retryable: true }`. The default notifications then show a button that submits the form again, with the current values and the same submit button. A custom `notifications` slot calls `retry()`.
 
 ### Components
 

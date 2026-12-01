@@ -8,8 +8,8 @@
       </ul>
     </div>
     <Button
-      v-if="retry" type="button" variant="outline"
-      size="sm" @click="retry"
+      v-if="retryable" type="button" variant="outline"
+      size="sm" @click="context.retry"
     >
       {{ internals.labels.retry }}
     </Button>
@@ -36,10 +36,6 @@ watch(
   { immediate: true, flush: 'post' },
 )
 
-// `retry` is only ever called by the user's activation (§6).
-const retry = computed(() => {
-  const result = context.submitResult
-  if (result?.status !== 'error' || !result.retry) return undefined
-  return () => result.retry?.()
-})
+// Only the user's activation submits again (§6).
+const retryable = computed(() => context.submitResult?.status === 'error' && context.submitResult.retryable === true)
 </script>

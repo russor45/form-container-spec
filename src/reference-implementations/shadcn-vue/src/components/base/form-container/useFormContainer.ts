@@ -178,6 +178,9 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     checkConsumerMarkup({ ...regions, form: form.value, titleId, hasHeaderSlot: Boolean(slots.header) })
   }
 
+  /** The submitter of the latest submission, for `retry`. */
+  let lastSubmitter: HTMLElement | null = null
+
   // ── Lifecycle (§8) ───────────────────────────────────────────────────
   const snapshot = shallowReactive<MachineSnapshot>({
     state: 'closed',
@@ -303,6 +306,26 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     { flush: 'post' },
   )
 
+  // ── Retrying (§7) ────────────────────────────────────────────────────
+  function retry(): void {
+    const target = form.value
+    const result = snapshot.submitResult
+    if (snapshot.state !== 'idle' || result?.status !== 'error' || result.retryable !== true || !target) return
+    // A retry control among the messages goes away with the result, so focus leaves it first.
+    const notifications = target.querySelector(':scope > [data-fc-region="notifications"]')
+    if (notifications?.contains(document.activeElement)) containerElement()?.focus()
+    const submitter = lastSubmitter as HTMLButtonElement | null
+    if (submitter?.isConnected && submitter.form === target) {
+      try {
+        target.requestSubmit(submitter)
+        return
+      } catch {
+        // No longer a submit button.
+      }
+    }
+    target.requestSubmit()
+  }
+
   // ── State exposed to the consumer and to slots (§7, §11) ─────────────
   const descriptions = ref(0)
   const isDirty = computed(() => snapshot.isDirty)
@@ -322,6 +345,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       submitResult,
       resetDirtyBaseline,
       requestClose,
+      retry,
     }),
   ) as Readonly<FormContainerSlotProps>
   provide(contextKey, context)
@@ -376,7 +400,9 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       if (event.target !== event.currentTarget) return
       // Cancel the native submission in every state (§8, Native Submission).
       event.preventDefault()
-      machine.submit((event as SubmitEvent).submitter)
+      const { submitter } = event as SubmitEvent
+      if (snapshot.state === 'idle') lastSubmitter = submitter
+      machine.submit(submitter)
     },
     handleValueChange: () => machine.updateDirty(),
     handleReset() {
@@ -413,6 +439,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       titleId,
       resetDirtyBaseline,
       requestClose,
+      retry,
     },
   }
 }

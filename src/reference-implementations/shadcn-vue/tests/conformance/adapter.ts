@@ -81,6 +81,7 @@ export const adapter: Adapter = {
       actions: {
         resetDirtyBaseline: () => exposed.resetDirtyBaseline(),
         requestClose: (reason: ActionCloseReason) => exposed.requestClose(reason),
+        retry: () => exposed.retry(),
       },
       flush: () => nextTick(),
       async unmount() {

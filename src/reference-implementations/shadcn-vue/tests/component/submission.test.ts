@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { h, nextTick } from 'vue'
-import { button, control, deferred, field, form, mount, opened, query, region, sleep, type, type Harness } from './harness.js'
+import { button, control, deferred, dialog, field, form, mount, opened, query, region, sleep, type, type Harness } from './harness.js'
 
 /** Records whether each submit event had its default action cancelled. */
 function watchSubmits(): boolean[] {
@@ -229,16 +229,28 @@ describe('§6 result handling', () => {
     expect(document.activeElement).toBe(control('name'))
   })
 
-  it('calls retry only when its button is activated', async () => {
-    const retry = vi.fn()
-    const t = mount()
+  it.each(['center', 'inline'] as const)('submits again from the retry button and keeps focus, %s', async (position) => {
+    const t = mount({ props: { position, closeOnSuccess: false } })
     await opened(t)
-    await submitWith(t, { status: 'error', errors: { global: ['x'] }, retry })
-    expect(retry).not.toHaveBeenCalled()
-    expect(button('Try again').type).toBe('button')
-    await userEvent.click(button('Try again'))
-    expect(retry).toHaveBeenCalledOnce()
+    t.events.submit
+      .mockReturnValueOnce({ status: 'error', errors: { global: ['x'] }, retryable: true })
+      .mockReturnValue(new Promise(() => {}))
+    const save = button('Save')
+    await userEvent.click(save)
+    await vi.waitFor(() => button('Try again'))
     expect(t.events.submit).toHaveBeenCalledOnce()
+    expect(button('Try again').type).toBe('button')
+    type('name', 'Grace')
+    await userEvent.click(button('Try again'))
+    await vi.waitFor(() => expect(t.api.isSubmitting).toBe(true))
+    await sleep(20)
+    expect(t.events.submit).toHaveBeenCalledTimes(2)
+    const [data, details] = t.events.submit.mock.calls[1]!
+    expect(data).toEqual({ name: 'Grace', email: '' })
+    expect(details.submitter).toBe(save)
+    // The inline wrapper takes focus; the form sits in the movable surface inside it.
+    const container = position === 'center' ? dialog() : form().closest('[tabindex="-1"]')!
+    expect(container.contains(document.activeElement)).toBe(true)
   })
 
   it('clears the messages while submitting again', async () => {
