@@ -93,7 +93,7 @@ Known limits that no requirement forbids:
 | Escape handled by content | Not a close request | A-30 |
 | Outside interaction | Backdrop press and release requests `outside` | A-31 |
 | Focus trap | Native modality plus Tab wrap | A-32, A-46 |
-| Retry | Calls `retry`, changes no state | A-33 |
+| Retry | Submits the form again through `retry()` (§7, v0.3.0) | A-33 |
 | Field label | Legend for groups, then ARIA name, label, name | A-34 |
 | Constraint validation | Native (no `novalidate`) | A-38 |
 | `lazy` | Defers every consumer slot | A-39 |

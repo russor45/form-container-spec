@@ -73,7 +73,9 @@ html`<fcs-form-container
 - **`onSubmit(data, { submitter })`:** `submitter` is the button that submitted the form, or `null` for
   `requestSubmit()`. With several submit buttons, read it before the first `await`.
 - **State:** `isDirty`, `isSubmitting`, `submitResult` (read-only).
-- **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`.
+- **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`.
+- **Retrying:** return `{ status: 'error', errors, retryable: true }` to offer a Retry button. It, and
+  `retry()`, submit the form again with the current values and the same submit button.
 - **Dirty inactivity** is off until both `dirtyInactivityMs` (a positive number) and `onDirtyInactivity`
   are set. The callback runs once the form has stayed dirty, with no value change, for that long. It has no
   event.
@@ -84,7 +86,7 @@ html`<fcs-form-container
 
 `slots` holds render functions `(data) => renderable` named `header`, `content`, `footer` and
 `notifications`. Each receives `formId`, `titleId`, `isDirty`, `isSubmitting`, `submitResult`,
-`resetDirtyBaseline` and `requestClose`. HTML `<slot>` and child elements are **not** used.
+`resetDirtyBaseline`, `requestClose` and `retry`. HTML `<slot>` and child elements are **not** used.
 
 ### Things to know
 

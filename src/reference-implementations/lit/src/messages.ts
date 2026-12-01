@@ -43,19 +43,22 @@ export function fieldLabel(form: HTMLFormElement, name: string): string {
   return labelOf(first) || name
 }
 
-export function defaultNotifications(result: SubmitResult | null, form: HTMLFormElement | null): unknown {
+export function defaultNotifications(
+  result: SubmitResult | null,
+  form: HTMLFormElement | null,
+  retry: () => void,
+): unknown {
   if (result?.status === 'blocked') return html`<p>${result.reason}</p>`
   if (result?.status !== 'error') return nothing
   const { global = [], fields = {} } = result.errors
-  const retry = result.retry
   return html`
     ${global.map((message) => html`<p>${message}</p>`)}
     ${Object.entries(fields).map(
       ([name, message]) => html`<p>${form ? fieldLabel(form, name) : name}: ${message}</p>`,
     )}
-    ${retry
+    ${result.retryable === true
       ? // Only the user activates this (spec §6).
-        html`<button type="button" @click=${() => retry()}>${RETRY_LABEL}</button>`
+        html`<button type="button" @click=${retry}>${RETRY_LABEL}</button>`
       : nothing}
   `
 }

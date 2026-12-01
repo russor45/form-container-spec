@@ -55,7 +55,7 @@ demo.onSubmit = async (data): Promise<SubmitResult> => {
       return {
         status: 'error',
         errors: { fields: { name: 'That name is taken' }, global: ['Nothing was saved'] },
-        retry: () => byId<HTMLFormElement>(demo.formId).requestSubmit(),
+        retryable: true,
       }
     case 'blocked':
       return { status: 'blocked', reason: 'Your role does not allow this change.' }

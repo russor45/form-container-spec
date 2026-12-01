@@ -131,6 +131,8 @@ export class FcsFormContainer extends LitElement {
   readonly #lock = new EditLock()
   /** The element focused when the current submission started. */
   #submitFocus: HTMLElement | null = null
+  /** The submitter of the latest submission, for `retry`. */
+  #lastSubmitter: HTMLElement | null = null
   /** Focus to put back after the container element changed. */
   #keepFocus: HTMLElement | null = null
   /** The container itself had focus when its kind changed, as while submitting. */
@@ -223,6 +225,27 @@ export class FcsFormContainer extends LitElement {
 
   requestClose(reason: ActionCloseReason): void {
     this.#machine.requestClose(reason)
+  }
+
+  /** Submits the form again, after a retryable error (spec §7). */
+  retry(): void {
+    const form = this.#form
+    const result = this.submitResult
+    if (this.#machine.state !== 'idle' || result?.status !== 'error' || result.retryable !== true || !form) return
+    // A retry control among the messages goes away with the result, so focus leaves it first.
+    if (this.#region('notifications')?.contains(activeElement())) {
+      this.querySelector<HTMLElement>(':scope > [data-fcs-container]')?.focus()
+    }
+    const submitter = this.#lastSubmitter as HTMLButtonElement | null
+    if (submitter?.isConnected && submitter.form === form) {
+      try {
+        form.requestSubmit(submitter)
+        return
+      } catch {
+        // No longer a submit button.
+      }
+    }
+    form.requestSubmit()
   }
 
   // ── Mounting ─────────────────────────────────────────────────────────
@@ -509,6 +532,7 @@ export class FcsFormContainer extends LitElement {
       submitResult: this.submitResult,
       resetDirtyBaseline: () => this.resetDirtyBaseline(),
       requestClose: (reason) => this.requestClose(reason),
+      retry: () => this.retry(),
     }
   }
 
@@ -533,7 +557,7 @@ export class FcsFormContainer extends LitElement {
         <div data-fcs-region="notifications" role="status">
           ${slots.notifications
             ? slot(slots.notifications)
-            : defaultNotifications(this.submitResult, this.#form)}
+            : defaultNotifications(this.submitResult, this.#form, () => this.retry())}
         </div>
         ${outside ? nothing : footer}
       </form>
@@ -702,7 +726,9 @@ export class FcsFormContainer extends LitElement {
     if (this.#machine.state !== 'idle') return
     const active = activeElement()
     this.#submitFocus = active && contains(this, active) ? active : null
-    this.#machine.submit((event as SubmitEvent).submitter)
+    const { submitter } = event as SubmitEvent
+    this.#lastSubmitter = submitter
+    this.#machine.submit(submitter)
   }
 
   /** An event from the form, or from a control the form owns (A-19). */

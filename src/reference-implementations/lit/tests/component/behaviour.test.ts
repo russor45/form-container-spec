@@ -24,11 +24,9 @@ describe('submission (§6)', () => {
   })
 
   it('shows field and global messages with labels', async () => {
-    const retry = vi.fn()
     const { element } = await mount({}, () => ({
       status: 'error',
       errors: { fields: { name: 'Too short', ghost: 'Missing' }, global: ['Offline'] },
-      retry,
     }))
     button(element, 'Save').click()
     await element.updateComplete
@@ -36,9 +34,25 @@ describe('submission (§6)', () => {
     expect(text).toContain('Offline')
     expect(text).toMatch(/Name: Too short/)
     expect(text).toMatch(/ghost: Missing/)
-    expect(retry).not.toHaveBeenCalled()
-    button(element, 'Retry').click()
-    expect(retry).toHaveBeenCalledOnce()
+  })
+
+  it.each(['center', 'inline'] as const)('submits again from the retry button and keeps focus, %s', async (position) => {
+    let attempt = 0
+    const { element, submits } = await mount({ position }, () =>
+      ++attempt === 1
+        ? { status: 'error', errors: { global: ['Offline'] }, retryable: true }
+        : new Promise<void>(() => {}))
+    const save = button(element, 'Save')
+    save.click()
+    await element.updateComplete
+    expect(submits).toHaveLength(1)
+    type(nameInput(element), 'Grace')
+    await userEvent.click(button(element, 'Retry'))
+    await element.updateComplete
+    await wait(20)
+    expect(submits).toEqual([{ name: 'Ada' }, { name: 'Grace' }])
+    expect(element.isSubmitting).toBe(true)
+    expect(element.querySelector('[data-fcs-container]')!.contains(document.activeElement)).toBe(true)
   })
 
   it('names a radio group by its legend and ignores option text in labels', async () => {

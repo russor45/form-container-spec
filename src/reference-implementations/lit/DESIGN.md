@@ -37,7 +37,7 @@ children of the element are not used.
 
 - **Chosen:** `element.slots = { content, header?, footer?, notifications? }`; each is
   `(data: SlotData) => unknown` (a Lit renderable). All slots receive all of `formId`, `titleId`,
-  `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose`.
+  `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose`, `retry`.
 - The container re-runs them on every update, so state changes reach the content through Lit's
   diffing, which keeps DOM nodes (and what the user typed) in place.
 - When the consumer's own state changes, the consumer assigns a new `slots` object or calls
@@ -66,7 +66,7 @@ children of the element are not used.
 
 - Read-only properties `isDirty`, `isSubmitting`, `submitResult` (also `formId`, `titleId`,
   `effectivePosition`).
-- Methods `resetDirtyBaseline()` and `requestClose(reason)`.
+- Methods `resetDirtyBaseline()`, `requestClose(reason)` and `retry()`.
 - Event `fcs-state-change` when any of the three states changes (A-26).
 - Alternative: a reactive controller. It would only help Lit consumers.
 
@@ -103,7 +103,7 @@ children of the element are not used.
 | `onOpenChange`, `onSubmit`, `onCloseStart`, `onDirtyChange`, `onCloseComplete`, `slots` | — | — |
 
 Read-only: `isDirty`, `isSubmitting`, `submitResult`, `formId`, `titleId`, `effectivePosition`.
-Methods: `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`.
+Methods: `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`.
 Events: `fcs-state-change`, `fcs-open-change` (`detail: { open: false, reason }`),
 `fcs-dirty-change` (`detail: { isDirty }`), `fcs-close-complete`.
 Slots: render functions, §1.3.
