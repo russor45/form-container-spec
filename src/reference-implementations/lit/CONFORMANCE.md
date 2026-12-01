@@ -18,7 +18,7 @@ Run in `src/reference-implementations/lit/`. Results of 2026-11-30, for v0.3.0. 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
 | MUST (blocking) | `pnpm test:conformance` | 314 | 0 | 33 |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 315 |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 318 |
 
 Skips:
 
