@@ -204,7 +204,7 @@ const EditNoteForm = ({ note, open, onOpenChange, saveNote }) => {
 
 An edit form often opens before its values have arrived. This pattern keeps an unfinished load from being saved, and keeps `isDirty` accurate:
 
-1. On each opening, and when the record changes, clear the previous values.
+1. Pass the record's id as `formKey`, so that switching records while open starts the container over (spec §8, #14). On each opening, and when the record changes, clear the loaded record.
 2. Until the values arrive, render no fields, disable the submit button, and return `blocked` from `onSubmit`.
 3. Ignore the answer to a load that has been superseded, and show a message if the load fails.
 4. Apply the values, then call `resetDirtyBaseline()` (spec §8, Dirty Tracking).
@@ -241,7 +241,8 @@ const EditItemForm = ({ itemId, open, onOpenChange, loadItem, saveItem }) => {
   }, [open, itemId])
 
   const handleSubmit = (data) => {
-    if (!item) return { status: 'blocked', reason: 'The item has not loaded yet.' }
+    // Until the new record arrives, `item` can still be the previous one.
+    if (item?.id !== itemId) return { status: 'blocked', reason: 'The item has not loaded yet.' }
     return saveItem(itemId, data)
   }
 
@@ -250,12 +251,13 @@ const EditItemForm = ({ itemId, open, onOpenChange, loadItem, saveItem }) => {
       ref={containerRef}
       position="right"
       title="Edit item"
+      formKey={itemId}
       open={open}
       onOpenChange={onOpenChange}
       onSubmit={handleSubmit}
       footer={({ isSubmitting, requestClose }) => (
         <>
-          <button type="submit" disabled={!item || isSubmitting}>Save</button>
+          <button type="submit" disabled={item?.id !== itemId || isSubmitting}>Save</button>
           <button type="button" onClick={() => requestClose('cancel')}>
             Cancel
           </button>
@@ -264,8 +266,8 @@ const EditItemForm = ({ itemId, open, onOpenChange, loadItem, saveItem }) => {
     >
       <FormContainerContent>
         {loadFailed && <p role="alert">The item could not be loaded.</p>}
-        {!loadFailed && !item && <p>Loading…</p>}
-        {item && <label>Title <input name="title" defaultValue={item.title} /></label>}
+        {!loadFailed && item?.id !== itemId && <p>Loading…</p>}
+        {item?.id === itemId && <label>Title <input name="title" defaultValue={item.title} /></label>}
       </FormContainerContent>
     </FormContainer>
   )

@@ -13,6 +13,7 @@ Resolves the findings of a clean-room implementation built from the specificatio
 - A consumer MUST: render every control that contributes to the submit data in the `content` slot (A-19, A-21).
 - Dirty inactivity (§4, §8): an opt-in `dirtyInactivityMs` and `onDirtyInactivity`. The container calls `onDirtyInactivity()` once the form has stayed dirty with no value change for that time. Each value change restarts the timer, and it stops when the form becomes clean or leaves `idle`. Appendix D shows a reminder pattern.
 - Submit details (§4, §6): `onSubmit` receives `{ submitter }` as a second argument, the element that started the submission or `null`, so that several submit buttons can be told apart. Appendix D shows a pattern.
+- Restart while open (§4, §7, §8, §8.1): a `formKey` property and a `restart()` action start the container over (transition #14), so that one record's edits, result, or submission never carry into another. Focus outside the container is left alone.
 
 ### Changed
 - **Breaking:** the `retry?: () => void` member of an `error` result is replaced by `retryable?: boolean`. The retry affordance, and a new `retry()` action, submit the form again as any other submission: current values, the same submitter, locked and tracked. See the [migration guide](../spec/appendices/C-migration-guide.md).

@@ -136,6 +136,7 @@ interface FormContainerProps {
   ) => void | SubmitResult | Promise<void | SubmitResult>
 
   title?: string // default header title (see §8.1, Header Region)
+  formKey?: string | number // default: undefined (§8, #14)
 
   // Responsive positioning (optional)
   mobilePosition?: 'top' | 'bottom' | 'left' | 'right' | 'center' | 'inline' // default: derived from `position` (see §5)
@@ -172,6 +173,7 @@ Implementations MAY accept additional framework-specific properties, for example
 | `lazy`                  | `false`       | Content MAY be rendered before the first opening (§9)           |
 | `debounceMs`            | `300`         | Debounce duration for dirty state change notifications         |
 | `title`                 | `"Form"`      | Default header title, or its equivalent in the user's language |
+| `formKey`               | `undefined`   | Identifies what the form shows; a change while open restarts the container (§8, #14) |
 
 `open` is controlled by the consumer. The container calls `onOpenChange(false, { reason })` to request closure and never calls `onOpenChange(true)`; see §8, Control Model. `CloseReason` identifies what caused a close request:
 
@@ -326,7 +328,7 @@ Implementations MUST expose these states through their standard state management
 | -------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
 | `isSubmitting` | `boolean`              | `true` while the current submission is unsettled (§8, Submission Tracking)                        |
 | `isDirty`      | `boolean`              | `true` while the form values differ from the dirty baseline (§8, Dirty Tracking)                  |
-| `submitResult` | `SubmitResult \| null` | The interpreted result of the most recent submission (§6). `null` after opening and while submitting |
+| `submitResult` | `SubmitResult \| null` | The interpreted result of the most recent submission (§6). `null` after opening or restarting, and while submitting |
 
 Implementations MUST make these states available to slot content (§11) as well as to the consumer. The way a state is exposed SHOULD let the consumer react to its changes, for example through reactive values, callbacks, or events.
 
@@ -339,6 +341,7 @@ Implementations MUST expose the following actions to the consumer, through the s
 | `resetDirtyBaseline()` | Recaptures the dirty baseline from the current form values, so `isDirty` becomes `false` (§8, Dirty Tracking). For example, call it after loading values into an open container. |
 | `requestClose(reason: 'cancel' \| 'close-button')` | Issues a close request with the given reason (§8, Control Model). It is subject to the same guards and transitions as any other close request, and has no effect in `closing` and `closed`. For example, call it from a cancel button in a custom footer. |
 | `retry()` | Submits the form again. It takes effect only in `idle`, while `submitResult` is an `error` with `retryable: true`; otherwise it has no effect. For example, call it from a button in a custom `notifications` slot. |
+| `restart()` | Starts the container over, as transition #14 (§8). It takes effect in `idle`, `submitting`, and `confirmingClose`, and has no effect in `closing` and `closed`. For example, call it to discard the edits and load the same record again. |
 
 `retry()` submits the form as #2 does, by calling `form.requestSubmit(s)` on the container's `<form>`:
 
@@ -389,13 +392,13 @@ When the container mounts, it is in `closed`. If `open` is `true` at mount, tran
 
 ### Values Between Openings
 
-Values the user entered during one opening and held by the container or the DOM MUST NOT carry into a later opening, whether it starts from `closed` (#1) or from `closing` (#13). If the content is still mounted, implementations MUST discard those values before capturing the dirty baseline. Implementations MAY re-create the content to do so; consumers MUST NOT rely on element identity across openings.
+Values the user entered during one opening and held by the container or the DOM MUST NOT carry into a later opening, whether it starts from `closed` (#1) or from `closing` (#13), nor past a restart (#14). If the content is still mounted, implementations MUST discard those values before capturing the dirty baseline. Implementations MAY re-create the content to do so; consumers MUST NOT rely on element identity across openings or restarts.
 
-Implementations are not required to reset values that the consumer holds, such as the state behind controlled fields or a form library instance that the consumer owns. Consumers that hold form values SHOULD reset them before the next opening, unless they intend to keep a draft. Consumers that want drafts keep them and supply them as initial values.
+Implementations are not required to reset values that the consumer holds, such as the state behind controlled fields or a form library instance that the consumer owns. Consumers that hold form values SHOULD reset them before the next opening or restart, unless they intend to keep a draft. Consumers that want drafts keep them and supply them as initial values.
 
 ### Dirty Tracking
 
-- The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, after its content has rendered. It is recaptured after a `success` result and when `resetDirtyBaseline()` is called. The capture on entering `idle` from `closed` or `closing` counts as a recapture.
+- The **dirty baseline** is the set of form values (§6, Submit Data) captured when the container enters `idle` from `closed` or `closing`, or restarts (#14), after its content has rendered. It is recaptured after a `success` result and when `resetDirtyBaseline()` is called. The capture on entering `idle` from `closed` or `closing`, and the capture of a restart, count as recaptures.
 - Content has rendered when the implementation's own pending renders have been applied. For content that renders, or sets its values, later than that, consumers call `resetDirtyBaseline()`.
 - The recapture after a `success` result MUST include every value change the consumer made before the settlement, including changes the framework has not yet written to the DOM. An implementation MAY defer the capture until pending renders are applied, including the render that reflects `isSubmitting=false`. In #8, the call to `onOpenChange` follows the capture. If the container has left `idle` or started another submission before a deferred capture happens, the implementation MUST skip the capture and that call. A deferred capture SHOULD run before further user input is processed.
 - `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**, except as described below for `reset`:
@@ -425,6 +428,7 @@ Dirty inactivity notifies the consumer when the form has unsaved changes and no 
 - Implementations MUST stop the timer:
   - when `isDirty` becomes `false`, including through a recapture;
   - when the container leaves `idle` (#2, #5, #11);
+  - when the container restarts (#14);
   - when dirty inactivity becomes disabled;
   - when the container unmounts.
 - A position change neither stops nor restarts the timer (§10.1, Position Changes).
@@ -453,8 +457,11 @@ Dirty inactivity notifies the consumer when the form has unsaved changes and no 
 | 11 | `idle`, `submitting`, `confirmingClose` | `open` set to `false` | — | Cancel any pending `onDirtyChange`. Stop the inactivity timer. Begin the exit transition. | `closing` |
 | 12 | `closing` | Exit transition completes | — | Call `onCloseComplete()`. | `closed` |
 | 13 | `closing` | `open` set to `true` | — | Abort the exit transition. Perform the actions of #1, including its recapture. | `idle` |
+| 14 | `idle`, `submitting`, `confirmingClose` | `formKey` changes, or `restart()` is called | — | Stop the inactivity timer. Perform the actions of #1, including its recapture, except moving focus (§8.1, Focus on Restart). There is no exit transition, and neither `onOpenChange` nor `onCloseComplete` is called. | `idle` |
 
 † The container stays in `idle` until the consumer sets `open` to `false` (#11). If the consumer leaves `open` as `true`, the container remains open and usable.
+
+`formKey` values are compared with `Object.is`. A change of `formKey` that coincides with #1 or #13, or that happens in `closing` or `closed`, is not a restart. Like setting `open` to `false`, #14 bypasses the close guards, so consumers SHOULD check `isDirty`, or ask the user, before they change `formKey` while there are unsaved changes.
 
 `onCloseComplete` is always called asynchronously after #11, even when there is no exit transition. Whether a modal container remains modal during `closing` is implementation-defined.
 
@@ -467,7 +474,7 @@ Implementations MUST cancel the browser's native submission (for example with `e
 - In `submitting`, `confirmingClose`, and `closing`, implementations MUST ignore submit events. Their native submission is still cancelled (Native Submission).
 - In `submitting` and `confirmingClose`, implementations MUST reject close requests.
 - When a rejected close request comes from Escape or an outside interaction, implementations MUST prevent the default dismissal, so that the container stays visibly open.
-- An `onCloseStart` answer applies only to the call that put the container in its current `confirmingClose`; any other answer MUST be ignored.
+- An `onCloseStart` answer applies only to the call that put the container in its current `confirmingClose`; any other answer MUST be ignored. This includes an answer still pending when the container restarts (#14).
 
 > **Note:** The form stays editable in `confirmingClose`, and #6 does not evaluate #3 again. An `onCloseStart` that shows non-modal UI should check `isDirty` again before it answers.
 
@@ -493,7 +500,7 @@ Rejected close requests must not leave the user unable to get out.
 Each call to `onSubmit` made by #2 is a **submission**. Implementations MUST track which submission is **current**, for example with a counter captured when `onSubmit` is called and compared when it settles.
 
 - The call made by #2 becomes the current submission.
-- On entering `idle` from `closed` or `closing` (#1, #13), any current submission is **discarded**: it is no longer current, and `isSubmitting` is set to `false`. Its settlement is ignored.
+- On entering `idle` from `closed` or `closing` (#1, #13), and on a restart (#14), any current submission is **discarded**: it is no longer current, and `isSubmitting` is set to `false`. Its settlement is ignored.
 - Only the current submission's settlement may apply #8–#10, change `isSubmitting`, or change `submitResult`.
 
 How a settlement is handled depends on whether its submission is current and on the container's state when it arrives:
@@ -506,7 +513,7 @@ How a settlement is handled depends on whether its submission is current and on 
 
 A settlement, current or discarded, MUST NOT throw, including after the container has unmounted.
 
-> **Note:** Discarding a submission does not cancel the consumer's work. The promise returned by `onSubmit` continues to run. Its outcome is simply not applied to the reopened container.
+> **Note:** Discarding a submission does not cancel the consumer's work. The promise returned by `onSubmit` continues to run. Its outcome is simply not applied to the reopened or restarted container.
 
 ---
 
@@ -590,7 +597,15 @@ The `footerPlacement` property controls where the footer region sits relative to
   - By default, it SHOULD focus the element inside the container that the consumer marked with `autofocus` or the framework's equivalent. If there is none, it SHOULD focus the first focusable element in the content region.
   - Implementations MAY let consumers choose a different initial focus target inside the container, such as the least destructive action or a static element at the top of long content.
   - If neither exists, and the consumer has chosen no other target, it MUST focus the container element itself. A container element other than a native `<dialog>` takes `tabindex="-1"` for this purpose. A native `<dialog>` MUST NOT be given a `tabindex` attribute.
-- When a positioned container closes, it SHOULD return focus to the element that opened it: the element that had focus when #1 applied, kept across #13. It SHOULD do so when the container reaches `closed` (#12), unless focus has meanwhile moved to another element outside the container.
+- When a positioned container closes, it SHOULD return focus to the element that opened it: the element that had focus when #1 applied, kept across #13 and #14. It SHOULD do so when the container reaches `closed` (#12), unless focus has meanwhile moved to another element outside the container.
+
+#### Focus on Restart
+
+A restart (#14) happens while the user may be working elsewhere, for example in the list beside a non-blocking panel.
+
+- A restart MUST NOT move focus that is outside the container, including to an element marked `autofocus` in re-created content.
+- If a restart removes the focused element from the container, a positioned container MUST move focus as on opening, and an inline container SHOULD apply the same rule. This includes focus that the container element holds because edits are prevented during a submission (§8, Editing During Submission).
+- The element that opened the container is unchanged, so focus still returns there on closing.
 
 ## 9. Performance Behavior
 
@@ -701,6 +716,7 @@ Implementations MUST provide the following to slot content, in the way that is i
 | `resetDirtyBaseline` | All slots | Recapturing the dirty baseline after loading values (§7, Actions; §8, Dirty Tracking) |
 | `requestClose` | All slots | Closing from a custom cancel or close control without bypassing close guards (§7, Actions; §8, Control Model) |
 | `retry` | All slots | Submitting again from a custom retry control after a retryable error (§7, Actions) |
+| `restart` | All slots | Discarding the edits and starting over, for example to load the same record again (§7, Actions; §8, #14) |
 
 ---
 

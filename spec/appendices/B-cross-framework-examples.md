@@ -125,6 +125,7 @@ To ask the user before discarding changes, use `onCloseStart` without `preventCl
   ref={containerRef}
   position="inline"
   title="Edit item"
+  formKey={item.id}
   open={isEditing}
   onOpenChange={setIsEditing}
   onSubmit={handleSaveChanges}

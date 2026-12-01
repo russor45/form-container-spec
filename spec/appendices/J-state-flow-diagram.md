@@ -13,6 +13,9 @@
   - Close guards apply only to close requests (Cancel, Escape, outside interaction, header close control, `requestClose`). When the consumer sets `open=false` directly, the container closes without consulting them.
   - The container mounts in `closed`. Mounting with `open=true` opens it immediately, exactly as setting `open` to `true` would.
   - Values the user entered, and held by the container or the DOM, do not carry into a later opening, including a reopening during `closing`.
+- **Restart**
+  - Changing `formKey`, or calling `restart()`, while open starts the container over: values, state, the baseline, and any current submission are discarded, without an exit transition or a callback for opening or closing.
+  - It bypasses the close guards, and it never moves focus that is outside the container.
 - **Dirty tracking**
   - The dirty baseline is captured on open and recaptured after a `success` result or a `resetDirtyBaseline()` call (for example after loading values into an open edit form).
   - `isDirty` updates immediately, except after a `reset` event, where it updates in a following task, once the values are restored. `onDirtyChange` is debounced by `debounceMs` and fires only when the value changes.
