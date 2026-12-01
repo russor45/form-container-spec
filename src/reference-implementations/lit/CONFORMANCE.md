@@ -13,20 +13,20 @@ mobile device was done.
 
 ## 2. Automated requirements
 
-Run in `src/reference-implementations/lit/`. Results of 2026-11-30, for v0.3.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
+Run in `src/reference-implementations/lit/`. Results of 2026-12-01, for v0.3.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 343 | 0 | 33 |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 347 |
+| MUST (blocking) | `pnpm test:conformance` | 347 | 0 | 33 |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 351 |
 
 Skips:
 
 - MUST run: 29 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
   top, bottom). The adapter reports every edge position as an overlay.
-- SHOULD run: the 343 MUST-level tests and the same 4 non-blocking tests.
+- SHOULD run: the 347 MUST-level tests and the same 4 non-blocking tests.
 
-Own tests: `pnpm test` (144 passed) and `pnpm typecheck` (strict, no errors).
+Own tests: `pnpm test` (145 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 
