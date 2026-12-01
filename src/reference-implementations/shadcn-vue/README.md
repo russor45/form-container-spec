@@ -61,7 +61,7 @@ Pass the submit handler as `:on-submit`. It is a function property whose return 
 | --- | --- | --- | --- |
 | `position` | `'center' \| 'left' \| 'right' \| 'top' \| 'bottom' \| 'inline'` | required | An invalid value is ignored. |
 | `open` | `boolean` | required | Controlled by you. |
-| `onSubmit` | `(data: FormValues) => void \| SubmitResult \| Promise<…>` | required | Make sure the promise settles. |
+| `onSubmit` | `(data: FormValues, details: SubmitDetails) => void \| SubmitResult \| Promise<…>` | required | `details.submitter` is the button that submitted, or `null`. Make sure the promise settles. |
 | `onCloseStart` | `(reason) => boolean \| Promise<boolean>` | — | Answer `false` to stay open. |
 | `title` | `string` | `labels.title` ("Form") | Default header title. |
 | `mobilePosition` | `Position` | derived from `position` | |

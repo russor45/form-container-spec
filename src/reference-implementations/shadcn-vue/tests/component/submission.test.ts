@@ -64,7 +64,7 @@ describe('§8 native submission', () => {
     const t = mount({ props: { footerPlacement: 'outsideForm' } })
     await opened(t)
     await userEvent.click(button('Save'))
-    expect(t.events.submit).toHaveBeenCalledWith({ name: 'Ada', email: '' })
+    expect(t.events.submit).toHaveBeenCalledWith({ name: 'Ada', email: '' }, { submitter: button('Save') })
   })
 
   it('leaves native constraint validation in charge', async () => {
