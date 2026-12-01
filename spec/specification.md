@@ -132,6 +132,7 @@ interface FormContainerProps {
   onOpenChange: (open: boolean, details?: { reason: CloseReason }) => void
   onSubmit: (
     data: Record<string, any>,
+    details: SubmitDetails, // §6, Submit Details
   ) => void | SubmitResult | Promise<void | SubmitResult>
 
   title?: string // default header title (see §8.1, Header Region)
@@ -248,6 +249,24 @@ The `data` argument passed to `onSubmit` is the form's current values: the entri
 The shape depends only on the number of entries, not on the controls that produced them. For example, a checkbox group or a `<select multiple>` yields a single value when one option is selected and an array when several are.
 
 An implementation that integrates a form library MAY pass that library's values instead. It MUST then use the same source for dirty tracking (§8, Dirty Tracking).
+
+### Submit Details
+
+```typescript
+interface SubmitDetails {
+  submitter: HTMLElement | null
+}
+```
+
+The second argument of `onSubmit` describes how the submission was started:
+
+- `submitter` is the `submitter` of the `submit` event that triggered #2: the activated submit button, the form's default button for implicit submission (the Enter key), or `null` for `requestSubmit()` called without an argument.
+- Implementations MUST pass it.
+- `data` still excludes the submitter (Submit Data), so dirty tracking is unchanged.
+
+Consumers SHOULD read what they need from `submitter`, such as its `name` and `value`, before their first `await`, because content can be re-created afterwards (§8, Values Between Openings).
+
+> **Note:** Implicit submission uses the first submit button of the form in tree order, so put the action that Enter should trigger first.
 
 ### Result Handling
 
@@ -414,7 +433,7 @@ Dirty inactivity notifies the consumer when the form has unsaved changes and no 
 | # | From | Event | Condition | Actions | To |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Discard any current submission (Submission Tracking). Set `isSubmitting=false`, `isDirty=false`, and `submitResult=null`. Capture the dirty baseline, which counts as a recapture (Dirty Tracking). Move focus (§8.1, Accessibility). | `idle` |
-| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Cancel the native submission (Native Submission). Stop the inactivity timer (Dirty Inactivity). Collect `data`. Set `isSubmitting=true` and `submitResult=null`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
+| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Cancel the native submission (Native Submission). Stop the inactivity timer (Dirty Inactivity). Collect `data`. Set `isSubmitting=true` and `submitResult=null`. Call `onSubmit(data, { submitter })` (§6, Submit Details); this call becomes the current submission. | `submitting` |
 | 3 | `idle` | Close request | `preventCloseWhenDirty=true` and `isDirty=true` | Reject the request. | `idle` |
 | 4 | `idle` | Close request | Not rejected by #3; `onCloseStart` not provided | Call `onOpenChange(false, { reason })`. | `idle`† |
 | 5 | `idle` | Close request | Not rejected by #3; `onCloseStart` provided | Stop the inactivity timer. Call `onCloseStart(reason)`. | `confirmingClose` |

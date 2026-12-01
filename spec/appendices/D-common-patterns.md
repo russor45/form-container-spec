@@ -129,6 +129,44 @@ The custom cancel button calls `requestClose`, so `preventCloseWhenDirty` applie
 </FormContainer>
 ```
 
+### Several Submit Actions
+
+A form with more than one submit button tells them apart with the `submitter` that `onSubmit` receives (spec §6, Submit Details). The buttons share a `name`, and `submitter` carries the `value` of the one that was activated. Enter in a field activates the first submit button in tree order, here "Save draft", so the safe action comes first. Read the value before the first `await`.
+
+```tsx
+const EditPostForm = ({ post, open, onOpenChange, saveDraft, publish }) => {
+  const handleSubmit = (data, { submitter }) => {
+    const intent = submitter?.value
+    return intent === 'publish' ? publish(data) : saveDraft(data)
+  }
+
+  return (
+    <FormContainer
+      position="right"
+      title="Edit post"
+      open={open}
+      onOpenChange={onOpenChange}
+      onSubmit={handleSubmit}
+      footer={({ isSubmitting, requestClose }) => (
+        <>
+          <button type="submit" name="intent" value="draft" disabled={isSubmitting}>Save draft</button>
+          <button type="submit" name="intent" value="publish" disabled={isSubmitting}>Publish</button>
+          <button type="button" onClick={() => requestClose('cancel')}>
+            Cancel
+          </button>
+        </>
+      )}
+    >
+      <FormContainerContent>
+        <label>Title <input name="title" defaultValue={post.title} /></label>
+      </FormContainerContent>
+    </FormContainer>
+  )
+}
+```
+
+With `footerPlacement="outsideForm"`, each submit button also needs `form={formId}` (spec §8.1, Footer Placement).
+
 ### Reminding the User to Save
 
 `onDirtyInactivity` is called once the form has had unsaved changes, and no value change, for `dirtyInactivityMs` (spec §8, Dirty Inactivity). This form then shows a reminder inside the container, and hides it when the form becomes clean or closes. The status element is always rendered, so screen readers announce the text when it is inserted.

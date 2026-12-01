@@ -41,6 +41,8 @@ const handleSave = async (data) => {
 
 **Position changes while open.** Changing `position` between `inline` and a positioned value now preserves values and state. Remove any workaround that restored them.
 
+**Submit details (not breaking).** `onSubmit` receives a second argument, `{ submitter }` (spec §6, Submit Details). Handlers that take only `data` keep working. A form that told its submit buttons apart with click handlers or hidden fields can read `submitter` instead.
+
 ### From Existing Components
 
 #### ShadCN Components
