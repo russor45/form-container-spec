@@ -129,6 +129,39 @@ The custom cancel button calls `requestClose`, so `preventCloseWhenDirty` applie
 </FormContainer>
 ```
 
+### Reminding the User to Save
+
+`onDirtyInactivity` is called once the form has had unsaved changes, and no value change, for `dirtyInactivityMs` (spec §8, Dirty Inactivity). This form then shows a reminder inside the container, and hides it when the form becomes clean or closes. The status element is always rendered, so screen readers announce the text when it is inserted.
+
+```tsx
+const EditNoteForm = ({ note, open, onOpenChange, saveNote }) => {
+  const [showReminder, setShowReminder] = useState(false)
+
+  return (
+    <FormContainer
+      position="right"
+      title="Edit note"
+      open={open}
+      onOpenChange={onOpenChange}
+      onSubmit={saveNote}
+      dirtyInactivityMs={5 * 60 * 1000}
+      onDirtyInactivity={() => setShowReminder(true)}
+      onDirtyChange={(isDirty) => {
+        if (!isDirty) setShowReminder(false)
+      }}
+      onCloseComplete={() => setShowReminder(false)}
+    >
+      <FormContainerContent>
+        <p role="status">
+          {showReminder ? 'You have unsaved changes. Save them, or keep editing.' : ''}
+        </p>
+        <label>Note <textarea name="body" defaultValue={note.body} /></label>
+      </FormContainerContent>
+    </FormContainer>
+  )
+}
+```
+
 ### Loading Values After Opening
 
 An edit form often opens before its values have arrived. This pattern keeps an unfinished load from being saved, and keeps `isDirty` accurate:

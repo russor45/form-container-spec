@@ -11,6 +11,7 @@ Resolves the findings of a clean-room implementation built from the specificatio
 ### Added
 - Appendix K, implementing FCS as a custom element (informative) (A-03, A-04, A-05, A-13, A-18, A-25, A-29, A-32, A-41, A-45, A-46).
 - A consumer MUST: render every control that contributes to the submit data in the `content` slot (A-19, A-21).
+- Dirty inactivity (§4, §8): an opt-in `dirtyInactivityMs` and `onDirtyInactivity`. The container calls `onDirtyInactivity()` once the form has stayed dirty with no value change for that time. Each value change restarts the timer, and it stops when the form becomes clean or leaves `idle`. Appendix D shows a reminder pattern.
 
 ### Changed
 - **Breaking:** an unrecognised `onSubmit` result is treated like a thrown error. `null` is success. An `error` result without `errors` has `errors: {}` (A-06). See the [migration guide](../spec/appendices/C-migration-guide.md).

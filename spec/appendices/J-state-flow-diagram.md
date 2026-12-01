@@ -16,6 +16,7 @@
 - **Dirty tracking**
   - The dirty baseline is captured on open and recaptured after a `success` result or a `resetDirtyBaseline()` call (for example after loading values into an open edit form).
   - `isDirty` updates immediately, except after a `reset` event, where it updates in a following task, once the values are restored. `onDirtyChange` is debounced by `debounceMs` and fires only when the value changes.
+  - With `dirtyInactivityMs` and `onDirtyInactivity`, the container calls `onDirtyInactivity()` once the form has been dirty in `idle` with no value change for `dirtyInactivityMs`. Each value change restarts the timer. Becoming clean or leaving `idle` stops it.
 - **Close guards** (evaluated in order)
   1. While `submitting` or `confirmingClose`, close requests are rejected.
   2. If `preventCloseWhenDirty=true` and `isDirty=true`, the request is rejected and `onCloseStart` is not called.

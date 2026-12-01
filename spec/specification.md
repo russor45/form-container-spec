@@ -145,9 +145,11 @@ interface FormContainerProps {
   // Form behavior (optional)
   closeOnSuccess?: boolean // default: true
   preventCloseWhenDirty?: boolean // default: false
+  dirtyInactivityMs?: number // default: undefined (off)
 
   // Event handlers (optional)
   onDirtyChange?: (isDirty: boolean) => void // default: undefined
+  onDirtyInactivity?: () => void // default: undefined
   onCloseStart?: (reason: Exclude<CloseReason, 'success'>) => Promise<boolean> | boolean // default: undefined
   onCloseComplete?: () => void // default: undefined
 
@@ -165,6 +167,7 @@ Implementations MAY accept additional framework-specific properties, for example
 | ----------------------- | ------------- | --------------------------------------------------------------- |
 | `closeOnSuccess`        | `true`        | Automatically closes container after successful form submission |
 | `preventCloseWhenDirty` | `false`       | Allows closing container with unsaved changes                   |
+| `dirtyInactivityMs`     | `undefined`   | Dirty inactivity notifications are off (§8, Dirty Inactivity)   |
 | `lazy`                  | `false`       | Content MAY be rendered before the first opening (§9)           |
 | `debounceMs`            | `300`         | Debounce duration for dirty state change notifications         |
 | `title`                 | `"Form"`      | Default header title, or its equivalent in the user's language |
@@ -384,21 +387,43 @@ Implementations are not required to reset values that the consumer holds, such a
 - When the baseline is recaptured, any pending `onDirtyChange` notification is cancelled. If the last-notified value was `true`, `onDirtyChange(false)` is called immediately.
 - On entering `closing`, any pending `onDirtyChange` notification is cancelled.
 
+### Dirty Inactivity
+
+Dirty inactivity notifies the consumer when the form has unsaved changes and no value has changed for a configured time, for example so that the consumer can remind the user to save. Consumers opt in by providing both `dirtyInactivityMs` and `onDirtyInactivity`.
+
+- Dirty inactivity is **enabled** while `dirtyInactivityMs` is a positive finite number and `onDirtyInactivity` is provided. While it is disabled, implementations MUST NOT call `onDirtyInactivity`.
+- While dirty inactivity is enabled, implementations MUST start the **inactivity timer**, or restart it with its full duration if it is running:
+  - on each observable value change (Dirty Tracking) in `idle` after which `isDirty` is `true`, including the change that makes the form dirty. For a `reset` event, this happens when `isDirty` is updated, in the queued task;
+  - on entering `idle` from `confirmingClose` (#6, #7), or through #10, while `isDirty` is `true`.
+- Implementations MUST stop the timer:
+  - when `isDirty` becomes `false`, including through a recapture;
+  - when the container leaves `idle` (#2, #5, #11);
+  - when dirty inactivity becomes disabled;
+  - when the container unmounts.
+- A position change neither stops nor restarts the timer (§10.1, Position Changes).
+- When the timer has run for `dirtyInactivityMs` milliseconds, implementations MUST stop it and call `onDirtyInactivity()` once, with no arguments. The next call can come only after a later start.
+- Implementations MUST NOT call `onDirtyInactivity` earlier than `dirtyInactivityMs` milliseconds after the timer last started. They MAY call it later, for example when the browser throttles timers in a background page.
+- A change of `dirtyInactivityMs` that keeps dirty inactivity enabled applies from the next start. A running timer keeps its duration.
+- The call has no other effect. It does not change `isDirty`, the form values, `submitResult`, or the state, and it is not a close request.
+- The inactivity timer is independent of `debounceMs` and `onDirtyChange`.
+
+> **Note:** Only observable value changes count as activity. Focusing, clicking, scrolling, or pressing a key that changes no value does not restart the timer, so a user who is reading the form counts as inactive. Consumers choose a duration long enough for that. A consumer that wants repeated reminders starts its own timer from `onDirtyInactivity`. In a modal container, UI that `onDirtyInactivity` shows outside the container is inert, so render it inside.
+
 ### Transitions
 
 | # | From | Event | Condition | Actions | To |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `closed` | `open` set to `true` | — | Render content. Apply the effective position (§5). Discard any current submission (Submission Tracking). Set `isSubmitting=false`, `isDirty=false`, and `submitResult=null`. Capture the dirty baseline, which counts as a recapture (Dirty Tracking). Move focus (§8.1, Accessibility). | `idle` |
-| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Cancel the native submission (Native Submission). Collect `data`. Set `isSubmitting=true` and `submitResult=null`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
+| 2 | `idle` | Submit (submit button, Enter key, or `requestSubmit()`) | — | Cancel the native submission (Native Submission). Stop the inactivity timer (Dirty Inactivity). Collect `data`. Set `isSubmitting=true` and `submitResult=null`. Call `onSubmit(data)`; this call becomes the current submission. | `submitting` |
 | 3 | `idle` | Close request | `preventCloseWhenDirty=true` and `isDirty=true` | Reject the request. | `idle` |
 | 4 | `idle` | Close request | Not rejected by #3; `onCloseStart` not provided | Call `onOpenChange(false, { reason })`. | `idle`† |
-| 5 | `idle` | Close request | Not rejected by #3; `onCloseStart` provided | Call `onCloseStart(reason)`. | `confirmingClose` |
-| 6 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to any value other than `false` | Call `onOpenChange(false, { reason })`. | `idle`† |
-| 7 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to `false`, throws, or rejects | None. | `idle` |
+| 5 | `idle` | Close request | Not rejected by #3; `onCloseStart` provided | Stop the inactivity timer. Call `onCloseStart(reason)`. | `confirmingClose` |
+| 6 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to any value other than `false` | Start the inactivity timer if `isDirty=true`. Call `onOpenChange(false, { reason })`. | `idle`† |
+| 7 | `confirmingClose` | `onCloseStart` answers | Returns or resolves to `false`, throws, or rejects | Start the inactivity timer if `isDirty=true`. | `idle` |
 | 8 | `submitting` | Current submission settles | Interpreted as `success`, and `closeOnSuccess=true` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. Call `onOpenChange(false, { reason: 'success' })`. | `idle`† |
 | 9 | `submitting` | Current submission settles | Interpreted as `success`, and `closeOnSuccess=false` | Set `isSubmitting=false` and `submitResult`. Recapture the baseline. | `idle` |
-| 10 | `submitting` | Current submission settles | Interpreted as `error` or `blocked` | Set `isSubmitting=false` and `submitResult`. | `idle` |
-| 11 | `idle`, `submitting`, `confirmingClose` | `open` set to `false` | — | Cancel any pending `onDirtyChange`. Begin the exit transition. | `closing` |
+| 10 | `submitting` | Current submission settles | Interpreted as `error` or `blocked` | Set `isSubmitting=false` and `submitResult`. Start the inactivity timer if `isDirty=true`. | `idle` |
+| 11 | `idle`, `submitting`, `confirmingClose` | `open` set to `false` | — | Cancel any pending `onDirtyChange`. Stop the inactivity timer. Begin the exit transition. | `closing` |
 | 12 | `closing` | Exit transition completes | — | Call `onCloseComplete()`. | `closed` |
 | 13 | `closing` | `open` set to `true` | — | Abort the exit transition. Perform the actions of #1, including its recapture. | `idle` |
 
@@ -610,7 +635,7 @@ Implementations MUST map positions to appropriate patterns but MAY adapt the spe
 The effective position (§5) can change while the container is open, because the viewport crosses the mobile breakpoint or because the consumer changes `position` or `mobilePosition`. Implementations MUST:
 - Transition when the viewport crosses the mobile breakpoint defined in §5, if the effective mobile position differs from `position`
 - Apply every change of the effective position while open, including between `inline` and a positioned value
-- Preserve form values, `isDirty`, `isSubmitting`, `submitResult`, and the dirty baseline across the change
+- Preserve form values, `isDirty`, `isSubmitting`, `submitResult`, the dirty baseline, and a running inactivity timer (§8, Dirty Inactivity) across the change
 - Not treat a position change as a state transition (§8): no lifecycle callback fires, and no close request is generated
 - Keep focus within the container if it was there before the change
 
