@@ -7,8 +7,8 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 
 | Level | auto | manual | consumer |
 | --- | --- | --- | --- |
-| MUST | 133 | 5 | 6 |
-| SHOULD | 16 | 6 | 10 |
+| MUST | 142 | 5 | 6 |
+| SHOULD | 17 | 6 | 10 |
 
 | Requirement | Section | Level | Check | Summary | Tests |
 | --- | --- | --- | --- | --- | --- |
@@ -100,6 +100,14 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8-inactivity-not-early` | 8 | MUST | auto | onDirtyInactivity is not called before dirtyInactivityMs | onDirtyInactivity is not called before dirtyInactivityMs<br>onDirtyInactivity is not called before dirtyInactivityMs (a duration longer than one browser timeout holds) |
 | `FCS-8-inactivity-duration-change` | 8 | MUST | auto | A changed dirtyInactivityMs applies from the next start | A changed dirtyInactivityMs applies from the next start (a longer duration)<br>A changed dirtyInactivityMs applies from the next start (a shorter duration) |
 | `FCS-8-inactivity-no-effect` | 8 | MUST | auto | The call changes no state and is not a close request | The call changes no state and is not a close request |
+| `FCS-8-restart-trigger` | 8 | MUST | auto | A changed formKey, or restart(), restarts an open container | A changed formKey, or restart(), restarts an open container (${trigger} in ${state})<br>A changed formKey, or restart(), restarts an open container (restart() from a slot)<br>A changed formKey, or restart(), restarts an open container (an unchanged formKey does not restart)<br>A changed formKey, or restart(), restarts an open container (formKey values are compared with Object.is) |
+| `FCS-8-restart-values` | 8 | MUST | auto | A restart discards user edits, the baseline and the result | A restart discards user edits, the baseline and the result |
+| `FCS-8-restart-dirty-notify` | 8 | MUST | auto | A restart cancels a pending onDirtyChange and sends false at once if true was last sent | A restart cancels a pending onDirtyChange and sends false at once if true was last sent (onDirtyChange(false) at once, ${trigger})<br>A restart cancels a pending onDirtyChange and sends false at once if true was last sent (a pending notification is cancelled, ${trigger}) |
+| `FCS-8-restart-submission` | 8 | MUST | auto | A restart discards the current submission | A restart discards the current submission (a discarded submission ${settlement})<br>A restart discards the current submission (only the new submission counts) |
+| `FCS-8-restart-confirming` | 8 | MUST | auto | A restart ignores a pending onCloseStart answer | A restart ignores a pending onCloseStart answer (a pending answer is ignored) |
+| `FCS-8-restart-no-callbacks` | 8 | MUST | auto | A restart calls neither onOpenChange nor onCloseComplete | A restart calls neither onOpenChange nor onCloseComplete |
+| `FCS-8-restart-inactive` | 8 | MUST | auto | There is no restart in closing or closed, or together with an opening | There is no restart in closing or closed, or together with an opening (${trigger} while closing)<br>There is no restart in closing or closed, or together with an opening (${trigger} while closed)<br>There is no restart in closing or closed, or together with an opening (a key change with the opening, ${position}) |
+| `FCS-8-restart-inactivity` | 8 | MUST | auto | A restart stops the inactivity timer | A restart stops the inactivity timer (a running timer stops) |
 | `FCS-8-escape-handled` | 8 | MUST | auto | Escape while composing, repeating or handled by content is not a close request | Escape while composing, repeating or handled by content is not a close request (a content listener called preventDefault, ${position})<br>Escape while composing, repeating or handled by content is not a close request (from an open popover in the content)<br>Escape while composing, repeating or handled by content is not a close request (from a nested dialog in the content)<br>Escape while composing, repeating or handled by content is not a close request (a repeat from a held key)<br>Escape while composing, repeating or handled by content is not a close request (during an input method composition) |
 | `FCS-8-submit` | 8 | MUST | auto | Submit button, Enter and requestSubmit start one submission | Submit button, Enter and requestSubmit start one submission (${name}, ${position}) |
 | `FCS-8-reject-dirty` | 8 | MUST | auto | preventCloseWhenDirty rejects close requests while dirty | preventCloseWhenDirty rejects close requests while dirty |
@@ -125,6 +133,8 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8-tracking-discarded` | 8 | MUST | auto | A submission discarded by reopening is ignored | A submission discarded by reopening is ignored |
 | `FCS-8-tracking-late` | 8 | MUST | auto | A late settlement only ends isSubmitting | A late settlement only ends isSubmitting |
 | `FCS-8-tracking-no-throw` | 8 | MUST | auto | A settlement never throws, even after unmount | A settlement never throws, even after unmount (${detail} after unmount) |
+| `FCS-8.1-restart-focus` | 8.1 | MUST | auto | A restart leaves focus outside the container, and keeps a dialog holding focus | A restart leaves focus outside the container, and keeps a dialog holding focus (focus outside stays, ${trigger})<br>A restart leaves focus outside the container, and keeps a dialog holding focus (focus in the content stays inside a dialog, ${trigger})<br>A restart leaves focus outside the container, and keeps a dialog holding focus (focus held during a submission stays inside a dialog) |
+| `FCS-8.1-restart-focus-default` | 8.1 | SHOULD | auto | Focus removed by a restart goes where it would on opening | Focus removed by a restart goes where it would on opening (from the content, ${position})<br>Focus removed by a restart goes where it would on opening (held during a submission, ${position}) |
 | `FCS-8.1-one-form` | 8.1 | MUST | auto | The container has exactly one form element | The container has exactly one form element |
 | `FCS-8.1-region-order` | 8.1 | MUST | auto | Header precedes the form; content and notifications precede the footer | Header precedes the form; content and notifications precede the footer |
 | `FCS-8.1-notifications-after-content` | 8.1 | SHOULD | auto | Notifications are rendered after the content | Notifications are rendered after the content |
@@ -166,7 +176,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8.1-focus-autofocus` | 8.1 | SHOULD | auto | An autofocus element receives focus on opening | An autofocus element receives focus on opening |
 | `FCS-8.1-focus-first` | 8.1 | SHOULD | auto | Otherwise the first focusable content element receives focus | Otherwise the first focusable content element receives focus |
 | `FCS-8.1-focus-container` | 8.1 | MUST | auto | With no focusable target the container itself is focused | With no focusable target the container itself is focused (only the footer is focusable)<br>With no focusable target the container itself is focused |
-| `FCS-8.1-focus-return` | 8.1 | SHOULD | auto | Closing returns focus to the opener | Closing returns focus to the opener |
+| `FCS-8.1-focus-return` | 8.1 | SHOULD | auto | Closing returns focus to the opener | Closing returns focus to the opener<br>Closing returns focus to the opener (after a restart) |
 | `FCS-9-lazy` | 9 | SHOULD | auto | lazy defers rendering content until the first opening | lazy defers rendering content until the first opening |
 | `FCS-9-debounce-not-isdirty` | 9 | MUST | auto | debounceMs does not delay isDirty | debounceMs does not delay isDirty |
 | `FCS-10-center-modal` | 10 | MUST | auto | center is modal, with trapped focus and an inert background | center is modal, with trapped focus and an inert background (after a change from inline with focus elsewhere)<br>center is modal, with trapped focus and an inert background |

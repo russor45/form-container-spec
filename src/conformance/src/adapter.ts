@@ -50,6 +50,7 @@ export interface SpecProps {
   debounceMs?: number
   dirtyInactivityMs?: number
   onDirtyInactivity?: () => void
+  formKey?: string | number
 }
 
 export interface SlotData {
@@ -61,6 +62,7 @@ export interface SlotData {
   resetDirtyBaseline(): void
   requestClose(reason: ActionCloseReason): void
   retry(): void
+  restart(): void
 }
 
 export type SlotRenderer = (data: SlotData) => NodeSpec | NodeSpec[]
@@ -95,6 +97,7 @@ export interface Mounted {
     resetDirtyBaseline(): void
     requestClose(reason: ActionCloseReason): void
     retry(): void
+    restart(): void
   }
   /** Resolves once pending renders are applied, for example Vue's `nextTick`. */
   flush(): Promise<void>

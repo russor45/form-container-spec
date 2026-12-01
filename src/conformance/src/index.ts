@@ -6,6 +6,7 @@ import { inactivity } from './suites/inactivity.js'
 import { lazy } from './suites/lazy.js'
 import { lifecycle } from './suites/lifecycle.js'
 import { positions } from './suites/positions.js'
+import { restart } from './suites/restart.js'
 import { responsive } from './suites/responsive.js'
 import { semantics } from './suites/semantics.js'
 import { slots } from './suites/slots.js'
@@ -31,6 +32,7 @@ const suites: Array<[string, (ctx: Context) => void]> = [
   ['submission', submission],
   ['dirty', dirty],
   ['inactivity', inactivity],
+  ['restart', restart],
   ['slots', slots],
   ['responsive', responsive],
   ['lazy', lazy],

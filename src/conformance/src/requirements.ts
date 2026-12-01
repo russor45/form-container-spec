@@ -129,6 +129,14 @@ export const requirements: readonly Requirement[] = [
     ['inactivity-not-early', 'MUST', 'onDirtyInactivity is not called before dirtyInactivityMs'],
     ['inactivity-duration-change', 'MUST', 'A changed dirtyInactivityMs applies from the next start'],
     ['inactivity-no-effect', 'MUST', 'The call changes no state and is not a close request'],
+    ['restart-trigger', 'MUST', 'A changed formKey, or restart(), restarts an open container'],
+    ['restart-values', 'MUST', 'A restart discards user edits, the baseline and the result'],
+    ['restart-dirty-notify', 'MUST', 'A restart cancels a pending onDirtyChange and sends false at once if true was last sent'],
+    ['restart-submission', 'MUST', 'A restart discards the current submission'],
+    ['restart-confirming', 'MUST', 'A restart ignores a pending onCloseStart answer'],
+    ['restart-no-callbacks', 'MUST', 'A restart calls neither onOpenChange nor onCloseComplete'],
+    ['restart-inactive', 'MUST', 'There is no restart in closing or closed, or together with an opening'],
+    ['restart-inactivity', 'MUST', 'A restart stops the inactivity timer'],
     ['escape-handled', 'MUST', 'Escape while composing, repeating or handled by content is not a close request'],
     ['submit', 'MUST', 'Submit button, Enter and requestSubmit start one submission'],
     ['reject-dirty', 'MUST', 'preventCloseWhenDirty rejects close requests while dirty'],
@@ -157,6 +165,8 @@ export const requirements: readonly Requirement[] = [
   ]),
 
   ...section('8.1', [
+    ['restart-focus', 'MUST', 'A restart leaves focus outside the container, and keeps a dialog holding focus'],
+    ['restart-focus-default', 'SHOULD', 'Focus removed by a restart goes where it would on opening'],
     ['one-form', 'MUST', 'The container has exactly one form element'],
     ['region-order', 'MUST', 'Header precedes the form; content and notifications precede the footer'],
     ['notifications-after-content', 'SHOULD', 'Notifications are rendered after the content'],
