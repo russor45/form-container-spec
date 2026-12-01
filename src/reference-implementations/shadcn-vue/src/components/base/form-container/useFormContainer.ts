@@ -22,6 +22,7 @@ import { checkConsumerMarkup } from './devChecks.js'
 import { getAutofocusTarget, getInitialFocusTarget } from './focus.js'
 import { collectFormValues } from './formValues.js'
 import { claimId } from './ids.js'
+import { isTimerDuration } from './inactivityTimer.js'
 import { resolveLabels } from './labels.js'
 import { createFormContainerMachine, type MachineSnapshot } from './machine.js'
 import { isPosition, resolveEffectivePosition } from './positions.js'
@@ -193,6 +194,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       emitCloseComplete: events.closeComplete,
       callOnSubmit: (data) => props.onSubmit(data),
       closeStartHandler: () => props.onCloseStart,
+      dirtyInactivityHandler: () => props.onDirtyInactivity,
       captureValues: () => (form.value ? collectFormValues(form.value) : null),
       afterRender: (fn) => void nextTick(fn),
       whenContentReady: (run) => {
@@ -212,6 +214,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       closeOnSuccess: () => props.closeOnSuccess,
       preventCloseWhenDirty: () => props.preventCloseWhenDirty,
       debounceMs: () => props.debounceMs,
+      dirtyInactivityMs: () => props.dirtyInactivityMs,
       genericError: () => labels.value.genericError,
     },
     snapshot,
@@ -264,6 +267,11 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
         if (!surfaceMounted) machine.exitComplete()
       })
     },
+  )
+  // Disabling dirty inactivity stops a running timer (§8, Dirty Inactivity).
+  watch(
+    () => isTimerDuration(props.dirtyInactivityMs) && Boolean(props.onDirtyInactivity),
+    () => machine.syncDirtyInactivity(),
   )
   onBeforeUnmount(() => machine.unmount())
 

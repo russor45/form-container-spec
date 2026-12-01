@@ -70,6 +70,8 @@ Pass the submit handler as `:on-submit`. It is a function property whose return 
 | `preventCloseWhenDirty` | `boolean` | `false` | Provide a way to discard changes. |
 | `lazy` | `boolean` | `false` | Content is rendered only while open or closing. |
 | `debounceMs` | `number` | `300` | Delay for `dirtyChange`. |
+| `dirtyInactivityMs` | `number` | — | A positive number turns `dirtyInactivity` on, while something listens for it. |
+| `onDirtyInactivity` | `() => void` | — | The listener for `dirtyInactivity` (below). |
 
 Additional, framework-specific props:
 
@@ -92,6 +94,7 @@ Other attributes are applied to the container element.
 | `openChange` | `(false, { reason })` | The container asks to be closed. It never sends `true`. |
 | `update:open` | `false` | Sent with `openChange`, for `v-model:open`. |
 | `dirtyChange` | `boolean` | `isDirty` stayed unchanged for `debounceMs`. |
+| `dirtyInactivity` | — | The form stayed dirty, with no value change, for `dirtyInactivityMs`. A prop (`onDirtyInactivity`), so that the container knows whether you listen. |
 | `closeComplete` | — | The exit transition finished. |
 
 ### Slots

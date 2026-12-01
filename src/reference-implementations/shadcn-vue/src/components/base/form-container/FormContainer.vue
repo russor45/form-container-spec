@@ -31,6 +31,7 @@ defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<FormContainerProps>(), {
   onCloseStart: undefined,
+  onDirtyInactivity: undefined,
   title: undefined,
   mobilePosition: undefined,
   footerPlacement: 'insideForm',
@@ -38,6 +39,7 @@ const props = withDefaults(defineProps<FormContainerProps>(), {
   preventCloseWhenDirty: false,
   lazy: false,
   debounceMs: 300,
+  dirtyInactivityMs: undefined,
   description: undefined,
   titleLevel: 2,
   mobileBreakpoint: 768,

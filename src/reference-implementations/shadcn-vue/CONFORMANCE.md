@@ -58,6 +58,7 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 | Rejected Escape and outside requests do not dismiss | `component/close.test.ts` — "cancels the default action of Escape (guarded: %s)", "preventCloseWhenDirty rejects %s and keeps the dialog visibly open" |
 | Escape while composing, repeating or handled by content is not a close request | `component/escape-handled.test.ts` — "ignores %s, and takes the next plain press", "ignores a press the content handled with %s", "ignores a press from an open popover, and takes one from outside it" |
 | Opening reports `false` at once if `true` was last reported | conformance suite, `FCS-8-dirty-notify-reopen` |
+| Dirty inactivity runs only while enabled, restarts on each value change, and stops on becoming clean, leaving `idle` and unmounting | conformance suite, `FCS-8-inactivity-*`; `unit/machine.test.ts` — "stops when the form becomes clean", "stops while submitting, even if a value changes"; `component/dirty.test.ts` — "runs the inactivity timer only while there is a dirtyInactivity listener", "calls a @dirty-inactivity listener bound in a template" |
 | An `onCloseStart` answer applies only to the call that started the current confirmation | `component/close.test.ts` — "ignores an answer that arrives after the consumer closed the container"; `unit/machine.test.ts` — "ignores a stale answer while a newer request is being confirmed" |
 | Edits are prevented while submitting, and possible again afterwards | `component/focus.test.ts` — "makes the %s content inert without changing data or isDirty" |
 | Preventing edits changes neither the data nor `isDirty` | `component/focus.test.ts` — "makes the %s content inert without changing data or isDirty" |
@@ -109,7 +110,7 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 
 | Run | Command | Result |
 | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 314 passed, 33 skipped (29 SHOULD-level, 4 non-blocking). |
+| MUST (blocking) | `pnpm test:conformance` | 343 passed, 33 skipped (29 SHOULD-level, 4 non-blocking). |
 | SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 passed; the rest not selected or not applicable. |
 
 ## SHOULD requirements

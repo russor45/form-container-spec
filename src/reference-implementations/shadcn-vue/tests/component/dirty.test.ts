@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { h, nextTick, ref } from 'vue'
+import { createApp, h, nextTick, ref } from 'vue'
+import DirtyInactivityTemplate from './fixtures/DirtyInactivityTemplate.vue'
 import { button, control, field, form, mount, opened, sleep, type } from './harness.js'
 
 describe('§8 dirty tracking', () => {
@@ -142,6 +143,35 @@ describe('§8 dirty tracking', () => {
     expect(control('name').value).toBe('Ada')
     expect(control('draft').value).toBe('consumer draft')
     expect(t.api.isDirty).toBe(false)
+  })
+
+  it('calls a @dirty-inactivity listener bound in a template', async () => {
+    const onInactive = vi.fn()
+    const host = document.createElement('div')
+    document.body.append(host)
+    const app = createApp(DirtyInactivityTemplate, { onInactive })
+    app.mount(host)
+    try {
+      await vi.waitFor(() => expect(document.activeElement).toBe(control('name')))
+      type('name', 'Grace')
+      await vi.waitFor(() => expect(onInactive).toHaveBeenCalledOnce())
+    } finally {
+      app.unmount()
+    }
+  })
+
+  it('runs the inactivity timer only while there is a dirtyInactivity listener', async () => {
+    const listener = vi.fn()
+    const t = mount({ props: { dirtyInactivityMs: 100, onDirtyInactivity: listener } })
+    await opened(t)
+    type('name', 'Grace')
+    t.props.onDirtyInactivity = undefined
+    await nextTick()
+    t.props.onDirtyInactivity = listener
+    await sleep(300)
+    expect(listener, 'removing the listener stopped the timer').not.toHaveBeenCalled()
+    type('name', 'Linus')
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledOnce())
   })
 
   it('does not report dirty for values changed by script until an event is observed', async () => {
