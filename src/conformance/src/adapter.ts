@@ -23,7 +23,13 @@ export type SubmitResult =
   | { status: 'blocked'; reason: string; allowOverride?: boolean }
 
 export type SubmitData = Record<string, unknown>
-export type SubmitHandler = (data: SubmitData) => void | SubmitResult | Promise<void | SubmitResult>
+export interface SubmitDetails {
+  submitter: HTMLElement | null
+}
+export type SubmitHandler = (
+  data: SubmitData,
+  details: SubmitDetails,
+) => void | SubmitResult | Promise<void | SubmitResult>
 export type CloseStartHandler = (reason: Exclude<CloseReason, 'success'>) => Promise<boolean> | boolean
 
 /** Spec §4, exactly. */

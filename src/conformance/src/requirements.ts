@@ -57,6 +57,7 @@ export const requirements: readonly Requirement[] = [
     ['data-array', 'MUST', 'A name with two or more entries yields an array in entry order'],
     ['data-absent', 'MUST', 'A name without entries has no key'],
     ['data-formdata', 'MUST', 'Submit data matches new FormData(form) without a submitter'],
+    ['submit-details', 'MUST', 'onSubmit receives the submitter of the submit event'],
     ['library-same-source', 'MUST', 'A form library source is also used for dirty tracking', 'manual'],
     ['undefined-success', 'MUST', 'An undefined or null result is treated as success'],
     ['unknown-result', 'MUST', 'Any other unrecognised result is treated as a thrown error'],

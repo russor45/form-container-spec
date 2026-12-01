@@ -185,6 +185,59 @@ export function submission(ctx: Context): void {
     expect((data.upload as File).name).toBe('hello.txt')
   })
 
+  // ── Submit details ─────────────────────────────────────────────────
+  const namedSubmit = content(
+    field('Name', 'name', { value: 'Ada' }),
+    fixtureButton('named-submit', undefined, { type: 'submit', name: 'intent', value: 'publish' }),
+  )
+  const submitters: Array<{
+    detail: string
+    render?: SlotRenderer
+    submit: (h: Harness) => Promise<HTMLElement | null>
+  }> = [
+    {
+      detail: 'a named custom submit button',
+      render: namedSubmit,
+      submit: async (h) => {
+        const button = h.fixture('named-submit')
+        await userEvent.click(button)
+        return button
+      },
+    },
+    {
+      detail: "the default footer's submit button",
+      submit: async (h) => {
+        const button = h.submitButton()
+        await userEvent.click(button)
+        return button
+      },
+    },
+    {
+      detail: 'Enter in a field',
+      submit: async (h) => {
+        const button = h.submitButton()
+        h.control('name').focus()
+        await userEvent.keyboard('{Enter}')
+        return button
+      },
+    },
+    {
+      detail: 'requestSubmit()',
+      submit: async (h) => {
+        h.form().requestSubmit()
+        return null
+      },
+    },
+  ]
+  for (const { detail, render, submit } of submitters) {
+    req('FCS-6-submit-details', 'MUST', detail, async () => {
+      const h = await ctx.open({ slots: render ? { content: render } : {}, props: { closeOnSuccess: false } })
+      const expected = await submit(h)
+      await submitted(h)
+      expect(h.submit.mock.calls[0]![1]?.submitter).toBe(expected)
+    })
+  }
+
   // ── Result handling ────────────────────────────────────────────────
   for (const [detail, onSubmit] of [
     ['returned', (() => undefined) as SubmitHandler],

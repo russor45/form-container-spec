@@ -7,7 +7,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 
 | Level | auto | manual | consumer |
 | --- | --- | --- | --- |
-| MUST | 130 | 5 | 6 |
+| MUST | 131 | 5 | 6 |
 | SHOULD | 16 | 6 | 10 |
 
 | Requirement | Section | Level | Check | Summary | Tests |
@@ -34,6 +34,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-6-data-array` | 6 | MUST | auto | A name with two or more entries yields an array in entry order | A name with two or more entries yields an array in entry order |
 | `FCS-6-data-absent` | 6 | MUST | auto | A name without entries has no key | A name without entries has no key |
 | `FCS-6-data-formdata` | 6 | MUST | auto | Submit data matches new FormData(form) without a submitter | Submit data matches new FormData(form) without a submitter (disabled controls, submitter and files) |
+| `FCS-6-submit-details` | 6 | MUST | auto | onSubmit receives the submitter of the submit event | onSubmit receives the submitter of the submit event |
 | `FCS-6-library-same-source` | 6 | MUST | manual | A form library source is also used for dirty tracking | — |
 | `FCS-6-undefined-success` | 6 | MUST | auto | An undefined or null result is treated as success | An undefined or null result is treated as success |
 | `FCS-6-unknown-result` | 6 | MUST | auto | Any other unrecognised result is treated as a thrown error | Any other unrecognised result is treated as a thrown error |
