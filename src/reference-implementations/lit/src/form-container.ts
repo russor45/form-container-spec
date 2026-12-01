@@ -52,6 +52,11 @@ export class FcsFormContainer extends LitElement {
     position: { type: String },
     open: { type: Boolean },
     formTitle: { type: String, attribute: 'form-title' },
+    formKey: {
+      type: String,
+      attribute: 'form-key',
+      hasChanged: (value: unknown, previous: unknown) => !Object.is(value, previous),
+    },
     mobilePosition: { type: String, attribute: 'mobile-position' },
     footerPlacement: { type: String, attribute: 'footer-placement' },
     closeOnSuccess: {
@@ -76,6 +81,8 @@ export class FcsFormContainer extends LitElement {
   }
 
   declare formTitle?: string
+  /** What the form is showing. A change while open restarts the container (spec §8, #14). */
+  declare formKey?: string | number
   declare footerPlacement?: FooterPlacement
   declare closeOnSuccess?: boolean
   declare preventCloseWhenDirty?: boolean
@@ -131,6 +138,15 @@ export class FcsFormContainer extends LitElement {
   readonly #lock = new EditLock()
   /** The element focused when the current submission started. */
   #submitFocus: HTMLElement | null = null
+  /** An opening since the last update takes in a `formKey` that changed with it. */
+  #openedThisUpdate = false
+  /** Where focus was when a restart began, until focus has been dealt with. */
+  #restartFocus: {
+    element: Element | null
+    inside: boolean
+    /** The container held focus because the content was locked. */
+    parked: boolean
+  } | null = null
   /** The submitter of the latest submission, for `retry`. */
   #lastSubmitter: HTMLElement | null = null
   /** Focus to put back after the container element changed. */
@@ -248,6 +264,11 @@ export class FcsFormContainer extends LitElement {
     form.requestSubmit()
   }
 
+  /** Discards the edits and starts over, while open (spec §8, #14). */
+  restart(): void {
+    this.#machine.restart()
+  }
+
   // ── Mounting ─────────────────────────────────────────────────────────
 
   override connectedCallback(): void {
@@ -280,6 +301,8 @@ export class FcsFormContainer extends LitElement {
     this.#exitToken++
     this.#exiting = false
     this.#focusRequested = false
+    this.#openedThisUpdate = false
+    this.#restartFocus = null
     this.#submitFocus = null
     this.#lock.release()
     this.#unlisten()
@@ -368,6 +391,7 @@ export class FcsFormContainer extends LitElement {
       computeDirty: () => !!this.#form && !sameValues(this.#baseline, snapshot(new FormData(this.#form))),
       afterRender: (task) => this.#afterRender(task),
       opening: () => this.#opening(),
+      restarting: () => this.#restarting(),
       beginExit: () => {
         this.#exitToken++
         this.#exiting = true
@@ -408,7 +432,27 @@ export class FcsFormContainer extends LitElement {
     if (this.#hasOpened) this.#contentEpoch++
     this.#hasOpened = true
     this.#focusRequested = true
+    this.#openedThisUpdate = true
+    this.#restartFocus = null
     this.#submitFocus = null
+    this.requestUpdate()
+  }
+
+  /** #14 */
+  #restarting(): void {
+    // An earlier restart that has not dealt with focus yet knows where it really was.
+    if (!this.#restartFocus) {
+      const element = activeElement()
+      const container = this.querySelector(':scope > [data-fcs-container]')
+      this.#restartFocus = {
+        element,
+        inside: !!element && contains(this, element),
+        parked: element === container && this.#machine.state === 'submitting',
+      }
+    }
+    this.#contentEpoch++
+    this.#submitFocus = null
+    this.#lock.release()
     this.requestUpdate()
   }
 
@@ -476,7 +520,9 @@ export class FcsFormContainer extends LitElement {
     )
   }
 
-  protected override willUpdate(_changed: PropertyValues): void {
+  protected override willUpdate(changed: PropertyValues): void {
+    // Here rather than in a setter, so that `open` and `formKey` set together are one opening.
+    if (changed.has('formKey') && !this.#openedThisUpdate) this.#machine.restart()
     const inline = this.effectivePosition === 'inline'
     if (this.#renderedInline !== undefined && this.#renderedInline !== inline) {
       const active = activeElement()
@@ -533,6 +579,7 @@ export class FcsFormContainer extends LitElement {
       resetDirtyBaseline: () => this.resetDirtyBaseline(),
       requestClose: (reason) => this.requestClose(reason),
       retry: () => this.retry(),
+      restart: () => this.restart(),
     }
   }
 
@@ -599,6 +646,7 @@ export class FcsFormContainer extends LitElement {
     if (changed.has('dirtyInactivityMs') || changed.has('onDirtyInactivity')) {
       this.#machine.syncDirtyInactivity()
     }
+    this.#openedThisUpdate = false
     if (!this.isConnected) return
     this.#watchViewport()
     this.#syncDialog()
@@ -608,6 +656,11 @@ export class FcsFormContainer extends LitElement {
     if (this.#focusRequested && this.#machine.isOpen) {
       this.#focusRequested = false
       this.#afterRender(() => this.#moveInitialFocus())
+    }
+    const restarted = this.#restartFocus
+    if (restarted && this.#machine.isOpen) {
+      this.#restartFocus = null
+      this.#afterRender(() => this.#moveRestartFocus(restarted))
     }
     if (this.#exiting && this.#runningExit !== this.#exitToken) this.#runExit()
   }
@@ -649,6 +702,16 @@ export class FcsFormContainer extends LitElement {
     if (!dialog || this.#machine.state === 'submitting' || !this.#machine.isOpen) return
     const target = initialFocusTarget(dialog, this.#region('content'))
     ;(target ?? dialog).focus()
+  }
+
+  /** Only focus that the restart took away is moved, and never from outside (§8.1). */
+  #moveRestartFocus({ element, inside, parked }: { element: Element | null; inside: boolean; parked: boolean }): void {
+    if (!inside || (!parked && element?.isConnected) || !this.#machine.isOpen) return
+    const container = this.querySelector<HTMLElement>(':scope > [data-fcs-container]')
+    if (!container) return
+    const active = activeElement()
+    if (active && active !== document.body && !contains(this, active)) return
+    ;(initialFocusTarget(container, this.#region('content')) ?? container).focus()
   }
 
   #syncLock(): void {

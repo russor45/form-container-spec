@@ -60,6 +60,9 @@ export class FakeHost implements MachineHost {
   opening(): void {
     this.log.push('opening')
   }
+  restarting(): void {
+    this.log.push('restarting')
+  }
   beginExit(): void {
     this.log.push('beginExit')
   }

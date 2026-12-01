@@ -33,6 +33,8 @@ export interface MachineHost {
   afterRender(task: () => void): void
   /** #1 / #13: render content, apply the position, and move focus once rendered. */
   opening(): void
+  /** #14 is about to apply: discard the content, and see to focus if it goes with it. */
+  restarting(): void
   /** #11: start the exit transition; call `exitFinished()` when it completes. */
   beginExit(): void
   /** #12 */
@@ -47,7 +49,7 @@ export class ContainerMachine {
   private result: SubmitResult | null = null
   private dirty = false
 
-  /** Counts openings; work scheduled during one opening is dropped in the next. */
+  /** Counts openings and restarts; work scheduled during one is dropped in the next. */
   private opening = 0
   private baselineReady = false
   /** Counts submissions. `currentSubmission` is `null` once settled or discarded. */
@@ -101,7 +103,7 @@ export class ContainerMachine {
   setOpen(open: boolean): void {
     if (this.destroyed) return
     if (open) {
-      if (!this.isOpen) this.enterFromClosed()
+      if (!this.isOpen) this.enter('opening')
     } else if (this.isOpen) {
       // #11
       this.notifier.cancel()
@@ -178,6 +180,15 @@ export class ContainerMachine {
     this.answer(id, reason, answer !== false)
   }
 
+  /** #14, for a changed `formKey` or the `restart` action. */
+  restart(): void {
+    if (this.destroyed || !this.isOpen) return
+    this.host.restarting()
+    // The pending value is being discarded; the capture then sends `false` if needed.
+    this.notifier.cancel()
+    this.enter('restart')
+  }
+
   /** An observable value change may have happened. */
   valuesChanged(): void {
     if (this.destroyed || !this.isOpen || !this.baselineReady) return
@@ -222,9 +233,10 @@ export class ContainerMachine {
     return this.current === 'idle' || this.current === 'confirmingClose'
   }
 
-  /** #1, also performed by #13. */
-  private enterFromClosed(): void {
+  /** #1, also performed by #13 and, without opening anything, by #14. */
+  private enter(kind: 'opening' | 'restart'): void {
     const opening = ++this.opening
+    this.idleEpoch++
     this.current = 'idle'
     this.currentSubmission = null
     this.submitting = false
@@ -232,7 +244,8 @@ export class ContainerMachine {
     this.baselineReady = false
     this.dirty = false
     this.inactivity.stop()
-    this.host.opening()
+    // A restart is not an opening: the host keeps the element that opened the container.
+    if (kind === 'opening') this.host.opening()
     this.host.changed()
     this.host.afterRender(() => {
       if (this.destroyed || opening !== this.opening || !this.isOpen) return

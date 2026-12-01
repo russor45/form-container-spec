@@ -57,6 +57,7 @@ html`<fcs-form-container
 | `position` | `position` | required |
 | `open` | `open` | `false` |
 | `formTitle` | `form-title` | `"Form"` |
+| `formKey` | `form-key` (a string) | none |
 | `mobilePosition` | `mobile-position` | left, right, top → bottom; others unchanged |
 | `footerPlacement` | `footer-placement` | `insideForm` |
 | `closeOnSuccess` | `close-on-success` (`"false"` turns it off) | `true` |
@@ -73,7 +74,10 @@ html`<fcs-form-container
 - **`onSubmit(data, { submitter })`:** `submitter` is the button that submitted the form, or `null` for
   `requestSubmit()`. With several submit buttons, read it before the first `await`.
 - **State:** `isDirty`, `isSubmitting`, `submitResult` (read-only).
-- **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`.
+- **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`, `restart()`.
+- **Showing another record:** change `formKey` (or call `restart()`) to discard the edits, the result and
+  any submission in progress while the element stays open. Focus outside the element stays where it is.
+  Both skip the close guards, so check `isDirty` first if the changes matter.
 - **Retrying:** return `{ status: 'error', errors, retryable: true }` to offer a Retry button. It, and
   `retry()`, submit the form again with the current values and the same submit button.
 - **Dirty inactivity** is off until both `dirtyInactivityMs` (a positive number) and `onDirtyInactivity`
@@ -86,7 +90,7 @@ html`<fcs-form-container
 
 `slots` holds render functions `(data) => renderable` named `header`, `content`, `footer` and
 `notifications`. Each receives `formId`, `titleId`, `isDirty`, `isSubmitting`, `submitResult`,
-`resetDirtyBaseline`, `requestClose` and `retry`. HTML `<slot>` and child elements are **not** used.
+`resetDirtyBaseline`, `requestClose`, `retry` and `restart`. HTML `<slot>` and child elements are **not** used.
 
 ### Things to know
 
@@ -131,4 +135,4 @@ If `src/conformance/node_modules` is missing, run `pnpm install` there first.
 - **The `open` setter drives the machine synchronously**; DOM work follows Lit's update, and
   `updateComplete` waits for it.
 - **Submission locking uses `inert`**, which keeps values in the form data.
-- **Content is re-created on each later opening**, so entered values do not carry over.
+- **Content is re-created on each later opening and restart**, so entered values do not carry over.

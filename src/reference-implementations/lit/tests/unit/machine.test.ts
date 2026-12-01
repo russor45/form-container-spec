@@ -319,6 +319,97 @@ describe('#11–#13 closing', () => {
   })
 })
 
+describe('#14 restart', () => {
+  const never = () => new Promise<never>(() => {})
+  const reach = (state: 'idle' | 'submitting' | 'confirmingClose') => {
+    const t = opened((h) => {
+      h.submitImpl = never
+      h.closeStart = never
+    })
+    if (state === 'submitting') t.machine.submit()
+    if (state === 'confirmingClose') t.machine.requestClose('cancel')
+    t.host.log.length = 0
+    return t
+  }
+
+  it.each(['idle', 'submitting', 'confirmingClose'] as const)('starts over from %s without opening', (state) => {
+    const { host, machine } = reach(state)
+    machine.restart()
+    expect(machine.state).toBe('idle')
+    expect([machine.isSubmitting, machine.isDirty, machine.submitResult]).toEqual([false, false, null])
+    host.render()
+    expect(host.log).toEqual(['restarting', 'capture'])
+  })
+
+  it('has no effect in closing, closed or after destroy', () => {
+    const { host, machine } = opened()
+    machine.setOpen(false)
+    host.log.length = 0
+    machine.restart()
+    machine.exitFinished()
+    machine.restart()
+    expect(machine.state).toBe('closed')
+    const destroyed = opened()
+    destroyed.machine.destroy()
+    destroyed.machine.restart()
+    expect(host.count('restarting') + destroyed.host.count('restarting')).toBe(0)
+  })
+
+  it('ignores the settlement of the discarded submission', async () => {
+    const submission = deferred()
+    const { host, machine } = opened((h) => (h.submitImpl = () => submission.promise))
+    machine.submit()
+    machine.restart()
+    host.render()
+    submission.resolve(undefined)
+    await settle()
+    host.render()
+    expect([machine.state, machine.isSubmitting, machine.submitResult]).toEqual(['idle', false, null])
+    expect(host.count('openChange:success')).toBe(0)
+  })
+
+  it('ignores a pending onCloseStart answer', async () => {
+    const answer = deferred()
+    const { host, machine } = opened((h) => (h.closeStart = () => answer.promise))
+    machine.requestClose('cancel')
+    machine.restart()
+    answer.resolve(true)
+    await settle()
+    expect(machine.state).toBe('idle')
+    expect(host.count('openChange:cancel')).toBe(0)
+  })
+
+  it('skips the deferred capture and call of an earlier success', () => {
+    const { host, machine } = opened()
+    machine.submit()
+    machine.restart()
+    host.render()
+    expect(host.count('openChange:success')).toBe(0)
+  })
+
+  it('sends false at once if true was last sent, and drops a pending notification', () => {
+    const { host, machine } = opened()
+    dirty(host, machine)
+    machine.restart()
+    vi.advanceTimersByTime(1000)
+    host.render()
+    expect(host.count('dirty:true') + host.count('dirty:false')).toBe(0)
+    dirty(host, machine, 'again')
+    vi.advanceTimersByTime(300)
+    machine.restart()
+    host.render()
+    expect(host.log.filter((entry) => entry.startsWith('dirty:'))).toEqual(['dirty:true', 'dirty:false'])
+  })
+
+  it('stops the inactivity timer', () => {
+    const { host, machine } = opened((h) => (h.inactivityMs = 1000))
+    dirty(host, machine)
+    machine.restart()
+    vi.advanceTimersByTime(5000)
+    expect(host.count('inactivity')).toBe(0)
+  })
+})
+
 describe('submission tracking', () => {
   it('a late settlement only ends isSubmitting', async () => {
     const pending = deferred()

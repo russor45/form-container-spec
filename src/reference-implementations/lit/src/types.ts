@@ -55,6 +55,8 @@ export interface SlotData extends ContainerState {
   requestClose(reason: ActionCloseReason): void
   /** Submits again; takes effect only while `idle` after a retryable error (spec §7). */
   retry(): void
+  /** Discards the edits and starts over; takes effect only while open (spec §8, #14). */
+  restart(): void
 }
 
 /** Returns any Lit renderable. */

@@ -37,7 +37,7 @@ children of the element are not used.
 
 - **Chosen:** `element.slots = { content, header?, footer?, notifications? }`; each is
   `(data: SlotData) => unknown` (a Lit renderable). All slots receive all of `formId`, `titleId`,
-  `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose`, `retry`.
+  `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose`, `retry`, `restart`.
 - The container re-runs them on every update, so state changes reach the content through Lit's
   diffing, which keeps DOM nodes (and what the user typed) in place.
 - When the consumer's own state changes, the consumer assigns a new `slots` object or calls
@@ -66,7 +66,7 @@ children of the element are not used.
 
 - Read-only properties `isDirty`, `isSubmitting`, `submitResult` (also `formId`, `titleId`,
   `effectivePosition`).
-- Methods `resetDirtyBaseline()`, `requestClose(reason)` and `retry()`.
+- Methods `resetDirtyBaseline()`, `requestClose(reason)`, `retry()` and `restart()`.
 - Event `fcs-state-change` when any of the three states changes (A-26).
 - Alternative: a reactive controller. It would only help Lit consumers.
 
@@ -90,6 +90,7 @@ children of the element are not used.
 | `position` | `position` | required (`center` if never valid, A-01) |
 | `open` | `open` | `false` |
 | `formTitle` | `form-title` | `"Form"` |
+| `formKey` | `form-key` (a string) | — |
 | `mobilePosition` | `mobile-position` | derived (§5) |
 | `footerPlacement` | `footer-placement` | `insideForm` |
 | `closeOnSuccess` | `close-on-success` | `true` |
@@ -103,7 +104,7 @@ children of the element are not used.
 | `onOpenChange`, `onSubmit`, `onCloseStart`, `onDirtyChange`, `onCloseComplete`, `slots` | — | — |
 
 Read-only: `isDirty`, `isSubmitting`, `submitResult`, `formId`, `titleId`, `effectivePosition`.
-Methods: `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`.
+Methods: `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`, `restart()`.
 Events: `fcs-state-change`, `fcs-open-change` (`detail: { open: false, reason }`),
 `fcs-dirty-change` (`detail: { isDirty }`), `fcs-close-complete`.
 Slots: render functions, §1.3.
@@ -112,7 +113,7 @@ Slots: render functions, §1.3.
 
 `src/machine.ts` is framework-free TypeScript: class `ContainerMachine`, holding the §8 state and
 talking to the outside only through a `MachineHost` interface (callbacks, form values, "after
-render" scheduling, exit transition). Inputs: `setOpen`, `submit`, `requestClose`,
+render" scheduling, exit transition). Inputs: `setOpen`, `submit`, `requestClose`, `restart`,
 `valuesChanged`, `resetDirtyBaseline`, `exitFinished`, `destroy`. Each method cites the transition
 numbers it implements.
 

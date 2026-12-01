@@ -76,7 +76,7 @@ Known limits that no requirement forbids:
 | Synchronous result | Settles during the submit event | A-07 |
 | Data collection order | Before any state change is announced | A-08 |
 | "Content has rendered" | Own update plus content `updateComplete` | A-09, A-18 |
-| Discarding values | Content is re-created on later openings | A-10 |
+| Discarding values | Content is re-created on later openings and on restarts | A-10 |
 | Closed inline container | Present but `hidden` | A-11 |
 | `closing` | Always asynchronous; dialog stays modal | A-12 |
 | `open` toggled in one task | Each assignment is an event | A-13 |

@@ -62,6 +62,7 @@ export const adapter: Adapter = {
         resetDirtyBaseline: () => element.resetDirtyBaseline(),
         requestClose: (reason) => element.requestClose(reason),
         retry: () => element.retry(),
+        restart: () => element.restart(),
       },
       async flush() {
         await element.updateComplete
