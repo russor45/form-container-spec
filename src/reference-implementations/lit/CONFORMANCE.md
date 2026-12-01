@@ -17,16 +17,18 @@ Run in `src/reference-implementations/lit/`. Results of 2026-12-01, for v0.3.0. 
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 360 | 0 | 33 |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 364 |
+| MUST (blocking) | `pnpm test:conformance` | 392 | 0 | 38 |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 33 | 0 | 397 |
 
 Skips:
 
-- MUST run: 29 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
+- MUST run: 34 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
   top, bottom). The adapter reports every edge position as an overlay.
-- SHOULD run: the 360 MUST-level tests and the same 4 non-blocking tests.
+- SHOULD run: the 392 MUST-level tests, the same 4 non-blocking tests, and one
+  `FCS-8.1-restart-focus-default` test (held during a submission, inline): this inline container does
+  not hold focus while submitting, so a restart then removes no focus from it.
 
-Own tests: `pnpm test` (147 passed) and `pnpm typecheck` (strict, no errors).
+Own tests: `pnpm test` (156 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 

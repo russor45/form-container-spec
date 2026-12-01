@@ -70,7 +70,7 @@ An adapter implements the `Adapter` interface in [`src/adapter.ts`](src/adapter.
 | `mount({ host, props, slots })` | Render your container into `host` with the §4 props. Resolve once it has rendered. |
 | `update(changes)` | Apply the prop changes synchronously, re-run the slot renderers as a consumer's re-render would, and resolve after the framework flushes. |
 | `state()` | `isDirty`, `isSubmitting` and `submitResult` as the consumer sees them. Must stay readable while closed. |
-| `actions` | `resetDirtyBaseline()` and `requestClose(reason)` as the consumer calls them. |
+| `actions` | `resetDirtyBaseline()`, `requestClose(reason)`, `retry()` and `restart()` as the consumer calls them. |
 | `flush()` | Resolve once pending renders are applied. |
 | `unmount()` | Remove the container. |
 
@@ -110,7 +110,7 @@ Slot data is passed to the renderer as your implementation provides it. Call the
 | `renderingMode(position)` | `overlay` or `non-blocking` for each edge position (§10). Decides which modality tests run. |
 | `outsideInteractionCloses` | Whether outside interaction issues a close request (§8). |
 | `mobileBreakpoint` | Default 768. |
-| `retryLabel` | Accessible name of the retry control, if you present one. Without it the retry affordance test is skipped. |
+| `retryLabel` | Accessible name of the retry control, if you present one. Without it the retry affordance tests are skipped. |
 | `locateRegion(container, name)` | Finds a region element. Without it the "exactly two buttons" test is skipped. |
 
 ## Coverage
@@ -133,7 +133,7 @@ Passing the suite therefore does not by itself establish conformance: the manual
 
 ## Known reference deviations
 
-None observed: the [shadcn-vue](../reference-implementations/shadcn-vue), [shadcn React](../reference-implementations/shadcn) and [Lit](../reference-implementations/lit) references each pass every automated MUST test (360) and SHOULD test (29) that applies to them. Their edge positions are overlays, so the 4 non-blocking tests are skipped.
+None observed: the [shadcn-vue](../reference-implementations/shadcn-vue), [shadcn React](../reference-implementations/shadcn) and [Lit](../reference-implementations/lit) references each pass every automated MUST test (392) and SHOULD test (34) that applies to them. Their edge positions are overlays, so the 4 non-blocking tests are skipped. For Lit, 33 of the SHOULD tests apply: its inline container does not hold focus during a submission, so one restart focus test does not apply to it.
 
 ## Developing the suite
 

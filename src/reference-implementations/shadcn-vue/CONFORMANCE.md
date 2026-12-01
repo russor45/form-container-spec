@@ -110,8 +110,8 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 
 | Run | Command | Result |
 | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 360 passed, 33 skipped (29 SHOULD-level, 4 non-blocking). |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 passed; the rest not selected or not applicable. |
+| MUST (blocking) | `pnpm test:conformance` | 392 passed, 38 skipped (34 SHOULD-level, 4 non-blocking). |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 34 passed; the rest not selected or not applicable. |
 
 ## SHOULD requirements
 
