@@ -41,6 +41,18 @@ const handleSave = async (data) => {
 
 **Position changes while open.** Changing `position` between `inline` and a positioned value now preserves values and state. Remove any workaround that restored them.
 
+**`retry` is now `retryable` (breaking change).** An `error` result no longer carries a function. Set `retryable: true`, and the container submits the form again itself (spec §7, Actions). The old function resent the data captured by the failed submission, so edits made since were lost, and it ran outside the container: nothing was locked, no result was read, and a second click could create a duplicate.
+
+```typescript
+// Before
+return { status: 'error', errors: { global: ['Offline.'] }, retry: () => save(data) }
+
+// After: pressing retry calls onSubmit again, with the current values
+return { status: 'error', errors: { global: ['Offline.'] }, retryable: true }
+```
+
+A custom `notifications` slot calls `retry()` from its slot data.
+
 **Submit details (not breaking).** `onSubmit` receives a second argument, `{ submitter }` (spec §6, Submit Details). Handlers that take only `data` keep working. A form that told its submit buttons apart with click handlers or hidden fields can read `submitter` instead.
 
 ### From Existing Components

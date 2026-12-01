@@ -15,6 +15,7 @@ Resolves the findings of a clean-room implementation built from the specificatio
 - Submit details (§4, §6): `onSubmit` receives `{ submitter }` as a second argument, the element that started the submission or `null`, so that several submit buttons can be told apart. Appendix D shows a pattern.
 
 ### Changed
+- **Breaking:** the `retry?: () => void` member of an `error` result is replaced by `retryable?: boolean`. The retry affordance, and a new `retry()` action, submit the form again as any other submission: current values, the same submitter, locked and tracked. See the [migration guide](../spec/appendices/C-migration-guide.md).
 - **Breaking:** an unrecognised `onSubmit` result is treated like a thrown error. `null` is success. An `error` result without `errors` has `errors: {}` (A-06). See the [migration guide](../spec/appendices/C-migration-guide.md).
 - **Breaking:** the baseline capture on opening counts as a recapture, so `onDirtyChange(false)` is sent immediately if `true` was last notified (A-14).
 - A consumer change of `position` or `mobilePosition` while open, including between `inline` and a positioned value, preserves everything a breakpoint change preserves. "Responsive Adaptation" is now "Position Changes" (A-22).

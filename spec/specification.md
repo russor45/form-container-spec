@@ -223,7 +223,7 @@ When `mobilePosition` mixes the two, implementations SHOULD use the default mobi
 ```typescript
 type SubmitResult =
   | { status: 'success'; data?: any }
-  | { status: 'error'; errors: ErrorDetails; retry?: () => void }
+  | { status: 'error'; errors: ErrorDetails; retryable?: boolean }
   | { status: 'blocked'; reason: string; allowOverride?: boolean }
 
 interface ErrorDetails {
@@ -233,7 +233,7 @@ interface ErrorDetails {
 ```
 
 - **`success`**: The submission completed.
-- **`error`**: The submission failed. `errors` carries field-level and global messages.
+- **`error`**: The submission failed. `errors` carries field-level and global messages. `retryable: true` says that submitting again may succeed, so a retry may be offered (§7, Actions).
 - **`blocked`**: The submission was intentionally prevented by business rules. `reason` is a user-presentable explanation.
 
 A submission is in progress for as long as the value returned by `onSubmit` is an unsettled promise and the submission is current (§8, Submission Tracking). That period is exposed as `isSubmitting` (§7). No result value represents "in progress".
@@ -288,7 +288,9 @@ In every case, implementations MUST expose the interpreted result as `submitResu
 - When the `notifications` slot is not provided, implementations MUST render the following as text in the notifications region (§8.1): for `error`, every message in `errors.global` and every message in `errors.fields`, each identified with its field (for example by the field's label, or by its name if no label is available); for `blocked`, `reason`.
 - Consumers that supply a `notifications` slot MUST present every such message as text, either in that slot or next to the field it belongs to.
 - Consumers that supply a `notifications` slot SHOULD ensure that assistive technologies are told when a submission results in `error` or `blocked`, including when every message is shown next to a field. For example, they can insert a short summary into the notifications region (§8.1) or move focus to the first invalid field.
-- Implementations MUST NOT call `retry` themselves. If an implementation presents a retry affordance, activating it MUST call `retry`.
+- Implementations MUST NOT resubmit on their own.
+- If an implementation presents a retry affordance, it MUST present it only for an `error` result with `retryable: true`.
+- Activating the retry affordance MUST have the effect of the `retry()` action (§7, Actions).
 - The meaning of `allowOverride` is application-defined. Implementations MAY ignore it.
 
 ### Example Usage
@@ -336,6 +338,12 @@ Implementations MUST expose the following actions to the consumer, through the s
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `resetDirtyBaseline()` | Recaptures the dirty baseline from the current form values, so `isDirty` becomes `false` (§8, Dirty Tracking). For example, call it after loading values into an open container. |
 | `requestClose(reason: 'cancel' \| 'close-button')` | Issues a close request with the given reason (§8, Control Model). It is subject to the same guards and transitions as any other close request, and has no effect in `closing` and `closed`. For example, call it from a cancel button in a custom footer. |
+| `retry()` | Submits the form again. It takes effect only in `idle`, while `submitResult` is an `error` with `retryable: true`; otherwise it has no effect. For example, call it from a button in a custom `notifications` slot. |
+
+`retry()` submits the form as #2 does, by calling `form.requestSubmit(s)` on the container's `<form>`:
+
+- `s` is the failed submission's submitter (§6, Submit Details) if that element is still connected and is a submit button whose form owner is that form. Otherwise `retry()` calls `form.requestSubmit()` without an argument.
+- Constraint validation therefore runs. `data` holds the current values, and the submission is tracked, locked, and interpreted as any other.
 
 ---
 
@@ -692,6 +700,7 @@ Implementations MUST provide the following to slot content, in the way that is i
 | `isDirty`, `isSubmitting`, `submitResult` | All slots | Rendering state, such as disabling buttons while submitting or showing field errors from `submitResult` (§6, §7) |
 | `resetDirtyBaseline` | All slots | Recapturing the dirty baseline after loading values (§7, Actions; §8, Dirty Tracking) |
 | `requestClose` | All slots | Closing from a custom cancel or close control without bypassing close guards (§7, Actions; §8, Control Model) |
+| `retry` | All slots | Submitting again from a custom retry control after a retryable error (§7, Actions) |
 
 ---
 

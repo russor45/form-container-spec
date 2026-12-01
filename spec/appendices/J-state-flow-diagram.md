@@ -32,6 +32,7 @@
 - **Results**
   - `success` (or a `void` return) recaptures the baseline. With `closeOnSuccess=true`, it calls `onOpenChange(false, { reason: 'success' })` without evaluating guards.
   - `error` and `blocked` keep the container open, set `submitResult`, and leave `isDirty` unchanged. A thrown error or rejection is treated as `error`.
+  - An implementation never resubmits on its own. For an `error` with `retryable: true`, a retry affordance or `retry()` submits the form again, like any other submission.
   - A result that arrives after the container has closed is discarded.
 - **Close completion**
   - `onCloseComplete` fires once the exit transition finishes. For `inline`, that is immediately on removal.
