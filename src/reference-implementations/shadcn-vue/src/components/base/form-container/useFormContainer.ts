@@ -24,7 +24,7 @@ import { collectFormValues } from './formValues.js'
 import { claimId } from './ids.js'
 import { isTimerDuration } from './inactivityTimer.js'
 import { resolveLabels } from './labels.js'
-import { createFormContainerMachine, type MachineSnapshot } from './machine.js'
+import { createFormContainerMachine, type EntryKind, type MachineSnapshot } from './machine.js'
 import { isPosition, resolveEffectivePosition } from './positions.js'
 import type { CloseReason, FormContainerProps, FormContainerSlotProps, Position } from './types.js'
 import { contextKey, internalsKey, type FormContainerInternals } from './context.js'
@@ -160,10 +160,41 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     void nextTick(run)
   }
 
-  function moveFocus(): void {
+  // ── Restart (§8, #14) ────────────────────────────────────────────────
+  /** The `formKey` of the current opening or restart. */
+  let keyAtStart = props.formKey
+  /** Where focus was when a restart began, until focus has been dealt with. */
+  let restartFocus: {
+    element: Element | null
+    inside: boolean
+    /** The container held focus because the content was locked. */
+    parked: boolean
+  } | null = null
+
+  function restarting(): void {
+    focusToRestore = null
+    // An earlier restart that has not moved focus yet knows where it really was.
+    if (restartFocus) return
+    const container = containerElement()
+    const element = document.activeElement
+    restartFocus = {
+      element,
+      inside: Boolean(container?.contains(element)),
+      parked: element === container && snapshot.state === 'submitting',
+    }
+  }
+
+  function moveFocus(kind: EntryKind = 'opening'): void {
+    const restarted = restartFocus
+    restartFocus = null
     const container = containerElement()
     if (!container) return
-    if (!positioned.value) {
+    if (kind === 'restart') {
+      // Only focus that the restart took away is moved, and never from outside the container.
+      if (!restarted?.inside || (!restarted.parked && restarted.element?.isConnected)) return
+      const active = document.activeElement
+      if (active !== document.body && !container.contains(active)) return
+    } else if (!positioned.value) {
       // Inline forms never take focus, except for an element the consumer marked `autofocus`.
       if (regions.content) getAutofocusTarget(regions.content)?.focus()
       return
@@ -201,6 +232,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       captureValues: () => (form.value ? collectFormValues(form.value) : null),
       afterRender: (fn) => void nextTick(fn),
       whenContentReady: (run) => {
+        keyAtStart = props.formKey
         pendingReady = {
           openingId: snapshot.openingId,
           run: () => {
@@ -212,6 +244,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
         runWhenReady()
       },
       moveFocus,
+      restarting,
     },
     {
       closeOnSuccess: () => props.closeOnSuccess,
@@ -254,9 +287,15 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
   }
 
   machine.mount(props.open)
+  // One watcher for both, so that `open` is applied before a key that changed with it.
   watch(
-    () => props.open,
-    (open) => {
+    [() => props.open, () => props.formKey],
+    ([open], [wasOpen]) => {
+      if (open === wasOpen) {
+        // A change that came with an opening has been taken in by it, so it is not a restart.
+        if (!Object.is(props.formKey, keyAtStart)) machine.restart()
+        return
+      }
       // Read before the content of this opening is rendered.
       if (open && snapshot.state === 'closed') {
         opener = document.activeElement
@@ -334,6 +373,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
   const state = computed(() => snapshot.state)
   const resetDirtyBaseline = (): void => machine.resetDirtyBaseline()
   const requestClose: FormContainerSlotProps['requestClose'] = (reason) => machine.requestClose(reason)
+  const restart = (): void => machine.restart()
 
   const context = readonly(
     reactive({
@@ -346,6 +386,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       resetDirtyBaseline,
       requestClose,
       retry,
+      restart,
     }),
   ) as Readonly<FormContainerSlotProps>
   provide(contextKey, context)
@@ -440,6 +481,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       resetDirtyBaseline,
       requestClose,
       retry,
+      restart,
     },
   }
 }

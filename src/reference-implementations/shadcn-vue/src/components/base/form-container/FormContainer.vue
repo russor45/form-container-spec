@@ -33,6 +33,7 @@ const props = withDefaults(defineProps<FormContainerProps>(), {
   onCloseStart: undefined,
   onDirtyInactivity: undefined,
   title: undefined,
+  formKey: undefined,
   mobilePosition: undefined,
   footerPlacement: 'insideForm',
   closeOnSuccess: true,

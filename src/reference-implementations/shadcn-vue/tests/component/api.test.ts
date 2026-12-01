@@ -7,8 +7,8 @@ import { expectMessage } from './console.js'
 import { button, closed, mount, opened, query, type, unmountAll } from './harness.js'
 
 const SLOT_KEYS = [
-  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'requestClose', 'resetDirtyBaseline', 'retry', 'submitResult',
-  'titleId',
+  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'requestClose', 'resetDirtyBaseline', 'restart', 'retry',
+  'submitResult', 'titleId',
 ]
 
 describe('§11 slot data and §7 state exposure', () => {

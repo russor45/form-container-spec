@@ -64,6 +64,7 @@ Pass the submit handler as `:on-submit`. It is a function property whose return 
 | `onSubmit` | `(data: FormValues, details: SubmitDetails) => void \| SubmitResult \| Promise<…>` | required | `details.submitter` is the button that submitted, or `null`. Make sure the promise settles. |
 | `onCloseStart` | `(reason) => boolean \| Promise<boolean>` | — | Answer `false` to stay open. |
 | `title` | `string` | `labels.title` ("Form") | Default header title. |
+| `formKey` | `string \| number` | — | What the form shows. A change while open restarts the container. |
 | `mobilePosition` | `Position` | derived from `position` | |
 | `footerPlacement` | `'insideForm' \| 'outsideForm'` | `'insideForm'` | |
 | `closeOnSuccess` | `boolean` | `true` | |
@@ -106,7 +107,7 @@ Other attributes are applied to the container element.
 | `footer` | Replaces the default Cancel and Save buttons. |
 | `notifications` | Replaces the default error and blocked messages. Present every message as text, here or next to its field. |
 
-Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose` and `retry`.
+Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose`, `retry` and `restart`.
 
 ### State and actions
 
@@ -117,7 +118,7 @@ The same state is available in three ways.
 const container = useTemplateRef('container')
 container.value?.isDirty
 container.value?.resetDirtyBaseline()
-// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose, retry.
+// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose, retry, restart.
 
 // 2. Slot props:  <template #footer="{ isSubmitting, requestClose }">
 
@@ -127,6 +128,10 @@ context.requestClose('cancel')
 ```
 
 To offer a retry, return `{ status: 'error', errors, retryable: true }`. The default notifications then show a button that submits the form again, with the current values and the same submit button. A custom `notifications` slot calls `retry()`.
+
+### Showing another record
+
+If the container can stay open while the user picks another record, for example an inline form beside a list, pass the record's id as `form-key`. Its change discards the edits, the result and any submission in progress, and re-creates the content. Focus outside the container stays where it is. `restart()` does the same for the same record. Both skip the close guards, so check `isDirty` first if the changes matter.
 
 ### Components
 
