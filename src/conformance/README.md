@@ -9,7 +9,7 @@ Each test is tied to one requirement in [`src/requirements.ts`](src/requirements
 The suite reads only what the specification says an implementation exposes:
 
 - the DOM
-- the callbacks (`onOpenChange`, `onSubmit`, `onDirtyChange`, `onCloseStart`, `onCloseComplete`)
+- the callbacks (`onOpenChange`, `onSubmit`, `onDirtyChange`, `onDirtyInactivity`, `onCloseStart`, `onCloseComplete`)
 - the state and actions of §7
 - the data passed to slots (§11)
 

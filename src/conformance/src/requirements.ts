@@ -39,6 +39,7 @@ export const requirements: readonly Requirement[] = [
     ['default-debounce', 'MUST', 'debounceMs defaults to 300'],
     ['default-footer-placement', 'MUST', 'footerPlacement defaults to insideForm'],
     ['default-lazy', 'MUST', 'lazy defaults to false, which permits rendering content before the first opening', 'manual'],
+    ['default-dirty-inactivity', 'MUST', 'dirtyInactivityMs defaults to off'],
   ]),
 
   ...section('5', [
@@ -117,6 +118,14 @@ export const requirements: readonly Requirement[] = [
     ['recapture-notifies', 'MUST', 'Recapture cancels a pending notification and reports false at once'],
     ['closing-cancels-notify', 'MUST', 'Closing cancels a pending notification'],
     ['dirty-notify-reopen', 'MUST', 'Opening reports false at once if true was last reported'],
+    ['inactivity-disabled', 'MUST', 'onDirtyInactivity is not called while dirty inactivity is disabled'],
+    ['inactivity-start', 'MUST', 'Each value change in idle that leaves the form dirty starts or restarts the timer'],
+    ['inactivity-reenter', 'MUST', 'Returning to idle while dirty (#6, #7, #10) starts the timer'],
+    ['inactivity-stop', 'MUST', 'The timer stops when the form becomes clean, the baseline is recaptured, or the container leaves idle or unmounts'],
+    ['inactivity-once', 'MUST', 'onDirtyInactivity is called once per period, with no arguments'],
+    ['inactivity-not-early', 'MUST', 'onDirtyInactivity is not called before dirtyInactivityMs'],
+    ['inactivity-duration-change', 'MUST', 'A changed dirtyInactivityMs applies from the next start'],
+    ['inactivity-no-effect', 'MUST', 'The call changes no state and is not a close request'],
     ['escape-handled', 'MUST', 'Escape while composing, repeating or handled by content is not a close request'],
     ['submit', 'MUST', 'Submit button, Enter and requestSubmit start one submission'],
     ['reject-dirty', 'MUST', 'preventCloseWhenDirty rejects close requests while dirty'],

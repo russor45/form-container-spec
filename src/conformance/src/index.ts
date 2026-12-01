@@ -2,6 +2,7 @@ import type { Adapter, Browser, Level, Runner } from './adapter.js'
 import { createContext, type Context } from './context.js'
 import { dirty } from './suites/dirty.js'
 import { focus } from './suites/focus.js'
+import { inactivity } from './suites/inactivity.js'
 import { lazy } from './suites/lazy.js'
 import { lifecycle } from './suites/lifecycle.js'
 import { positions } from './suites/positions.js'
@@ -29,6 +30,7 @@ const suites: Array<[string, (ctx: Context) => void]> = [
   ['lifecycle', lifecycle],
   ['submission', submission],
   ['dirty', dirty],
+  ['inactivity', inactivity],
   ['slots', slots],
   ['responsive', responsive],
   ['lazy', lazy],

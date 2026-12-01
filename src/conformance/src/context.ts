@@ -151,6 +151,14 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
     })
     const closeComplete = vi.fn(() => given.onCloseComplete?.())
     const closeStart = given.onCloseStart ? vi.fn(given.onCloseStart) : undefined
+    const inactivityLog: Array<{ args: unknown[]; at: number }> = []
+    const { onDirtyInactivity } = given
+    const inactivity = onDirtyInactivity
+      ? vi.fn((...args: unknown[]) => {
+          inactivityLog.push({ args, at: performance.now() })
+          onDirtyInactivity()
+        })
+      : undefined
 
     const props: SpecProps = {
       open: true,
@@ -161,6 +169,7 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
       onDirtyChange: dirtyChange,
       onCloseComplete: closeComplete,
       ...(closeStart ? { onCloseStart: closeStart } : {}),
+      ...(inactivity ? { onDirtyInactivity: inactivity } : {}),
     }
 
     let alive = true
@@ -241,6 +250,8 @@ export function createContext(options: { adapter: Adapter; runner: Runner; brows
       dirtyLog,
       closeComplete,
       closeStart,
+      inactivity,
+      inactivityLog,
       renders,
       nativeSubmits,
       unmount,

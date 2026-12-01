@@ -166,6 +166,23 @@ export function responsive(ctx: Context): void {
     })
   }
 
+  for (const [from, to] of [['center', 'right'], ['center', 'inline']] as const) {
+    req('FCS-10.1-position-change', 'MUST', `${from} to ${to} keeps a running inactivity timer`, async () => {
+      const h = await ctx.open({ position: from, props: { dirtyInactivityMs: 300, onDirtyInactivity: () => {} } })
+      const changed = performance.now()
+      h.type('name', 'Grace')
+      await sleep(150)
+      await h.update({ position: to })
+      await vi.waitFor(() => expect(h.inactivity).toHaveBeenCalledTimes(1), wait)
+      // Neither stopped nor restarted: a restart at the change could not call before 450.
+      const elapsed = h.inactivityLog[0]!.at - changed
+      expect(elapsed).toBeGreaterThanOrEqual(299)
+      expect(elapsed).toBeLessThan(420)
+      if (to === 'inline') await vi.waitFor(() => expect(h.dialog()).toBeNull(), wait)
+      else await expectAnchor(h, to)
+    })
+  }
+
   req('FCS-10-center-modal', 'MUST', 'after a change from inline with focus elsewhere', async () => {
     const h = await ctx.open({ position: 'inline' })
     h.opener.focus()

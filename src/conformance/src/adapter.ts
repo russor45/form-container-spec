@@ -42,6 +42,8 @@ export interface SpecProps {
   onCloseComplete?: () => void
   lazy?: boolean
   debounceMs?: number
+  dirtyInactivityMs?: number
+  onDirtyInactivity?: () => void
 }
 
 export interface SlotData {
