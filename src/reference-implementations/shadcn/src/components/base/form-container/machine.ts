@@ -1,6 +1,6 @@
 /**
  * The container lifecycle of spec §8 as a framework-free state machine.
- * Transition numbers (#1–#13) refer to the table in §8.
+ * Transition numbers (#1–#14) refer to the table in §8.
  */
 import { devWarn } from './dev'
 import type {
@@ -21,9 +21,12 @@ export interface MachineSnapshot {
   isDirty: boolean
   isSubmitting: boolean
   submitResult: SubmitResult | null
-  /** Increments on every #1 and #13, so each opening can be told apart. */
+  /** Increments on every #1, #13 and #14, so each opening and restart can be told apart. */
   openingId: number
 }
+
+/** How the container started over: by opening (#1, #13) or by a restart (#14). */
+export type EntryKind = 'opening' | 'restart'
 
 export interface MachineEffects {
   emitOpenChange(reason: CloseReason): void
@@ -40,7 +43,10 @@ export interface MachineEffects {
   afterRender(fn: () => void): void
   /** Runs `fn` once the content of the current opening has rendered. */
   whenContentReady(fn: () => void): void
-  moveFocus(): void
+  /** `kind` is `opening` while the focus move of an opening is still owed. */
+  moveFocus(kind: EntryKind): void
+  /** #14 is about to apply: the state and the content are still those being discarded. */
+  restarting(): void
 }
 
 export interface MachineConfig {
@@ -62,6 +68,8 @@ export interface FormContainerMachine {
   /** The public `requestClose` action. */
   requestClose(reason: ActionCloseReason): void
   resetDirtyBaseline(): void
+  /** #14, for a changed `formKey` or the `restart` action. */
+  restart(): void
   /** Re-evaluates `isDirty` after an observable value change. */
   updateDirty(): void
   /**
@@ -100,6 +108,8 @@ export function createFormContainerMachine(
   /** Increments whenever the container leaves `idle` or starts over. */
   let idleEpoch = 0
   let unmounted = false
+  /** An opening has not yet moved focus, so a restart in the meantime still has to. */
+  let openingFocusOwed = false
 
   const notifier = createDirtyNotifier(
     (isDirty) => guard(() => effects.emitDirtyChange(isDirty)),
@@ -146,8 +156,9 @@ export function createFormContainerMachine(
     notifier.recapture()
   }
 
-  /** #1 and #13. */
-  function enterOpening(): void {
+  /** #1 and #13, also performed by #14. */
+  function enterOpening(kind: EntryKind): void {
+    if (kind === 'opening') openingFocusOwed = true
     const opening = ++snapshot.openingId
     idleEpoch++
     confirmToken++
@@ -162,7 +173,9 @@ export function createFormContainerMachine(
     effects.whenContentReady(() => {
       if (unmounted || snapshot.openingId !== opening || !isOpenState()) return
       recaptureBaseline()
-      effects.moveFocus()
+      const owed = openingFocusOwed
+      openingFocusOwed = false
+      effects.moveFocus(owed ? 'opening' : kind)
     })
   }
 
@@ -281,13 +294,13 @@ export function createFormContainerMachine(
 
     mount(open) {
       unmounted = false
-      if (open) enterOpening()
+      if (open) enterOpening('opening')
     },
 
     setOpen(open) {
       if (unmounted) return
       if (open) {
-        if (snapshot.state === 'closed' || snapshot.state === 'closing') enterOpening()
+        if (snapshot.state === 'closed' || snapshot.state === 'closing') enterOpening('opening')
         return
       }
       if (!isOpenState()) return
@@ -348,6 +361,14 @@ export function createFormContainerMachine(
         if (unmounted || snapshot.openingId !== opening || !accepts()) return
         guard(recaptureBaseline)
       })
+    },
+
+    restart() {
+      if (unmounted || !isOpenState()) return
+      effects.restarting()
+      // The pending value is being discarded; the capture then sends `false` if needed.
+      notifier.cancel()
+      enterOpening('restart')
     },
 
     updateDirty: () => evaluateDirty(false),

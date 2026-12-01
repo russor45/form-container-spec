@@ -48,6 +48,7 @@ function setup() {
     afterRender: (fn: () => void) => void world.rendered.push(fn),
     whenContentReady: (fn: () => void) => void world.ready.push(fn),
     moveFocus: vi.fn(),
+    restarting: vi.fn(),
   }
 
   const machine = createFormContainerMachine(effects, {
@@ -841,6 +842,145 @@ describe('machine', () => {
       t.type('Grace')
       expect(() => vi.advanceTimersByTime(1000)).not.toThrow()
       expect(error).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe('restart (#14)', () => {
+    beforeEach(() => {
+      t.openNow()
+      t.effects.moveFocus.mockClear()
+    })
+
+    const enter = (state: 'idle' | 'submitting' | 'confirmingClose'): void => {
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      t.closeStart.handler = () => new Promise(() => {})
+      if (state === 'submitting') t.machine.submit()
+      if (state === 'confirmingClose') t.machine.closeRequest('cancel')
+    }
+
+    it('tells an opening from a restart when focus is to be moved', () => {
+      t.machine.setOpen(false)
+      t.openNow()
+      expect(t.effects.moveFocus).toHaveBeenLastCalledWith('opening')
+      t.machine.restart()
+      t.flush()
+      expect(t.effects.moveFocus).toHaveBeenLastCalledWith('restart')
+    })
+
+    it.each(['idle', 'submitting', 'confirmingClose'] as const)('starts over from %s', (state) => {
+      t.type('Grace')
+      enter(state)
+      const opening = t.snapshot.openingId
+      t.machine.restart()
+      expect(t.effects.restarting).toHaveBeenCalledOnce()
+      expect(t.snapshot).toMatchObject({
+        state: 'idle', isDirty: false, isSubmitting: false, submitResult: null, openingId: opening + 1,
+      })
+      t.world.values = [['name', 'Next']]
+      t.flush()
+      t.machine.updateDirty()
+      expect(t.snapshot.isDirty, 'captured again once the content is ready').toBe(false)
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+      expect(t.effects.emitCloseComplete).not.toHaveBeenCalled()
+    })
+
+    it('tells the host while the state is still the old one', () => {
+      enter('submitting')
+      let seen: string | undefined
+      t.effects.restarting.mockImplementation(() => {
+        seen = t.snapshot.state
+      })
+      t.machine.restart()
+      expect(seen).toBe('submitting')
+    })
+
+    it.each(['closing', 'closed'] as const)('has no effect in %s', (state) => {
+      t.machine.setOpen(false)
+      if (state === 'closed') t.machine.exitComplete()
+      const opening = t.snapshot.openingId
+      t.machine.restart()
+      expect(t.effects.restarting).not.toHaveBeenCalled()
+      expect(t.snapshot).toMatchObject({ state, openingId: opening })
+    })
+
+    it('has no effect after unmount', () => {
+      t.machine.unmount()
+      t.machine.restart()
+      expect(t.effects.restarting).not.toHaveBeenCalled()
+    })
+
+    it('ignores the settlement of the discarded submission', async () => {
+      const submission = deferred<unknown>()
+      t.onSubmit.mockReturnValue(submission.promise)
+      t.machine.submit()
+      t.machine.restart()
+      t.flush()
+      submission.resolve({ status: 'success' })
+      await flushPromises()
+      t.flush()
+      expect(t.snapshot).toMatchObject({ state: 'idle', isSubmitting: false, submitResult: null })
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('ignores a submission restarted from inside onSubmit', () => {
+      t.onSubmit.mockImplementation(() => {
+        t.machine.restart()
+        return { status: 'blocked', reason: 'old' }
+      })
+      t.machine.submit()
+      expect(t.snapshot).toMatchObject({ state: 'idle', isSubmitting: false, submitResult: null })
+    })
+
+    it('ignores a pending onCloseStart answer', async () => {
+      const answer = deferred<boolean>()
+      t.closeStart.handler = () => answer.promise
+      t.machine.closeRequest('cancel')
+      t.machine.restart()
+      answer.resolve(true)
+      await flushPromises()
+      expect(t.snapshot.state).toBe('idle')
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('sends onDirtyChange(false) at once if true was last sent', () => {
+      t.type('Grace')
+      vi.advanceTimersByTime(100)
+      t.machine.restart()
+      t.flush()
+      expect(t.effects.emitDirtyChange.mock.calls).toEqual([[true], [false]])
+    })
+
+    it('cancels a pending notification, even before the content is ready', () => {
+      t.type('Grace')
+      t.machine.restart()
+      vi.advanceTimersByTime(500)
+      t.flush()
+      expect(t.effects.emitDirtyChange).not.toHaveBeenCalled()
+    })
+
+    it('stops the inactivity timer', () => {
+      const handler = vi.fn()
+      t.inactivity.handler = handler
+      t.type('Grace')
+      t.machine.restart()
+      vi.advanceTimersByTime(5000)
+      expect(handler).not.toHaveBeenCalled()
+    })
+
+    it('skips the deferred capture and call of an earlier success', () => {
+      t.onSubmit.mockReturnValue({ status: 'success' })
+      t.machine.submit()
+      t.machine.restart()
+      t.flush()
+      expect(t.effects.emitOpenChange).not.toHaveBeenCalled()
+    })
+
+    it('still moves focus for the opening when restarted before the content was ready', () => {
+      t.machine.setOpen(false)
+      t.machine.setOpen(true)
+      t.machine.restart()
+      t.flush()
+      expect(t.effects.moveFocus.mock.calls).toEqual([['opening']])
     })
   })
 
