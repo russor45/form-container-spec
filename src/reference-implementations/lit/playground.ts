@@ -12,11 +12,19 @@ const close = () => {
   demo.open = false
 }
 
+let reminder = false
+// The reminder is playground state, so the element has to be told to render its slots again.
+const setReminder = (shown: boolean) => {
+  reminder = shown
+  demo.requestUpdate()
+}
+
 demo.slots = {
   content: ({ submitResult }: SlotData) => {
     const invalid = submitResult?.status === 'error' ? submitResult.errors.fields : undefined
     return html`
-      <label>Name <input name="name" value="Ada" aria-invalid=${invalid?.['name'] ? 'true' : nothing} /></label>
+      <p role="status">${reminder ? 'You have unsaved changes. Save them, or keep editing.' : ''}</p>
+      <label>Name<input name="name" value="Ada" aria-invalid=${invalid?.['name'] ? 'true' : nothing} /></label>
       <label>Email <input name="email" type="email" /></label>
       <label>
         Plan
@@ -61,8 +69,30 @@ demo.onOpenChange = (open, details) => {
   log(`onOpenChange(${open}, ${details?.reason})`)
   demo.open = open
 }
-demo.onDirtyChange = (isDirty) => log(`onDirtyChange(${isDirty})`)
-demo.onCloseComplete = () => log('onCloseComplete()')
+demo.onDirtyChange = (isDirty) => {
+  if (!isDirty) setReminder(false)
+  log(`onDirtyChange(${isDirty})`)
+}
+demo.onDirtyInactivity = () => {
+  setReminder(true)
+  log('onDirtyInactivity()')
+}
+demo.onCloseComplete = () => {
+  setReminder(false)
+  log('onCloseComplete()')
+}
+
+// Off until the box is ticked: without a duration, dirty inactivity is disabled.
+const applyReminderSettings = () => {
+  const seconds = byId<HTMLInputElement>('remind-seconds')
+  seconds.disabled = !checked('remind')
+  demo.dirtyInactivityMs = checked('remind') ? Number(seconds.value) * 1000 : undefined
+  if (!checked('remind')) setReminder(false)
+}
+byId('remind').addEventListener('change', applyReminderSettings)
+byId('remind-seconds').addEventListener('input', applyReminderSettings)
+// The browser may restore the controls after a reload.
+applyReminderSettings()
 
 for (const position of ['center', 'left', 'right', 'top', 'bottom', 'inline'] satisfies Position[]) {
   const button = document.createElement('button')

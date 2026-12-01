@@ -24,6 +24,15 @@
         <label class="flex items-center gap-2 text-sm">
           <input v-model="outsideForm" type="checkbox"> Footer outside the form
         </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input v-model="remindOn" type="checkbox" @change="reminder = false"> Remind about unsaved changes
+        </label>
+        <label class="flex flex-col gap-1 text-sm">Remind after (seconds)
+          <input
+            v-model="remindSeconds" type="number" min="1"
+            :disabled="!remindOn"
+          >
+        </label>
       </div>
       <div class="flex flex-wrap gap-2">
         <Button
@@ -37,12 +46,15 @@
         v-model:open="basicOpen" :position="basicPosition" :mobile-position="mobilePosition"
         :footer-placement="outsideForm ? 'outsideForm' : 'insideForm'" :on-submit="slowSubmit"
         :class="basicPosition === 'inline' ? 'rounded-lg border p-4' : ''" title="Edit profile"
-        description="Changes are saved to a pretend server." @open-change="logClose" @close-complete="log('closeComplete')"
-        @dirty-change="logDirty"
+        description="Changes are saved to a pretend server." :dirty-inactivity-ms="inactivityMs" @open-change="logClose"
+        @close-complete="closed" @dirty-change="basicDirty" @dirty-inactivity="remind"
       >
         <template #content="{ submitResult }">
           <FormContainerContent>
-            <label class="flex flex-col gap-1 text-sm">Name <input name="name" required value="Ada Lovelace"></label>
+            <p role="status" class="text-sm text-destructive">
+              {{ reminder ? 'You have unsaved changes. Save them, or keep editing.' : '' }}
+            </p>
+            <label class="flex flex-col gap-1 text-sm">Name<input name="name" required value="Ada Lovelace"></label>
             <div class="flex flex-col gap-1 text-sm">
               <label for="email">Email</label>
               <input
@@ -143,7 +155,23 @@ const log = (entry: string): void => {
   entries.value = [entry, ...entries.value].slice(0, 12)
 }
 const logClose = (_: false, details: { reason: CloseReason }): void => log(`openChange(false, ${details.reason})`)
-const logDirty = (isDirty: boolean): void => log(`dirtyChange(${isDirty})`)
+
+const remindOn = ref(false)
+const remindSeconds = ref(3)
+const inactivityMs = computed(() => (remindOn.value ? Number(remindSeconds.value) * 1000 : undefined))
+const reminder = ref(false)
+const remind = (): void => {
+  reminder.value = true
+  log('dirtyInactivity')
+}
+const basicDirty = (isDirty: boolean): void => {
+  if (!isDirty) reminder.value = false
+  log(`dirtyChange(${isDirty})`)
+}
+const closed = (): void => {
+  reminder.value = false
+  log('closeComplete')
+}
 
 function openBasic(position: Position): void {
   basicPosition.value = position

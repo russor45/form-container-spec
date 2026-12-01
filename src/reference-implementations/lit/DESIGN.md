@@ -23,7 +23,7 @@ children of the element are not used.
 ### 1.2 Callbacks
 
 - **Function properties** `onSubmit`, `onCloseStart`, `onOpenChange`, `onDirtyChange`,
-  `onCloseComplete`, with the signatures of spec §4. They are properties only.
+  `onDirtyInactivity`, `onCloseComplete`, with the signatures of spec §4. They are properties only.
 - Alternative considered: events carrying `respondWith(promise)` for the two that return values. It
   makes "no handler" and "handler returned `undefined`" hard to tell apart, which matters for
   `onCloseStart` (#4 against #5).

@@ -47,6 +47,9 @@ export function App() {
   const [entries, setEntries] = useState<string[]>([])
 
   const log = (entry: string): void => setEntries((current) => [entry, ...current].slice(0, 12))
+  const [remind, setRemind] = useState(false)
+  const [remindSeconds, setRemindSeconds] = useState('3')
+  const [reminder, setReminder] = useState(false)
   const closeTo = (setOpen: (open: boolean) => void) => (open: false, details: { reason: CloseReason }) => {
     log(`onOpenChange(false, ${details.reason})`)
     setOpen(open)
@@ -118,6 +121,26 @@ export function App() {
             <input type="checkbox" checked={outsideForm} onChange={(event) => setOutsideForm(event.target.checked)} />
             Footer outside the form
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={remind}
+              onChange={(event) => {
+                setRemind(event.target.checked)
+                setReminder(false)
+              }}
+            />
+            Remind about unsaved changes
+          </label>
+          <Field label="Remind after (seconds)">
+            <input
+              type="number"
+              min={1}
+              value={remindSeconds}
+              disabled={!remind}
+              onChange={(event) => setRemindSeconds(event.target.value)}
+            />
+          </Field>
         </div>
         <div className="flex flex-wrap gap-2">
           {POSITIONS.map((value) => (
@@ -140,14 +163,28 @@ export function App() {
           open={basicOpen}
           onOpenChange={closeTo(setBasicOpen)}
           onSubmit={slowSubmit}
-          onCloseComplete={() => log('onCloseComplete')}
-          onDirtyChange={(isDirty) => log(`onDirtyChange(${isDirty})`)}
+          onCloseComplete={() => {
+            setReminder(false)
+            log('onCloseComplete')
+          }}
+          onDirtyChange={(isDirty) => {
+            if (!isDirty) setReminder(false)
+            log(`onDirtyChange(${isDirty})`)
+          }}
+          dirtyInactivityMs={remind ? Number(remindSeconds) * 1000 : undefined}
+          onDirtyInactivity={() => {
+            setReminder(true)
+            log('onDirtyInactivity')
+          }}
           className={basicPosition === 'inline' ? 'rounded-lg border p-4' : undefined}
           title="Edit profile"
           description="Changes are saved to a pretend server."
         >
           {({ submitResult }) => (
             <FormContainerContent>
+              <p role="status" className="text-sm text-destructive">
+                {reminder ? 'You have unsaved changes. Save them, or keep editing.' : ''}
+              </p>
               <Field label="Name"><input name="name" required defaultValue="Ada Lovelace" /></Field>
               <div className="flex flex-col gap-1 text-sm">
                 <label htmlFor="email">Email</label>

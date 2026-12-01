@@ -1,6 +1,6 @@
 # Conformance
 
-Statement of conformance to [Form Container Specification](../../../spec/specification.md) **v0.2.0** for the implementation class (§1.2). Requirements addressed to consumers are not listed.
+Statement of conformance to [Form Container Specification](../../../spec/specification.md) **v0.3.0** for the implementation class (§1.2). Requirements addressed to consumers are not listed.
 
 Each row names a test file under `tests/` and a test title in it. A title with `%s` or `%o` is parameterized.
 
