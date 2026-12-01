@@ -47,6 +47,15 @@ describe('#2 submit', () => {
     expect(host.log).toEqual(['collect', 'submit'])
   })
 
+  it('passes the submitter in the submit details, or null', () => {
+    const { host, machine } = opened((h) => (h.closeOnSuccessValue = false))
+    const submitter = {} as HTMLElement
+    machine.submit(submitter)
+    machine.submit()
+    expect(host.details.map((details) => details.submitter)).toEqual([submitter, null])
+    expect(host.details[0]!.submitter).toBe(submitter)
+  })
+
   it('is ignored when closed, submitting, confirming or closing', () => {
     const host = new FakeHost()
     const closed = new ContainerMachine(host)

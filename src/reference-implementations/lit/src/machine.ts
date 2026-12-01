@@ -6,7 +6,7 @@
 import { DirtyNotifier } from './dirty-notifier.js'
 import { InactivityTimer, isTimerDuration } from './inactivity-timer.js'
 import { failure, interpret, isThenable } from './outcome.js'
-import type { CloseReason, RequestReason, SubmitResult } from './types.js'
+import type { CloseReason, RequestReason, SubmitDetails, SubmitResult } from './types.js'
 
 export type MachineState = 'closed' | 'idle' | 'submitting' | 'confirmingClose' | 'closing'
 
@@ -21,7 +21,7 @@ export interface MachineHost {
   // Consumer callbacks.
   callCloseStart(reason: RequestReason): unknown
   collectData(): unknown
-  callSubmit(data: unknown): unknown
+  callSubmit(data: unknown, details: SubmitDetails): unknown
   requestOpenChange(reason: CloseReason): void
   notifyDirty(isDirty: boolean): void
   notifyDirtyInactivity(): void
@@ -120,7 +120,7 @@ export class ContainerMachine {
   }
 
   /** #2. The caller has already cancelled the native submission. */
-  submit(): void {
+  submit(submitter: HTMLElement | null = null): void {
     if (this.destroyed || this.current !== 'idle') return
     // Collected before any state change can cause a re-render (A-08).
     const data = this.host.collectData()
@@ -133,7 +133,7 @@ export class ContainerMachine {
 
     let returned: unknown
     try {
-      returned = this.host.callSubmit(data)
+      returned = this.host.callSubmit(data, { submitter })
       if (isThenable(returned)) {
         Promise.resolve(returned).then(
           (value) => this.settle(id, () => interpret(value)),

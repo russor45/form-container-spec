@@ -329,10 +329,10 @@ export class FcsFormContainer extends LitElement {
         return handler(reason)
       },
       collectData: () => toSubmitData(new FormData(this.#form!)),
-      callSubmit: (data) => {
+      callSubmit: (data, details) => {
         const handler = this.onSubmit
         if (!handler) throw new Error('fcs-form-container: onSubmit is not set.')
-        return handler(data as Record<string, unknown>)
+        return handler(data as Record<string, unknown>, details)
       },
       requestOpenChange: (reason) => this.#emitOpenChange(reason),
       notifyDirty: (isDirty) => {
@@ -702,7 +702,7 @@ export class FcsFormContainer extends LitElement {
     if (this.#machine.state !== 'idle') return
     const active = activeElement()
     this.#submitFocus = active && contains(this, active) ? active : null
-    this.#machine.submit()
+    this.#machine.submit((event as SubmitEvent).submitter)
   }
 
   /** An event from the form, or from a control the form owns (A-19). */

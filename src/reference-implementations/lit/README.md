@@ -70,6 +70,8 @@ html`<fcs-form-container
 | `onSubmit`, `onOpenChange`, `onCloseStart`, `onDirtyChange`, `onDirtyInactivity`, `onCloseComplete` | property only | — |
 | `slots` | property only | — |
 
+- **`onSubmit(data, { submitter })`:** `submitter` is the button that submitted the form, or `null` for
+  `requestSubmit()`. With several submit buttons, read it before the first `await`.
 - **State:** `isDirty`, `isSubmitting`, `submitResult` (read-only).
 - **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`.
 - **Dirty inactivity** is off until both `dirtyInactivityMs` (a positive number) and `onDirtyInactivity`

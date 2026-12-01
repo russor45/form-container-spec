@@ -24,7 +24,16 @@ export type SubmitResult =
 
 export type SubmitData = Record<string, any>
 
-export type SubmitHandler = (data: SubmitData) => void | SubmitResult | Promise<void | SubmitResult>
+/** The second argument of `onSubmit` (spec §6, Submit Details). */
+export interface SubmitDetails {
+  /** What submitted the form: the submit button, or `null` for `requestSubmit()` without one. */
+  submitter: HTMLElement | null
+}
+
+export type SubmitHandler = (
+  data: SubmitData,
+  details: SubmitDetails,
+) => void | SubmitResult | Promise<void | SubmitResult>
 
 export type OpenChangeHandler = (open: boolean, details?: { reason: CloseReason }) => void
 

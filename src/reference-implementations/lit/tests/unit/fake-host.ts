@@ -1,5 +1,5 @@
 import { ContainerMachine, type MachineHost } from '../../src/machine.js'
-import type { CloseReason, RequestReason } from '../../src/types.js'
+import type { CloseReason, RequestReason, SubmitDetails } from '../../src/types.js'
 
 /** A MachineHost whose rendering is advanced by hand with `render()`. */
 export class FakeHost implements MachineHost {
@@ -17,6 +17,8 @@ export class FakeHost implements MachineHost {
   baseline: string | undefined
 
   readonly log: string[] = []
+  /** The submit details of every submission. */
+  readonly details: SubmitDetails[] = []
   private queue: Array<() => void> = []
 
   preventCloseWhenDirty = () => this.preventClose
@@ -36,7 +38,8 @@ export class FakeHost implements MachineHost {
     this.log.push('collect')
     return { value: this.values }
   }
-  callSubmit(data: unknown): unknown {
+  callSubmit(data: unknown, details: SubmitDetails): unknown {
+    this.details.push(details)
     this.log.push('submit')
     return this.submitImpl(data)
   }
