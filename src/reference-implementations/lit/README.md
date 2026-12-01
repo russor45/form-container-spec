@@ -63,14 +63,18 @@ html`<fcs-form-container
 | `preventCloseWhenDirty` | `prevent-close-when-dirty` | `false` |
 | `lazy` | `lazy` | `false` |
 | `debounceMs` | `debounce-ms` | `300` |
+| `dirtyInactivityMs` | `dirty-inactivity-ms` | off |
 | `mobileBreakpoint` | `mobile-breakpoint` | `768` |
 | `headingLevel` | `heading-level` | `2` |
 | `submitLabel`, `cancelLabel` | `submit-label`, `cancel-label` | `"Save"`, `"Cancel"` |
-| `onSubmit`, `onOpenChange`, `onCloseStart`, `onDirtyChange`, `onCloseComplete` | property only | — |
+| `onSubmit`, `onOpenChange`, `onCloseStart`, `onDirtyChange`, `onDirtyInactivity`, `onCloseComplete` | property only | — |
 | `slots` | property only | — |
 
 - **State:** `isDirty`, `isSubmitting`, `submitResult` (read-only).
 - **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`.
+- **Dirty inactivity** is off until both `dirtyInactivityMs` (a positive number) and `onDirtyInactivity`
+  are set. The callback runs once the form has stayed dirty, with no value change, for that long. It has no
+  event.
 - **Events** (do not bubble): `fcs-state-change`, `fcs-open-change`, `fcs-dirty-change`,
   `fcs-close-complete`.
 

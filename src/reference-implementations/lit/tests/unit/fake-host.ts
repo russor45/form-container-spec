@@ -8,6 +8,9 @@ export class FakeHost implements MachineHost {
   debounce = 300
   closeStart: ((reason: RequestReason) => unknown) | undefined
   submitImpl: (data: unknown) => unknown = () => undefined
+  /** Dirty inactivity: off unless a test sets a duration. */
+  inactivityMs: number | undefined
+  inactivityListener = true
 
   /** The "form": the current values, and the captured baseline. */
   values = 'initial'
@@ -20,6 +23,11 @@ export class FakeHost implements MachineHost {
   closeOnSuccess = () => this.closeOnSuccessValue
   debounceMs = () => this.debounce
   hasCloseStart = () => this.closeStart !== undefined
+  dirtyInactivityMs = () => this.inactivityMs
+  hasDirtyInactivity = () => this.inactivityListener
+  notifyDirtyInactivity(): void {
+    this.log.push('inactivity')
+  }
   callCloseStart(reason: RequestReason): unknown {
     this.log.push(`closeStart:${reason}`)
     return this.closeStart?.(reason)

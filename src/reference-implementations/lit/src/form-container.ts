@@ -61,6 +61,7 @@ export class FcsFormContainer extends LitElement {
     preventCloseWhenDirty: { type: Boolean, attribute: 'prevent-close-when-dirty' },
     lazy: { type: Boolean },
     debounceMs: { type: Number, attribute: 'debounce-ms' },
+    dirtyInactivityMs: { type: Number, attribute: 'dirty-inactivity-ms' },
     mobileBreakpoint: { type: Number, attribute: 'mobile-breakpoint' },
     headingLevel: { type: Number, attribute: 'heading-level' },
     submitLabel: { type: String, attribute: 'submit-label' },
@@ -69,6 +70,7 @@ export class FcsFormContainer extends LitElement {
     onOpenChange: { attribute: false },
     onSubmit: { attribute: false },
     onDirtyChange: { attribute: false },
+    onDirtyInactivity: { attribute: false },
     onCloseStart: { attribute: false },
     onCloseComplete: { attribute: false },
   }
@@ -79,6 +81,11 @@ export class FcsFormContainer extends LitElement {
   declare preventCloseWhenDirty?: boolean
   declare lazy?: boolean
   declare debounceMs?: number
+  /**
+   * A positive number of milliseconds turns dirty inactivity on, together with
+   * `onDirtyInactivity`. Off by default (spec §8, Dirty Inactivity).
+   */
+  declare dirtyInactivityMs?: number
   declare mobileBreakpoint?: number
   declare headingLevel?: number
   declare submitLabel?: string
@@ -87,6 +94,8 @@ export class FcsFormContainer extends LitElement {
   declare onOpenChange?: OpenChangeHandler
   declare onSubmit?: SubmitHandler
   declare onDirtyChange?: (isDirty: boolean) => void
+  /** Called once the form has stayed dirty, with no value change, for `dirtyInactivityMs`. */
+  declare onDirtyInactivity?: () => void
   declare onCloseStart?: CloseStartHandler
   declare onCloseComplete?: () => void
 
@@ -312,6 +321,9 @@ export class FcsFormContainer extends LitElement {
         return typeof value === 'number' && value >= 0 ? value : DEFAULT_DEBOUNCE_MS
       },
       hasCloseStart: () => typeof this.onCloseStart === 'function',
+      dirtyInactivityMs: () => this.dirtyInactivityMs,
+      hasDirtyInactivity: () => typeof this.onDirtyInactivity === 'function',
+      notifyDirtyInactivity: () => guarded(() => this.onDirtyInactivity?.()),
       callCloseStart: (reason) => {
         const handler = this.onCloseStart!
         return handler(reason)
@@ -558,7 +570,11 @@ export class FcsFormContainer extends LitElement {
 
   // ── After rendering ──────────────────────────────────────────────────
 
-  protected override updated(_changed: PropertyValues): void {
+  protected override updated(changed: PropertyValues): void {
+    // Disabling dirty inactivity stops a running timer (spec §8, Dirty Inactivity).
+    if (changed.has('dirtyInactivityMs') || changed.has('onDirtyInactivity')) {
+      this.#machine.syncDirtyInactivity()
+    }
     if (!this.isConnected) return
     this.#watchViewport()
     this.#syncDialog()

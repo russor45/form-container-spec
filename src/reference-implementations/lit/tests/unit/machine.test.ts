@@ -448,6 +448,205 @@ describe('dirty tracking', () => {
   })
 })
 
+describe('dirty inactivity', () => {
+  const open = (configure?: (host: FakeHost) => void) =>
+    opened((h) => {
+      h.inactivityMs = 1000
+      h.debounce = 1_000_000_000
+      configure?.(h)
+    })
+  const calls = (host: FakeHost) => host.count('inactivity')
+  const quiet = (host: FakeHost, ms = 5000) => {
+    vi.advanceTimersByTime(ms)
+    expect(calls(host)).toBe(0)
+  }
+  /** The call comes after exactly the full duration from now. */
+  const callsAfterFullDuration = (host: FakeHost) => {
+    quiet(host, 999)
+    vi.advanceTimersByTime(1)
+    expect(calls(host)).toBe(1)
+  }
+
+  it('calls once after the full duration, changing nothing', () => {
+    const { host, machine } = open()
+    dirty(host, machine)
+    callsAfterFullDuration(host)
+    vi.advanceTimersByTime(5000)
+    expect(host.log).toEqual(['inactivity'])
+    expect([machine.state, machine.isDirty]).toEqual(['idle', true])
+  })
+
+  it.each(['linus', 'edited'])('a further value change to %s restarts it', (value) => {
+    const { host, machine } = open()
+    dirty(host, machine)
+    vi.advanceTimersByTime(600)
+    dirty(host, machine, value)
+    callsAfterFullDuration(host)
+  })
+
+  it('stops when the form becomes clean', () => {
+    const { host, machine } = open()
+    dirty(host, machine)
+    dirty(host, machine, 'initial')
+    quiet(host)
+  })
+
+  it.each([undefined, 0, -1, Number.NaN, Number.POSITIVE_INFINITY])('is disabled for a duration of %s', (ms) => {
+    const { host, machine } = open((h) => (h.inactivityMs = ms))
+    dirty(host, machine)
+    quiet(host)
+  })
+
+  it('is disabled without a listener', () => {
+    const { host, machine } = open((h) => (h.inactivityListener = false))
+    dirty(host, machine)
+    host.inactivityListener = true
+    quiet(host)
+  })
+
+  it.each(['listener', 'duration'] as const)('stops when synced without a %s', (missing) => {
+    const { host, machine } = open()
+    dirty(host, machine)
+    if (missing === 'listener') host.inactivityListener = false
+    else host.inactivityMs = undefined
+    machine.syncDirtyInactivity()
+    host.inactivityListener = true
+    host.inactivityMs = 1000
+    machine.syncDirtyInactivity()
+    quiet(host)
+  })
+
+  it('applies a changed duration from the next start', () => {
+    const { host, machine } = open()
+    dirty(host, machine)
+    host.inactivityMs = 5000
+    machine.syncDirtyInactivity()
+    vi.advanceTimersByTime(1000)
+    expect(calls(host)).toBe(1)
+    dirty(host, machine, 'more')
+    vi.advanceTimersByTime(4999)
+    expect(calls(host)).toBe(1)
+    vi.advanceTimersByTime(1)
+    expect(calls(host)).toBe(2)
+  })
+
+  // `setTimeout` runs a longer delay than 2^31 - 1 milliseconds at once.
+  it('waits for the whole of a duration longer than one browser timeout can hold', () => {
+    const { host, machine } = open((h) => (h.inactivityMs = 2 ** 31 + 100))
+    dirty(host, machine)
+    vi.advanceTimersByTime(2 ** 31 - 1)
+    vi.advanceTimersByTime(100)
+    expect(calls(host)).toBe(0)
+    vi.advanceTimersByTime(1)
+    expect(calls(host)).toBe(1)
+  })
+
+  it('stops when the baseline is recaptured', () => {
+    const { host, machine } = open()
+    dirty(host, machine)
+    machine.resetDirtyBaseline()
+    host.render()
+    quiet(host)
+  })
+
+  it.each(['closing', 'closed'] as const)('stops on entering %s', (state) => {
+    const { host, machine } = open()
+    dirty(host, machine)
+    machine.setOpen(false)
+    if (state === 'closed') machine.exitFinished()
+    quiet(host)
+  })
+
+  it('stops on reopening and on destroy', () => {
+    const reopened = open()
+    dirty(reopened.host, reopened.machine)
+    reopened.machine.setOpen(false)
+    reopened.machine.setOpen(true)
+    reopened.host.render()
+    quiet(reopened.host)
+
+    const destroyed = open()
+    dirty(destroyed.host, destroyed.machine)
+    destroyed.machine.destroy()
+    quiet(destroyed.host)
+  })
+
+  it('stops while submitting, even if a value changes', () => {
+    const { host, machine } = open((h) => (h.submitImpl = () => new Promise(() => {})))
+    dirty(host, machine)
+    machine.submit()
+    dirty(host, machine, 'more')
+    quiet(host)
+  })
+
+  it.each([
+    ['error', { status: 'error', errors: {} }],
+    ['blocked', { status: 'blocked', reason: 'No' }],
+  ])('#10 starts it again after an %s result', async (_, result) => {
+    const pending = deferred()
+    const { host, machine } = open((h) => (h.submitImpl = () => pending.promise))
+    dirty(host, machine)
+    machine.submit()
+    vi.advanceTimersByTime(600)
+    pending.resolve(result)
+    await settle()
+    callsAfterFullDuration(host)
+  })
+
+  it('does not start after a success that leaves the container open', () => {
+    const { host, machine } = open((h) => (h.closeOnSuccessValue = false))
+    dirty(host, machine)
+    machine.submit()
+    host.render()
+    quiet(host)
+  })
+
+  it('stops while confirming a close, even if a value changes', () => {
+    const { host, machine } = open((h) => (h.closeStart = () => new Promise(() => {})))
+    dirty(host, machine)
+    machine.requestClose('cancel')
+    dirty(host, machine, 'more')
+    quiet(host)
+  })
+
+  it.each([
+    ['#6', true],
+    ['#7', false],
+  ])('%s starts it again when onCloseStart answers %s', async (_, value) => {
+    const answer = deferred()
+    const { host, machine } = open((h) => (h.closeStart = () => answer.promise))
+    dirty(host, machine)
+    machine.requestClose('cancel')
+    vi.advanceTimersByTime(600)
+    answer.resolve(value)
+    await settle()
+    callsAfterFullDuration(host)
+  })
+
+  it('does not start when the consumer closes during #6', () => {
+    const { host, machine } = open((h) => (h.closeStart = () => true))
+    host.requestOpenChange = () => machine.setOpen(false)
+    dirty(host, machine)
+    machine.requestClose('cancel')
+    quiet(host)
+  })
+
+  it('a stale answer does not restart it', async () => {
+    const stale = deferred()
+    const { host, machine } = open((h) => (h.closeStart = () => stale.promise))
+    machine.requestClose('cancel')
+    machine.setOpen(false)
+    machine.setOpen(true)
+    host.render()
+    dirty(host, machine)
+    vi.advanceTimersByTime(600)
+    stale.resolve(false)
+    await settle()
+    vi.advanceTimersByTime(400)
+    expect(calls(host)).toBe(1)
+  })
+})
+
 describe('resetDirtyBaseline', () => {
   it('takes effect in idle and confirmingClose, when the capture happens', () => {
     for (const confirming of [false, true]) {

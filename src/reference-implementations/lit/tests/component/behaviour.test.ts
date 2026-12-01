@@ -306,3 +306,65 @@ describe('robustness', () => {
     expect(document.activeElement).toBe(opener)
   })
 })
+
+describe('dirty inactivity (§8)', () => {
+  it('is configured by the dirty-inactivity-ms attribute', async () => {
+    const listener = vi.fn()
+    const { element } = await mount({ onDirtyInactivity: listener })
+    element.setAttribute('dirty-inactivity-ms', '100')
+    await element.updateComplete
+    expect(element.dirtyInactivityMs).toBe(100)
+    type(nameInput(element), 'Grace')
+    await expect.poll(() => listener.mock.calls).toEqual([[]])
+  })
+
+  it.each(['onDirtyInactivity', 'dirtyInactivityMs'] as const)(
+    'stops a running timer when %s is removed',
+    async (property) => {
+      const listener = vi.fn()
+      const { element } = await mount({ onDirtyInactivity: listener, dirtyInactivityMs: 100 })
+      const given = element[property]
+      type(nameInput(element), 'Grace')
+      Object.assign(element, { [property]: undefined })
+      await element.updateComplete
+      Object.assign(element, { [property]: given })
+      await wait(300)
+      expect(listener).not.toHaveBeenCalled()
+      type(nameInput(element), 'Linus')
+      await expect.poll(() => listener.mock.calls.length).toBe(1)
+    },
+  )
+
+  it('starts afresh after the element is removed and added again', async () => {
+    const listener = vi.fn()
+    const { element } = await mount({ onDirtyInactivity: listener, dirtyInactivityMs: 100 })
+    type(nameInput(element), 'Grace')
+    element.remove()
+    await wait(300)
+    expect(listener).not.toHaveBeenCalled()
+    document.body.append(element)
+    await element.updateComplete
+    type(nameInput(element), 'Linus')
+    await expect.poll(() => listener.mock.calls.length).toBe(1)
+  })
+
+  it('reports an error from the callback without breaking the container', async () => {
+    const errors: unknown[] = []
+    const onError = (event: ErrorEvent) => {
+      errors.push(event.error)
+      event.preventDefault()
+    }
+    window.addEventListener('error', onError)
+    const thrown = new Error('from the consumer')
+    const { element } = await mount({
+      dirtyInactivityMs: 50,
+      onDirtyInactivity: () => {
+        throw thrown
+      },
+    })
+    type(nameInput(element), 'Grace')
+    await expect.poll(() => errors).toEqual([thrown])
+    expect(element.isDirty).toBe(true)
+    window.removeEventListener('error', onError)
+  })
+})

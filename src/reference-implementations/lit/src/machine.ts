@@ -4,6 +4,7 @@
  * may call back into the machine.
  */
 import { DirtyNotifier } from './dirty-notifier.js'
+import { InactivityTimer, isTimerDuration } from './inactivity-timer.js'
 import { failure, interpret, isThenable } from './outcome.js'
 import type { CloseReason, RequestReason, SubmitResult } from './types.js'
 
@@ -15,12 +16,15 @@ export interface MachineHost {
   closeOnSuccess(): boolean
   debounceMs(): number
   hasCloseStart(): boolean
+  dirtyInactivityMs(): number | undefined
+  hasDirtyInactivity(): boolean
   // Consumer callbacks.
   callCloseStart(reason: RequestReason): unknown
   collectData(): unknown
   callSubmit(data: unknown): unknown
   requestOpenChange(reason: CloseReason): void
   notifyDirty(isDirty: boolean): void
+  notifyDirtyInactivity(): void
   // Form values.
   captureBaseline(): void
   computeDirty(): boolean
@@ -57,12 +61,19 @@ export class ContainerMachine {
 
   private readonly host: MachineHost
   private readonly notifier: DirtyNotifier
+  private readonly inactivity: InactivityTimer
 
   constructor(host: MachineHost) {
     this.host = host
     this.notifier = new DirtyNotifier(
       () => host.debounceMs(),
       (isDirty) => host.notifyDirty(isDirty),
+    )
+    this.inactivity = new InactivityTimer(
+      () => this.inactivityDuration(),
+      () => {
+        if (this.current === 'idle' && this.dirty) host.notifyDirtyInactivity()
+      },
     )
   }
 
@@ -171,6 +182,14 @@ export class ContainerMachine {
   valuesChanged(): void {
     if (this.destroyed || !this.isOpen || !this.baselineReady) return
     this.setDirty(this.host.computeDirty())
+    // Every value change counts as activity, also one that leaves `isDirty` as it was.
+    if (!this.dirty) this.inactivity.stop()
+    else if (this.current === 'idle') this.inactivity.restart()
+  }
+
+  /** `dirtyInactivityMs` or `onDirtyInactivity` changed. */
+  syncDirtyInactivity(): void {
+    if (!isTimerDuration(this.inactivityDuration())) this.inactivity.stop()
   }
 
   resetDirtyBaseline(): void {
@@ -186,6 +205,17 @@ export class ContainerMachine {
   destroy(): void {
     this.destroyed = true
     this.notifier.cancel()
+    this.inactivity.stop()
+  }
+
+  /** `undefined` while dirty inactivity is disabled. */
+  private inactivityDuration(): number | undefined {
+    return this.host.hasDirtyInactivity() ? this.host.dirtyInactivityMs() : undefined
+  }
+
+  /** #6, #7 and #10 return to `idle`: the timer starts again if the form is still dirty. */
+  private resumeInactivity(): void {
+    if (this.dirty) this.inactivity.restart()
   }
 
   private canReset(): boolean {
@@ -201,6 +231,7 @@ export class ContainerMachine {
     this.result = null
     this.baselineReady = false
     this.dirty = false
+    this.inactivity.stop()
     this.host.opening()
     this.host.changed()
     this.host.afterRender(() => {
@@ -213,6 +244,7 @@ export class ContainerMachine {
 
   private leaveIdle(to: MachineState): void {
     this.idleEpoch++
+    this.inactivity.stop()
     this.current = to
   }
 
@@ -220,6 +252,7 @@ export class ContainerMachine {
   private answer(id: number, reason: RequestReason, allowed: boolean): void {
     if (this.destroyed || this.current !== 'confirmingClose' || id !== this.confirmation) return
     this.current = 'idle'
+    this.resumeInactivity()
     this.host.changed()
     if (allowed) this.host.requestOpenChange(reason)
   }
@@ -243,6 +276,7 @@ export class ContainerMachine {
     this.result = result
     const closeOnSuccess = this.host.closeOnSuccess()
     const epoch = this.idleEpoch
+    if (result.status !== 'success') this.resumeInactivity()
     this.host.changed()
     if (result.status !== 'success') return // #10
 
@@ -258,6 +292,7 @@ export class ContainerMachine {
     this.baselineReady = true
     const was = this.dirty
     this.dirty = false
+    this.inactivity.stop()
     this.notifier.recaptured()
     if (was) this.host.changed()
   }

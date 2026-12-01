@@ -17,16 +17,16 @@ Run in `src/reference-implementations/lit/`. Results of 2026-11-30, for v0.3.0. 
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 314 | 0 | 33 |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 318 |
+| MUST (blocking) | `pnpm test:conformance` | 343 | 0 | 33 |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 29 | 0 | 347 |
 
 Skips:
 
 - MUST run: 29 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
   top, bottom). The adapter reports every edge position as an overlay.
-- SHOULD run: the 314 MUST-level tests and the same 4 non-blocking tests.
+- SHOULD run: the 343 MUST-level tests and the same 4 non-blocking tests.
 
-Own tests: `pnpm test` (112 passed) and `pnpm typecheck` (strict, no errors).
+Own tests: `pnpm test` (144 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 
