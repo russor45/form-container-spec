@@ -54,6 +54,12 @@ export interface FormContainerProps {
   onSubmit: SubmitHandler
   /** Asked before a close request is honoured; answer `false` to keep the container open. */
   onCloseStart?: CloseStartHandler
+  /**
+   * Called once the form has stayed dirty, with no value change, for `dirtyInactivityMs`
+   * (spec §8, Dirty Inactivity). Listen with `@dirty-inactivity`. A prop rather than an event,
+   * so that the container can tell whether anything listens.
+   */
+  onDirtyInactivity?: () => void
   /** Default header title. Falls back to `labels.title`, then "Form". */
   title?: string
   mobilePosition?: Position
@@ -62,6 +68,11 @@ export interface FormContainerProps {
   preventCloseWhenDirty?: boolean
   lazy?: boolean
   debounceMs?: number
+  /**
+   * A positive number of milliseconds turns dirty inactivity on, together with a
+   * `dirtyInactivity` listener. Off by default (spec §8, Dirty Inactivity).
+   */
+  dirtyInactivityMs?: number
   /** Optional description rendered in the default header and referenced by the dialog. */
   description?: string
   /** Heading level of the default title. */

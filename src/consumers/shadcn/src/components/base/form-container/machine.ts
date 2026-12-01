@@ -8,6 +8,7 @@ import type {
   SubmitResult,
 } from './types'
 import { createDirtyNotifier } from './dirtyNotifier'
+import { createInactivityTimer, isTimerDuration } from './inactivityTimer'
 import { toSubmitData, valuesEqual, type FormEntries } from './formValues'
 
 export interface MachineSnapshot {
@@ -26,6 +27,8 @@ export interface MachineEffects {
   callOnSubmit(data: FormValues): unknown
   /** The consumer's `onCloseStart`, if one is provided right now. */
   closeStartHandler(): ((reason: CloseRequestReason) => unknown) | undefined
+  /** The consumer's `onDirtyInactivity`, if one is provided right now. */
+  dirtyInactivityHandler(): (() => void) | undefined
   /** The current form values, or `null` when there is no form to read. */
   captureValues(): FormEntries | null
   /** Runs `fn` once pending renders have been applied. */
@@ -39,6 +42,7 @@ export interface MachineConfig {
   closeOnSuccess(): boolean
   preventCloseWhenDirty(): boolean
   debounceMs(): number
+  dirtyInactivityMs(): number | undefined
   genericError(): string
 }
 
@@ -55,6 +59,13 @@ export interface FormContainerMachine {
   resetDirtyBaseline(): void
   /** Re-evaluates `isDirty` after an observable value change. */
   updateDirty(): void
+  /**
+   * Reads the values again after a change already reported, for example once the framework has
+   * put a rejected edit back. Counts as activity only if they differ.
+   */
+  recheckDirty(): void
+  /** `dirtyInactivityMs` or `onDirtyInactivity` changed. */
+  syncDirtyInactivity(): void
   /** #12: the exit transition completed. */
   exitComplete(): void
   unmount(): void
@@ -79,6 +90,8 @@ export function createFormContainerMachine(
   let submissionCounter = 0
   let currentSubmission: number | null = null
   let confirmToken = 0
+  /** The values as last read after a value change. */
+  let observed: FormEntries | null = null
   /** Increments whenever the container leaves `idle` or starts over. */
   let idleEpoch = 0
   let unmounted = false
@@ -87,6 +100,20 @@ export function createFormContainerMachine(
     (isDirty) => guard(() => effects.emitDirtyChange(isDirty)),
     () => config.debounceMs(),
   )
+
+  /** `undefined` while dirty inactivity is disabled. */
+  const inactivityDuration = (): number | undefined =>
+    effects.dirtyInactivityHandler() ? config.dirtyInactivityMs() : undefined
+
+  const inactivity = createInactivityTimer(() => {
+    if (snapshot.state !== 'idle' || !snapshot.isDirty) return
+    guard(() => effects.dirtyInactivityHandler()?.())
+  }, inactivityDuration)
+
+  /** #6, #7 and #10 return to `idle`: the timer starts again if the form is still dirty. */
+  function resumeInactivity(): void {
+    if (snapshot.isDirty) inactivity.restart()
+  }
 
   /** Consumer code and deferred work must never break a settlement or a timer. */
   function guard(fn: () => void): void {
@@ -110,6 +137,7 @@ export function createFormContainerMachine(
     if (values === null) return
     baseline = values
     snapshot.isDirty = false
+    inactivity.stop()
     notifier.recapture()
   }
 
@@ -120,6 +148,7 @@ export function createFormContainerMachine(
     confirmToken++
     currentSubmission = null
     baseline = null
+    inactivity.stop()
     snapshot.isSubmitting = false
     snapshot.isDirty = false
     snapshot.submitResult = null
@@ -165,7 +194,10 @@ export function createFormContainerMachine(
       snapshot.isSubmitting = false
       snapshot.submitResult = interpreted
       snapshot.state = 'idle'
-      if (interpreted.status !== 'success') return
+      if (interpreted.status !== 'success') {
+        resumeInactivity()
+        return
+      }
 
       // #8 / #9: capture once the consumer's pending renders are applied.
       const shouldClose = config.closeOnSuccess()
@@ -180,6 +212,18 @@ export function createFormContainerMachine(
     })
   }
 
+  function evaluateDirty(isRecheck: boolean): void {
+    if (unmounted || !isOpenState() || baseline === null) return
+    const values = effects.captureValues()
+    if (values === null) return
+    const unchanged = observed !== null && valuesEqual(observed, values)
+    observed = values
+    setDirty(!valuesEqual(baseline, values))
+    // Every value change counts as activity, also one that leaves `isDirty` as it was.
+    if (!snapshot.isDirty) inactivity.stop()
+    else if (snapshot.state === 'idle' && !(isRecheck && unchanged)) inactivity.restart()
+  }
+
   function answerClose(token: number, reason: CloseRequestReason, answer: unknown): void {
     const isStale = (): boolean => unmounted || token !== confirmToken || snapshot.state !== 'confirmingClose'
     if (isStale()) return
@@ -188,7 +232,10 @@ export function createFormContainerMachine(
       try {
         if (answer !== false) effects.emitOpenChange(reason)
       } finally {
-        if (!isStale()) snapshot.state = 'idle'
+        if (!isStale()) {
+          snapshot.state = 'idle'
+          resumeInactivity()
+        }
       }
     })
   }
@@ -205,6 +252,7 @@ export function createFormContainerMachine(
 
     snapshot.state = 'confirmingClose'
     idleEpoch++
+    inactivity.stop()
     const token = ++confirmToken
     let answer: unknown
     try {
@@ -240,6 +288,7 @@ export function createFormContainerMachine(
       if (!isOpenState()) return
       // #11
       notifier.cancel()
+      inactivity.stop()
       confirmToken++
       idleEpoch++
       snapshot.state = 'closing'
@@ -252,6 +301,7 @@ export function createFormContainerMachine(
       const submission = ++submissionCounter
       currentSubmission = submission
       idleEpoch++
+      inactivity.stop()
       snapshot.isSubmitting = true
       snapshot.submitResult = null
       snapshot.state = 'submitting'
@@ -295,10 +345,11 @@ export function createFormContainerMachine(
       })
     },
 
-    updateDirty() {
-      if (unmounted || !isOpenState() || baseline === null) return
-      const values = effects.captureValues()
-      if (values !== null) setDirty(!valuesEqual(baseline, values))
+    updateDirty: () => evaluateDirty(false),
+    recheckDirty: () => evaluateDirty(true),
+
+    syncDirtyInactivity() {
+      if (!isTimerDuration(inactivityDuration())) inactivity.stop()
     },
 
     exitComplete() {
@@ -311,6 +362,7 @@ export function createFormContainerMachine(
     unmount() {
       unmounted = true
       notifier.cancel()
+      inactivity.stop()
     },
   }
 }

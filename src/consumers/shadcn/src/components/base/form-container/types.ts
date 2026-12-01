@@ -91,6 +91,11 @@ export interface FormContainerProps
   /** Asked before a close request is honoured; answer `false` to keep the container open. */
   onCloseStart?: CloseStartHandler
   onDirtyChange?: (isDirty: boolean) => void
+  /**
+   * Called once the form has stayed dirty, with no value change, for `dirtyInactivityMs`
+   * (spec §8, Dirty Inactivity).
+   */
+  onDirtyInactivity?: () => void
   onCloseComplete?: () => void
   /** Default header title. Falls back to `labels.title`, then "Form". */
   title?: string
@@ -100,6 +105,11 @@ export interface FormContainerProps
   preventCloseWhenDirty?: boolean
   lazy?: boolean
   debounceMs?: number
+  /**
+   * A positive number of milliseconds turns dirty inactivity on, together with
+   * `onDirtyInactivity`. Off by default (spec §8, Dirty Inactivity).
+   */
+  dirtyInactivityMs?: number
   /** Optional description rendered in the default header and referenced by the dialog. */
   description?: string
   /** Heading level of the default title. */
