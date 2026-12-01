@@ -444,21 +444,163 @@ export function submission(ctx: Context): void {
     await shows(h, 'Your plan does not allow this')
   })
 
+  const retryable: SubmitResult = { status: 'error', errors: { global: ['Offline'] }, retryable: true }
+
   req('FCS-6-no-auto-retry', 'MUST', async () => {
-    const retry = vi.fn()
-    await messagesFor({ status: 'error', errors: { global: ['Offline'] }, retry })
+    const h = await messagesFor(retryable)
     await sleep(500)
-    expect(retry).not.toHaveBeenCalled()
+    expect(h.submit).toHaveBeenCalledTimes(1)
   })
 
   req('FCS-6-retry-affordance', 'MUST', async (test) => {
-    if (!capabilities.retryLabel) test.skip('the implementation presents no retry affordance')
-    const retry = vi.fn()
-    const h = await messagesFor({ status: 'error', errors: { global: ['Offline'] }, retry })
-    await vi.waitFor(() => expect(h.buttons(capabilities.retryLabel!)).toHaveLength(1), wait)
-    await userEvent.click(h.button(capabilities.retryLabel!))
-    expect(retry).toHaveBeenCalledTimes(1)
-    expect(h.submit, 'retrying is not a submission').toHaveBeenCalledTimes(1)
+    const label = capabilities.retryLabel
+    if (!label) test.skip('the implementation presents no retry affordance')
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ slots: { content: namedSubmit }, props: { onSubmit } })
+    const submitter = h.fixture('named-submit')
+    await userEvent.click(submitter)
+    await submitted(h)
+    submissions[0]!.resolve(retryable)
+    await h.settledWith('error')
+    h.type('name', 'Grace')
+    await vi.waitFor(() => expect(h.buttons(label!)).toHaveLength(1), wait)
+    await userEvent.click(h.button(label!))
+    await vi.waitFor(() => expect(h.submit).toHaveBeenCalledTimes(2), wait)
+    const [data, details] = h.submit.mock.calls[1]!
+    expect(data.name, 'the current values').toBe('Grace')
+    expect(details.submitter, 'the same submitter').toBe(submitter)
+    expect(h.state().isSubmitting).toBe(true)
+    await h.flush()
+    await settle()
+    for (const button of h.buttons(label!)) await userEvent.click(button, { force: true })
+    h.slot().retry()
+    await sleep(50)
+    expect(h.submit, 'no second submission while submitting').toHaveBeenCalledTimes(2)
+  })
+
+  const notRetryable: Array<[string, SubmitResult]> = [
+    ['without retryable', failure],
+    ['retryable false', { status: 'error', errors: { global: ['It failed'] }, retryable: false }],
+  ]
+  for (const [detail, result] of notRetryable) {
+    req('FCS-6-retry-only-retryable', 'MUST', detail, async (test) => {
+      const label = capabilities.retryLabel
+      if (!label) test.skip('the implementation presents no retry affordance')
+      const h = await messagesFor(result)
+      await shows(h, 'It failed')
+      expect(h.buttons(label!)).toHaveLength(0)
+    })
+  }
+
+  // ── The retry action (§7) ──────────────────────────────────────────
+  async function failed(result: SubmitResult, options: Parameters<typeof ctx.open>[0] = {}) {
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ ...options, props: { onSubmit, closeOnSuccess: false, ...options.props } })
+    h.form().requestSubmit()
+    await submitted(h)
+    submissions[0]!.resolve(result)
+    await h.settledWith(result.status)
+    return { h, submissions }
+  }
+
+  for (const [detail, retry] of [
+    ['from the consumer', (h: Harness) => h.actions.retry()],
+    ['from a slot', (h: Harness) => h.slot().retry()],
+  ] as const) {
+    req('FCS-7-retry-action', 'MUST', detail, async () => {
+      const { h, submissions } = await failed(retryable)
+      h.type('name', 'Grace')
+      retry(h)
+      await vi.waitFor(() => expect(h.submit).toHaveBeenCalledTimes(2), wait)
+      expect(h.submit.mock.calls[1]![0].name).toBe('Grace')
+      expect(h.submit.mock.calls[1]![1].submitter).toBeNull()
+      expect(h.state().isSubmitting).toBe(true)
+      expect(h.state().submitResult).toBeNull()
+      submissions[1]!.resolve({ status: 'success' })
+      await h.settledWith('success')
+      expect(h.nativeSubmits).toEqual([{ defaultPrevented: true }, { defaultPrevented: true }])
+    })
+  }
+
+  const ignored: Array<[string, SubmitResult]> = [
+    ['after an error without retryable', failure],
+    ['after a blocked result', { status: 'blocked', reason: 'Not allowed' }],
+    ['after a success', { status: 'success' }],
+  ]
+  for (const [detail, result] of ignored) {
+    req('FCS-7-retry-action', 'MUST', `no effect ${detail}`, async () => {
+      const { h } = await failed(result)
+      h.actions.retry()
+      h.slot().retry()
+      await sleep(50)
+      expect(h.submit).toHaveBeenCalledTimes(1)
+    })
+  }
+
+  req('FCS-7-retry-action', 'MUST', 'no effect before any submission', async () => {
+    const h = await ctx.open()
+    h.actions.retry()
+    await sleep(50)
+    expect(h.submit).not.toHaveBeenCalled()
+  })
+
+  req('FCS-7-retry-action', 'MUST', 'no effect while submitting', async () => {
+    const { h } = await failed(retryable)
+    h.actions.retry()
+    await vi.waitFor(() => expect(h.submit).toHaveBeenCalledTimes(2), wait)
+    h.actions.retry()
+    await sleep(50)
+    expect(h.submit).toHaveBeenCalledTimes(2)
+  })
+
+  req('FCS-7-retry-action', 'MUST', 'no effect while confirming a close', async () => {
+    const answer = deferred<boolean>()
+    const { h } = await failed(retryable, { props: { onCloseStart: () => answer.promise } })
+    h.actions.requestClose('cancel')
+    await vi.waitFor(() => expect(h.closeStart).toHaveBeenCalled(), wait)
+    await h.flush()
+    h.actions.retry()
+    await sleep(50)
+    expect(h.submit).toHaveBeenCalledTimes(1)
+  })
+
+  req('FCS-7-retry-action', 'MUST', 'no effect once closed', async () => {
+    const { h } = await failed(retryable)
+    await h.update({ open: false })
+    await h.closed()
+    h.actions.retry()
+    await sleep(50)
+    expect(h.submit).toHaveBeenCalledTimes(1)
+  })
+
+  req('FCS-7-retry-action', 'MUST', 'constraint validation runs', async () => {
+    const render = content(field('Name', 'name', { value: 'Ada', required: true }))
+    const { h } = await failed(retryable, { slots: { content: render } })
+    h.type('name', '')
+    h.actions.retry()
+    await sleep(50)
+    expect(h.submit).toHaveBeenCalledTimes(1)
+    expect(h.state().isSubmitting).toBe(false)
+  })
+
+  req('FCS-7-retry-action', 'MUST', 'without a submitter once it has been removed', async () => {
+    let offered = true
+    const render: SlotRenderer = () => [
+      field('Name', 'name', { value: 'Ada' }),
+      ...(offered ? [fixtureButton('named-submit', undefined, { type: 'submit', name: 'intent', value: 'publish' })] : []),
+    ]
+    const { onSubmit, submissions } = pendingSubmits()
+    const h = await ctx.open({ slots: { content: render }, props: { onSubmit } })
+    await userEvent.click(h.fixture('named-submit'))
+    await submitted(h)
+    submissions[0]!.resolve(retryable)
+    await h.settledWith('error')
+    offered = false
+    await h.update({})
+    expect(document.querySelector('[data-fcs-id="named-submit"]')).toBeNull()
+    h.actions.retry()
+    await vi.waitFor(() => expect(h.submit).toHaveBeenCalledTimes(2), wait)
+    expect(h.submit.mock.calls[1]![1].submitter).toBeNull()
   })
 
   // ── Submitting state ───────────────────────────────────────────────

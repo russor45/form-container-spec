@@ -7,7 +7,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 
 | Level | auto | manual | consumer |
 | --- | --- | --- | --- |
-| MUST | 131 | 5 | 6 |
+| MUST | 133 | 5 | 6 |
 | SHOULD | 16 | 6 | 10 |
 
 | Requirement | Section | Level | Check | Summary | Tests |
@@ -48,8 +48,9 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-6-default-global-messages` | 6 | MUST | auto | Default notifications show every global message | Default notifications show every global message |
 | `FCS-6-default-field-messages` | 6 | MUST | auto | Default notifications show every field message identified with its field | Default notifications show every field message identified with its field (by label, or by name without one) |
 | `FCS-6-default-blocked-reason` | 6 | MUST | auto | Default notifications show the blocked reason | Default notifications show the blocked reason |
-| `FCS-6-no-auto-retry` | 6 | MUST | auto | retry is never called by the implementation itself | retry is never called by the implementation itself |
-| `FCS-6-retry-affordance` | 6 | MUST | auto | Activating a retry affordance calls retry | Activating a retry affordance calls retry |
+| `FCS-6-no-auto-retry` | 6 | MUST | auto | The implementation never resubmits by itself | The implementation never resubmits by itself |
+| `FCS-6-retry-affordance` | 6 | MUST | auto | Activating a retry affordance has the effect of the retry action | Activating a retry affordance has the effect of the retry action |
+| `FCS-6-retry-only-retryable` | 6 | MUST | auto | A retry affordance is presented only for a retryable error | A retry affordance is presented only for a retryable error |
 | `FCS-6-consumer-messages` | 6 | MUST | consumer | A notifications slot presents every message as text | — |
 | `FCS-6-consumer-announce` | 6 | SHOULD | consumer | Assistive technologies are told about error and blocked results | — |
 | `FCS-6-consumer-catch` | 6 | SHOULD | consumer | Consumers catch their own exceptions | — |
@@ -59,6 +60,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-7-react-to-changes` | 7 | SHOULD | manual | The consumer can react to state changes | — |
 | `FCS-7-actions-consumer` | 7 | MUST | auto | resetDirtyBaseline and requestClose are exposed to the consumer | resetDirtyBaseline and requestClose are exposed to the consumer (requestClose('cancel'))<br>resetDirtyBaseline and requestClose are exposed to the consumer (requestClose('close-button')) |
 | `FCS-7-actions-slots` | 7 | MUST | auto | resetDirtyBaseline and requestClose are exposed to slot content | resetDirtyBaseline and requestClose are exposed to slot content |
+| `FCS-7-retry-action` | 7 | MUST | auto | retry submits the form again, only in idle after a retryable error | retry submits the form again, only in idle after a retryable error<br>retry submits the form again, only in idle after a retryable error (no effect ${detail})<br>retry submits the form again, only in idle after a retryable error (no effect before any submission)<br>retry submits the form again, only in idle after a retryable error (no effect while submitting)<br>retry submits the form again, only in idle after a retryable error (no effect while confirming a close)<br>retry submits the form again, only in idle after a retryable error (no effect once closed)<br>retry submits the form again, only in idle after a retryable error (constraint validation runs)<br>retry submits the form again, only in idle after a retryable error (without a submitter once it has been removed) |
 | `FCS-7-request-close-guarded` | 7 | MUST | auto | requestClose is subject to the close guards | requestClose is subject to the close guards (preventCloseWhenDirty)<br>requestClose is subject to the close guards (from slot content) |
 | `FCS-7-request-close-closed` | 7 | MUST | auto | requestClose has no effect while closing or closed | requestClose has no effect while closing or closed |
 | `FCS-7-standard-patterns` | 7 | MUST | manual | State is exposed through the framework's standard patterns | — |

@@ -19,7 +19,7 @@ export interface ErrorDetails {
 
 export type SubmitResult =
   | { status: 'success'; data?: unknown }
-  | { status: 'error'; errors: ErrorDetails; retry?: () => void }
+  | { status: 'error'; errors: ErrorDetails; retryable?: boolean }
   | { status: 'blocked'; reason: string; allowOverride?: boolean }
 
 export type SubmitData = Record<string, unknown>
@@ -60,6 +60,7 @@ export interface SlotData {
   submitResult: SubmitResult | null
   resetDirtyBaseline(): void
   requestClose(reason: ActionCloseReason): void
+  retry(): void
 }
 
 export type SlotRenderer = (data: SlotData) => NodeSpec | NodeSpec[]
@@ -90,7 +91,11 @@ export interface Mounted {
   /** §7, consumer side. */
   state(): { isDirty: boolean; isSubmitting: boolean; submitResult: SubmitResult | null }
   /** §7, Actions, consumer side. */
-  actions: { resetDirtyBaseline(): void; requestClose(reason: ActionCloseReason): void }
+  actions: {
+    resetDirtyBaseline(): void
+    requestClose(reason: ActionCloseReason): void
+    retry(): void
+  }
   /** Resolves once pending renders are applied, for example Vue's `nextTick`. */
   flush(): Promise<void>
   unmount(): Promise<void>
