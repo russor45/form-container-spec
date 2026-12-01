@@ -1,6 +1,6 @@
 # Form Container Specification — shadcn-vue reference implementation
 
-A Vue 3 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.3.0 on [reka-ui](https://reka-ui.com) with shadcn-vue styling. One `position` property renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
+A Vue 3 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.9.0 on [reka-ui](https://reka-ui.com) with shadcn-vue styling. One `position` property renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
 
 - [CONFORMANCE.md](CONFORMANCE.md) maps every implementation requirement to a test and lists the deviations.
 - `playground/` demonstrates every position and option.

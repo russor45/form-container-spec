@@ -1,6 +1,6 @@
 # Ambiguity log: Lit implementation of FCS v0.2.0
 
-> **Resolution.** This log is the record of the clean-room run and is kept as written. The specification **v0.3.0** resolves A-01, A-03 to A-26, A-29, A-30, A-32, A-35, A-39 to A-41, A-45 and A-46; see the [changelog](../../../docs/CHANGELOG.md). The conformance suite gained tests for the divergences that A-47 lists, where the specification decided them. A-02, A-27, A-28, A-31, A-33, A-34, A-36 to A-38 and A-42 to A-44 are not addressed. Paths in this log, the brief and the run log are those of the time, when this folder was `src/lit`.
+> **Resolution.** This log is the record of the clean-room run and is kept as written. The specification **v0.9.0** resolves A-01, A-03 to A-26, A-29, A-30, A-32, A-35, A-39 to A-41, A-45 and A-46; see the [changelog](../../../docs/CHANGELOG.md). The conformance suite gained tests for the divergences that A-47 lists, where the specification decided them. A-02, A-27, A-28, A-31, A-33, A-34, A-36 to A-38 and A-42 to A-44 are not addressed. Paths in this log, the brief and the run log are those of the time, when this folder was `src/lit`.
 
 Entries are numbered in the order they were found. `Phase: read` entries were written after reading
 `spec/specification.md`, appendices A–J, the suite README, `src/adapter.ts`, `src/nodes.ts` and

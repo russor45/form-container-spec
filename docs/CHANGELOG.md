@@ -4,7 +4,7 @@ All notable changes to the Form Container Specification will be documented in th
 
 ---
 
-## [Unreleased] — v0.3.0 draft
+## [Unreleased] — v0.9.0 draft
 
 Resolves the findings of a clean-room implementation built from the specification alone. The entry numbers (A-nn) refer to its [ambiguity log](../src/reference-implementations/lit/AMBIGUITY-LOG.md).
 
@@ -16,9 +16,9 @@ Resolves the findings of a clean-room implementation built from the specificatio
 - Restart while open (§4, §7, §8, §8.1): a `formKey` property and a `restart()` action start the container over (transition #14), so that one record's edits, result, or submission never carry into another. Focus outside the container is left alone.
 
 ### Changed
-- **Breaking:** the `retry?: () => void` member of an `error` result is replaced by `retryable?: boolean`. The retry affordance, and a new `retry()` action, submit the form again as any other submission: current values, the same submitter, locked and tracked. See the [migration guide](../spec/appendices/C-migration-guide.md).
-- **Breaking:** an unrecognised `onSubmit` result is treated like a thrown error. `null` is success. An `error` result without `errors` has `errors: {}` (A-06). See the [migration guide](../spec/appendices/C-migration-guide.md).
-- **Breaking:** the baseline capture on opening counts as a recapture, so `onDirtyChange(false)` is sent immediately if `true` was last notified (A-14).
+- The `retry?: () => void` member of an `error` result is replaced by `retryable?: boolean`. The retry affordance, and a new `retry()` action, submit the form again as any other submission: current values, the same submitter, locked and tracked.
+- An unrecognised `onSubmit` result is treated like a thrown error. `null` is success. An `error` result without `errors` has `errors: {}` (A-06).
+- The baseline capture on opening counts as a recapture, so `onDirtyChange(false)` is sent immediately if `true` was last notified (A-14).
 - A consumer change of `position` or `mobilePosition` while open, including between `inline` and a positioned value, preserves everything a breakpoint change preserves. "Responsive Adaptation" is now "Position Changes" (A-22).
 - Escape is not a close request while composing, on key repeat, or when content has handled it (A-30).
 - A closed inline container is removed from the flow and the accessibility tree; its content MAY remain in the DOM, hidden (A-11).
@@ -68,7 +68,7 @@ Resolves the findings of a clean-room implementation built from the specificatio
 - Slot `body` renamed to `content`.
 
 ### Removed
-- **Breaking:** the `pending` `SubmitResult` status. An unsettled promise from `onSubmit` already represents an in-progress submission (`isSubmitting`).
+- The `pending` `SubmitResult` status. An unsettled promise from `onSubmit` already represents an in-progress submission (`isSubmitting`).
 - `role="contentinfo"` and `role="heading"`/`aria-level` guidance for the footer and header regions.
 
 ---

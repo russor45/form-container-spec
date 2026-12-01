@@ -3,7 +3,7 @@
 ## 1. Statement
 
 `<fcs-form-container>` (`@form-container-protocol/lit` 0.1.0) claims conformance to the Form Container
-Specification v0.3.0 for the **implementation** class (§1.2): it satisfies the MUST and MUST NOT
+Specification v0.9.0 for the **implementation** class (§1.2): it satisfies the MUST and MUST NOT
 requirements addressed to implementations in §3–§11, as shown by the automated runs and the
 attestations below. Where the text allows more than one reading, the claim holds for the readings in
 section 5.
@@ -13,7 +13,7 @@ mobile device was done.
 
 ## 2. Automated requirements
 
-Run in `src/reference-implementations/lit/`. Results of 2026-12-01, for v0.3.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
+Run in `src/reference-implementations/lit/`. Results of 2026-12-01, for v0.9.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
@@ -82,7 +82,7 @@ Known limits that no requirement forbids:
 | Closed inline container | Present but `hidden` | A-11 |
 | `closing` | Always asynchronous; dialog stays modal | A-12 |
 | `open` toggled in one task | Each assignment is an event | A-13 |
-| `onDirtyChange` on reopening | `false` at once if `true` was last reported (decided in v0.3.0) | A-14 |
+| `onDirtyChange` on reopening | `false` at once if `true` was last reported (decided in v0.9.0) | A-14 |
 | Edits while confirming | Follow the table | A-15 |
 | Stale close answer | Ignored by request identity | A-16 |
 | Controls linked by `form=` | Tracked and locked, although consumers must place them in `content` | A-19, A-21 |
@@ -95,7 +95,7 @@ Known limits that no requirement forbids:
 | Escape handled by content | Not a close request | A-30 |
 | Outside interaction | Backdrop press and release requests `outside` | A-31 |
 | Focus trap | Native modality plus Tab wrap | A-32, A-46 |
-| Retry | Submits the form again through `retry()` (§7, v0.3.0) | A-33 |
+| Retry | Submits the form again through `retry()` (§7, v0.9.0) | A-33 |
 | Field label | Legend for groups, then ARIA name, label, name | A-34 |
 | Constraint validation | Native (no `novalidate`) | A-38 |
 | `lazy` | Defers every consumer slot | A-39 |

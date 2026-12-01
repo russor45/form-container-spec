@@ -8,7 +8,7 @@ Canonical implementations of the [Form Container Specification](../../spec/speci
 | [`shadcn`](shadcn) | React 19 | shadcn/ui on Radix |
 | [`lit`](lit) | Lit 3 | None: a custom element, `<fcs-form-container>` |
 
-The `lit` target was built from the specification alone, without access to the others; its [ambiguity log](lit/AMBIGUITY-LOG.md) led to v0.3.0. It has no registry item.
+The `lit` target was built from the specification alone, without access to the others; its [ambiguity log](lit/AMBIGUITY-LOG.md) led to v0.9.0. It has no registry item.
 
 ## Who this is for
 

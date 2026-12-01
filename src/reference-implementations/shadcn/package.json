@@ -1,7 +1,7 @@
 {
   "name": "@form-container-protocol/shadcn",
-  "version": "0.3.0",
-  "description": "Form Container Specification v0.3.0 reference implementation for React 19, Radix and shadcn/ui",
+  "version": "0.9.0",
+  "description": "Form Container Specification v0.9.0 reference implementation for React 19, Radix and shadcn/ui",
   "license": "Apache-2.0",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 # FCS conformance suite
 
-Tests an implementation of the [Form Container Specification](../../spec/specification.md) (v0.3.0) in a real browser, against the DOM it renders. It works with any framework: you write a small adapter and one test file.
+Tests an implementation of the [Form Container Specification](../../spec/specification.md) (v0.9.0) in a real browser, against the DOM it renders. It works with any framework: you write a small adapter and one test file.
 
 ## What it checks
 

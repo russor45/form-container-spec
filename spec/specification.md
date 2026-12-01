@@ -1,7 +1,7 @@
 # Form Container Specification (FCS)
 
 - **Status:** Draft  
-- **Version:** 0.3.0
+- **Version:** 0.9.0
 - **Created by:** Richard Russoniello, 2025
 
 ---

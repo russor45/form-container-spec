@@ -1,6 +1,12 @@
 ## Appendix C: Migration Guide
 
-### Update the Submit Handler (Breaking Change)
+*This appendix is informative.*
+
+This guide is for teams that have forms built another way, such as a `<form>` inside a library's dialog, sheet, or drawer, and want to move them to a form container that implements this specification.
+
+The examples use React with ShadCN and Material UI components to illustrate the steps. They are examples only. With another framework or component library the changes are similar, written in that framework's own way: one container replaces your overlay and your `<form>`, your submit handler receives the form values instead of an event, and closing goes through the container so that its guards apply. The names and syntax of properties, events, and slots depend on the implementation you adopt.
+
+### Update the Submit Handler
 
 A native `<form>` passes its submit handler an event. `onSubmit` instead receives the form values as a data object (spec §6, Submit Data), so existing handlers need to be rewritten. The container cancels the native submission itself, so remove `event.preventDefault()`. A handler left unchanged throws when it calls that method, and the container reports a submission error.
 
@@ -21,39 +27,19 @@ const handleSave = async (data) => {
 
 Also remove your own `<form>` element, because the container renders one. Move your action buttons into the `footer` slot, or remove them and use the default footer. A custom cancel button should call `requestClose('cancel')` so that close guards apply.
 
-### Migrating from 0.2.0 to 0.3.0
-
-**Return a `SubmitResult`, never a raw response (breaking change).** A value that is not `undefined`, `null`, or a `SubmitResult` is now reported as an error (spec §6, Result Handling). Earlier, some implementations treated it as success.
+**Return a `SubmitResult`, not a raw response.** Do not return the value of `fetch`, or of another client call, from `onSubmit`. A value that is not `undefined`, `null`, or a `SubmitResult` is reported as an error (spec §6, Result Handling), even when the request succeeded. Check the response and return a result:
 
 ```typescript
-// Before: the Response could be treated as success, even for a 500
+// Wrong: resolves to a Response, which is reported as an error
 const handleSave = (data) => fetch('/api/users', { method: 'POST', body: JSON.stringify(data) })
 
-// After
+// Right
 const handleSave = async (data) => {
   const response = await fetch('/api/users', { method: 'POST', body: JSON.stringify(data) })
   if (!response.ok) return { status: 'error', errors: { global: ['Saving failed.'] } }
   return { status: 'success' }
 }
 ```
-
-**`onDirtyChange(false)` on opening (breaking change).** If the last notification was `true`, for example because the container closed while dirty, `onDirtyChange(false)` is now sent as soon as the container opens, without waiting for `debounceMs`.
-
-**Position changes while open.** Changing `position` between `inline` and a positioned value now preserves values and state. Remove any workaround that restored them.
-
-**`retry` is now `retryable` (breaking change).** An `error` result no longer carries a function. Set `retryable: true`, and the container submits the form again itself (spec §7, Actions). The old function resent the data captured by the failed submission, so edits made since were lost, and it ran outside the container: nothing was locked, no result was read, and a second click could create a duplicate.
-
-```typescript
-// Before
-return { status: 'error', errors: { global: ['Offline.'] }, retry: () => save(data) }
-
-// After: pressing retry calls onSubmit again, with the current values
-return { status: 'error', errors: { global: ['Offline.'] }, retryable: true }
-```
-
-A custom `notifications` slot calls `retry()` from its slot data.
-
-**Submit details (not breaking).** `onSubmit` receives a second argument, `{ submitter }` (spec §6, Submit Details). Handlers that take only `data` keep working. A form that told its submit buttons apart with click handlers or hidden fields can read `submitter` instead.
 
 ### From Existing Components
 

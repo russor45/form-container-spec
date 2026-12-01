@@ -1,6 +1,6 @@
 # Form Container Specification — shadcn (React) reference implementation
 
-A React 19 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.3.0 on [Radix](https://www.radix-ui.com/primitives) with shadcn/ui styling. One `position` prop renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
+A React 19 `FormContainer` that implements [Form Container Specification](../../../spec/specification.md) v0.9.0 on [Radix](https://www.radix-ui.com/primitives) with shadcn/ui styling. One `position` prop renders a form as a modal dialog, a side sheet, a top or bottom drawer, or an inline form.
 
 - [CONFORMANCE.md](CONFORMANCE.md) states how the specification is met and lists the deviations.
 - `playground/` demonstrates every position and option.
