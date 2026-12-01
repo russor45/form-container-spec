@@ -4,7 +4,7 @@ import { useFormContainerContext, useInternals } from './context'
 import { resultMessages } from './fieldMessages'
 
 export function DefaultNotifications() {
-  const { submitResult } = useFormContainerContext()
+  const { submitResult, retry } = useFormContainerContext()
   const { labels, openingId, wiring } = useInternals()
   const [messages, setMessages] = useState<string[]>([])
 
@@ -14,8 +14,8 @@ export function DefaultNotifications() {
     setMessages(resultMessages(submitResult, wiring.getForm()))
   }, [submitResult, openingId, wiring])
 
-  // `retry` is only ever called by the user's activation (§6).
-  const retry = submitResult?.status === 'error' ? submitResult.retry : undefined
+  // Only the user's activation submits again (§6).
+  const retryable = submitResult?.status === 'error' && submitResult.retryable === true
 
   if (!messages.length) return null
   return (
@@ -27,8 +27,8 @@ export function DefaultNotifications() {
           ))}
         </ul>
       </div>
-      {retry && (
-        <Button type="button" variant="outline" size="sm" onClick={() => retry()}>
+      {retryable && (
+        <Button type="button" variant="outline" size="sm" onClick={retry}>
           {labels.retry}
         </Button>
       )}

@@ -255,6 +255,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     event.preventDefault()
     const active = document.activeElement
     const { submitter } = event as SubmitEvent
+    if (snapshot.state === 'idle') lastSubmitter = submitter
     if (!machine.submit(submitter) || snapshot.state !== 'submitting') return
     // The content is not inert until the next render, so focus can still be moved out of it first.
     if (active instanceof HTMLElement && regions.content?.contains(active)) {
@@ -272,6 +273,28 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     const active = document.activeElement
     // Leave focus alone if the user moved it while waiting.
     if (active === containerElement() || active === document.body) target.focus()
+  }
+
+  // ── Retrying (§7) ────────────────────────────────────────────────────
+  /** The submitter of the latest submission. */
+  let lastSubmitter: HTMLElement | null = null
+
+  function retry(): void {
+    const result = snapshot.submitResult
+    if (snapshot.state !== 'idle' || result?.status !== 'error' || result.retryable !== true || !form) return
+    // A retry control among the messages goes away with the result, so focus leaves it first.
+    const notifications = form.querySelector(':scope > [data-fc-region="notifications"]')
+    if (notifications?.contains(document.activeElement)) containerElement()?.focus()
+    const submitter = lastSubmitter as HTMLButtonElement | null
+    if (submitter?.isConnected && submitter.form === form) {
+      try {
+        form.requestSubmit(submitter)
+        return
+      } catch {
+        // No longer a submit button.
+      }
+    }
+    form.requestSubmit()
   }
 
   // ── Values ───────────────────────────────────────────────────────────
@@ -323,6 +346,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     },
     resetDirtyBaseline,
     requestClose,
+    retry,
   }
 
   const wiring: Omit<FormContainerWiring, 'registerDescription'> = {
@@ -362,6 +386,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     restoreFocus,
     resetDirtyBaseline,
     requestClose,
+    retry,
     /** The component's effects are running: on mount, and again whenever it is shown. */
     attach(): void {
       shown = true
@@ -465,7 +490,7 @@ export function useFormContainer(props: ResolvedProps) {
   }))
 
   const { isDirty, isSubmitting, submitResult, state, openingId } = snapshot
-  const { resetDirtyBaseline, requestClose } = controller
+  const { resetDirtyBaseline, requestClose, retry } = controller
   const slotProps = useMemo<FormContainerSlotProps>(
     () => ({
       formId,
@@ -476,8 +501,9 @@ export function useFormContainer(props: ResolvedProps) {
       submitResult,
       resetDirtyBaseline,
       requestClose,
+      retry,
     }),
-    [formId, titleId, descriptionId, isDirty, isSubmitting, submitResult, resetDirtyBaseline, requestClose],
+    [formId, titleId, descriptionId, isDirty, isSubmitting, submitResult, resetDirtyBaseline, requestClose, retry],
   )
 
   const internals: FormContainerInternals = {

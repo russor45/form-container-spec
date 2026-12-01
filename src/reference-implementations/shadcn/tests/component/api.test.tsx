@@ -22,7 +22,8 @@ import {
 } from './harness.js'
 
 const SLOT_KEYS = [
-  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'requestClose', 'resetDirtyBaseline', 'submitResult', 'titleId',
+  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'requestClose', 'resetDirtyBaseline', 'retry', 'submitResult',
+  'titleId',
 ]
 
 const nameField = <input name="name" aria-label="Name" />
@@ -94,6 +95,32 @@ describe('useFormContainerContext', () => {
     const { root } = createTestRoot(appendHost(), { onUncaughtError: (error) => errors.push(error) })
     flushSync(() => root.render(<Orphan />))
     expect(String(errors[0])).toMatch(/inside <FormContainer>/)
+  })
+})
+
+describe('retry (§6, §7)', () => {
+  it.each(['center', 'inline'] as const)('submits again from the default button and keeps focus, %s', async (position) => {
+    const t = mount({ props: { position, closeOnSuccess: false } })
+    await opened(t)
+    t.events.submit
+      .mockReturnValueOnce({ status: 'error', errors: { global: ['Offline'] }, retryable: true })
+      .mockReturnValue(new Promise(() => {}))
+    const save = button('Save')
+    await userEvent.click(save)
+    await vi.waitFor(() => button('Try again'))
+    expect(button('Try again').type).toBe('button')
+    type('name', 'Grace')
+    await userEvent.click(button('Try again'))
+    await vi.waitFor(() => expect(t.api.isSubmitting).toBe(true))
+    await flush()
+    await sleep(20)
+    expect(t.events.submit).toHaveBeenCalledTimes(2)
+    const [data, details] = t.events.submit.mock.calls[1]!
+    expect(data).toEqual({ name: 'Grace', email: '' })
+    expect(details.submitter).toBe(save)
+    // The inline wrapper takes focus; the form sits in the movable surface inside it.
+    const container = position === 'center' ? dialog() : form().closest('[tabindex="-1"]')!
+    expect(container.contains(document.activeElement)).toBe(true)
   })
 })
 

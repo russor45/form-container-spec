@@ -63,7 +63,7 @@ export function App() {
         return {
           status: 'error',
           errors: { fields: { email: 'That address is already taken' }, global: ['The server rejected the change.'] },
-          retry: () => log('retry()'),
+          retryable: true,
         }
       case 'blocked':
         return { status: 'blocked', reason: 'You do not have permission to change this profile.' }

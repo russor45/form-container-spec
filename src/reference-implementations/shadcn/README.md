@@ -105,7 +105,7 @@ Slots are render props: functions of the slot data.
 
 An absent slot gets the default. A supplied slot that returns `null` renders nothing.
 
-Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline` and `requestClose`. The functions are called while the container renders, so do not call hooks directly in them; render a component instead.
+Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose` and `retry`. The functions are called while the container renders, so do not call hooks directly in them; render a component instead.
 
 ### State and actions
 
@@ -117,7 +117,7 @@ const container = useRef<FormContainerHandle>(null)
 <FormContainer ref={container} … />
 container.current?.isDirty
 container.current?.resetDirtyBaseline()
-// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose.
+// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose, retry.
 
 // 2. Render props:  footer={({ isSubmitting, requestClose }) => …}
 
@@ -127,6 +127,8 @@ context.requestClose('cancel')
 ```
 
 Reading the `ref` does not re-render your component. To render from the state, use a render prop or the hook.
+
+To offer a retry, return `{ status: 'error', errors, retryable: true }`. The default notifications then show a button that submits the form again, with the current values and the same submit button. A custom `notifications` slot calls `retry()`.
 
 ### Components
 

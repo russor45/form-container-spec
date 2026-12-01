@@ -9,6 +9,7 @@ import type {
   FormContainerProps,
   FormContainerSlot,
   FormValues,
+  SubmitDetails,
 } from '../../src/components/base/form-container/index.js'
 
 export interface TestSlots {
@@ -91,7 +92,7 @@ export function mount(options: MountOptions = {}) {
     openChange: vi.fn<(open: boolean, details: { reason: CloseReason }) => void>(),
     dirtyChange: vi.fn<(isDirty: boolean) => void>(),
     closeComplete: vi.fn<() => void>(),
-    submit: vi.fn<(data: FormValues) => unknown>(),
+    submit: vi.fn<(data: FormValues, details: SubmitDetails) => unknown>(),
   }
   let handle: FormContainerHandle | undefined
   const keepHandle = (value: FormContainerHandle | null): void => {
