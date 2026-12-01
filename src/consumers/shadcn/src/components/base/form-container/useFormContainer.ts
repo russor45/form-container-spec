@@ -16,7 +16,7 @@ import { collectFormValues } from './formValues'
 import { claimId } from './ids'
 import { resolveLabels } from './labels'
 import { isTimerDuration } from './inactivityTimer'
-import { createFormContainerMachine } from './machine'
+import { createFormContainerMachine, type EntryKind } from './machine'
 import { isPosition, resolveEffectivePosition } from './positions'
 import { createSnapshotStore } from './store'
 import type { FormContainerHandle, FormContainerProps, FormContainerSlotProps, Position } from './types'
@@ -152,13 +152,61 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     afterRender(run)
   }
 
-  function moveFocus(): void {
+  // ── Restart (§8, #14) ────────────────────────────────────────────────
+  /** The `formKey` of the current opening or restart. */
+  let keyAtStart = initialProps.formKey
+  /** Where focus was when a restart began, until focus has been dealt with. */
+  let restartFocus: {
+    openingId: number
+    element: Element | null
+    inside: boolean
+    /** The container held focus because the content was locked. */
+    parked: boolean
+  } | null = null
+
+  function restarting(): void {
+    focusToRestore = null
+    // An earlier restart that has not moved focus yet knows where it really was.
+    if (restartFocus) return
+    const container = containerElement()
+    const element = document.activeElement
+    restartFocus = {
+      openingId: snapshot.openingId,
+      element,
+      inside: Boolean(container?.contains(element)),
+      parked: element === container && snapshot.state === 'submitting',
+    }
+  }
+
+  /** Called after a commit: `autoFocus` in re-created content must not pull focus in from outside. */
+  function keepOutsideFocus(renderedOpeningId: number): void {
+    if (!restartFocus || restartFocus.inside || renderedOpeningId === restartFocus.openingId) return
+    const { element } = restartFocus
+    const active = document.activeElement
+    if (active === element || !containerElement()?.contains(active)) return
+    if (element instanceof HTMLElement && element !== document.body && element.isConnected) element.focus()
+    else if (active instanceof HTMLElement) active.blur()
+  }
+
+  function syncFormKey(): void {
+    // A change that comes with an opening has been taken in by it, so it is not a restart.
+    if (!Object.is(props.formKey, keyAtStart)) machine.restart()
+  }
+
+  function moveFocus(kind: EntryKind = 'opening'): void {
+    const restarted = restartFocus
+    restartFocus = null
     const container = containerElement()
     if (!container) return
-    // React's `autoFocus` has already focused its element while committing.
     const active = document.activeElement
+    if (kind === 'restart') {
+      // Only focus that the restart took away is moved, and never from outside the container.
+      if (!restarted?.inside || (!restarted.parked && restarted.element?.isConnected)) return
+      if (active !== document.body && !container.contains(active)) return
+    }
+    // React's `autoFocus` has already focused its element while committing.
     if (active !== container && container.contains(active)) return
-    if (view.effectivePosition === 'inline') {
+    if (kind === 'opening' && view.effectivePosition === 'inline') {
       // Inline forms never take focus, except for an element the consumer marked `autofocus`.
       if (regions.content) getAutofocusTarget(regions.content)?.focus()
       return
@@ -193,6 +241,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
       captureValues: () => (form ? collectFormValues(form) : null),
       afterRender,
       whenContentReady: (run) => {
+        keyAtStart = props.formKey
         pendingReady = {
           openingId: snapshot.openingId,
           // A task later: some content fills in over a few renders after it appears, such as the
@@ -208,6 +257,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
         runWhenReady()
       },
       moveFocus,
+      restarting,
     },
     {
       closeOnSuccess: () => props.closeOnSuccess,
@@ -320,6 +370,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
   // ── State exposed to the consumer (§7) ───────────────────────────────
   const resetDirtyBaseline = (): void => machine.resetDirtyBaseline()
   const requestClose: FormContainerSlotProps['requestClose'] = (reason) => machine.requestClose(reason)
+  const restart = (): void => machine.restart()
 
   const handle: FormContainerHandle = {
     get isDirty() {
@@ -346,6 +397,7 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     resetDirtyBaseline,
     requestClose,
     retry,
+    restart,
   }
 
   const wiring: Omit<FormContainerWiring, 'registerDescription'> = {
@@ -383,9 +435,12 @@ function createController(initialProps: ResolvedProps, initialView: View, reques
     setOpen,
     setSurfaceMounted,
     restoreFocus,
+    syncFormKey,
+    keepOutsideFocus,
     resetDirtyBaseline,
     requestClose,
     retry,
+    restart,
     /** The component's effects are running: on mount, and again whenever it is shown. */
     attach(): void {
       shown = true
@@ -454,10 +509,13 @@ export function useFormContainer(props: ResolvedProps) {
     return controller.detach
   }, [controller])
   useLayoutEffect(() => controller.setOpen(props.open), [controller, props.open])
+  // After `open`, so that a key that changes with an opening is not also a restart.
+  useLayoutEffect(() => controller.syncFormKey(), [controller, props.formKey])
   // Disabling dirty inactivity stops a running timer (§8, Dirty Inactivity).
   const inactivityEnabled = isTimerDuration(props.dirtyInactivityMs) && Boolean(props.onDirtyInactivity)
   useLayoutEffect(() => controller.machine.syncDirtyInactivity(), [controller, inactivityEnabled])
   useLayoutEffect(() => controller.restoreFocus())
+  useLayoutEffect(() => controller.keepOutsideFocus(snapshot.openingId))
   // A passive effect, so that the effects of the content (such as the focus trap) are in place first.
   useEffect(() => controller.drain(tick))
 
@@ -489,7 +547,7 @@ export function useFormContainer(props: ResolvedProps) {
   }))
 
   const { isDirty, isSubmitting, submitResult, state, openingId } = snapshot
-  const { resetDirtyBaseline, requestClose, retry } = controller
+  const { resetDirtyBaseline, requestClose, retry, restart } = controller
   const slotProps = useMemo<FormContainerSlotProps>(
     () => ({
       formId,
@@ -501,8 +559,12 @@ export function useFormContainer(props: ResolvedProps) {
       resetDirtyBaseline,
       requestClose,
       retry,
+      restart,
     }),
-    [formId, titleId, descriptionId, isDirty, isSubmitting, submitResult, resetDirtyBaseline, requestClose, retry],
+    [
+      formId, titleId, descriptionId, isDirty, isSubmitting, submitResult,
+      resetDirtyBaseline, requestClose, retry, restart,
+    ],
   )
 
   const internals: FormContainerInternals = {

@@ -72,6 +72,11 @@ export interface FormContainerProps {
   onDirtyInactivity?: () => void
   /** Default header title. Falls back to `labels.title`, then "Form". */
   title?: string
+  /**
+   * What the form is showing, such as a record id. A change while open restarts the container, so
+   * that nothing carries from one record to another (spec §8, #14).
+   */
+  formKey?: string | number
   mobilePosition?: Position
   footerPlacement?: FooterPlacement
   closeOnSuccess?: boolean
@@ -110,4 +115,6 @@ export interface FormContainerSlotProps {
   requestClose: (reason: ActionCloseReason) => void
   /** Submits again; takes effect only while `idle` after a retryable error (spec §7). */
   retry: () => void
+  /** Discards the edits and starts over; takes effect only while open (spec §8, #14). */
+  restart: () => void
 }
