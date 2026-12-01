@@ -40,7 +40,10 @@ export interface SubmitDetails {
   submitter: HTMLElement | null
 }
 
-export type SubmitHandler = (data: FormValues) => void | SubmitResult | Promise<void | SubmitResult>
+export type SubmitHandler = (
+  data: FormValues,
+  details: SubmitDetails,
+) => void | SubmitResult | Promise<void | SubmitResult>
 
 export type CloseStartHandler = (reason: CloseRequestReason) => boolean | Promise<boolean>
 

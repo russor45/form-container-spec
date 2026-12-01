@@ -51,6 +51,8 @@ export function Settings() {
 }
 ```
 
+With several submit buttons, read `submitter` from the second argument, before the first `await`: `onSubmit={(data, { submitter }) => (submitter?.getAttribute('value') === 'publish' ? publish(data) : saveDraft(data))}`.
+
 `onSubmit` is a function whose return value the container reads. It is not a DOM event handler: do not call `preventDefault`, because the container already cancels native submission.
 
 ## API
@@ -62,7 +64,7 @@ export function Settings() {
 | `position` | `'center' \| 'left' \| 'right' \| 'top' \| 'bottom' \| 'inline'` | required | An invalid value is ignored. |
 | `open` | `boolean` | required | Controlled by you. |
 | `onOpenChange` | `(open: false, { reason }) => void` | required | The container asks to be closed. It never sends `true`. |
-| `onSubmit` | `(data: FormValues) => void \| SubmitResult \| Promise<…>` | required | Make sure the promise settles. |
+| `onSubmit` | `(data: FormValues, details: SubmitDetails) => void \| SubmitResult \| Promise<…>` | required | `details.submitter` is the button that submitted, or `null`. Make sure the promise settles. |
 | `onCloseStart` | `(reason) => boolean \| Promise<boolean>` | — | Answer `false` to stay open. |
 | `onDirtyChange` | `(isDirty: boolean) => void` | — | `isDirty` stayed unchanged for `debounceMs`. |
 | `onDirtyInactivity` | `() => void` | — | The form stayed dirty, with no value change, for `dirtyInactivityMs`. |
