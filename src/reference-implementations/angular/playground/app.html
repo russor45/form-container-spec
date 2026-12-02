@@ -1,0 +1,181 @@
+<main>
+  <header class="page-header">
+    <h1>Form Container Specification playground</h1>
+    <p class="muted">Resize the window below 768px to see positioned containers move to their mobile position.</p>
+  </header>
+
+  <section aria-labelledby="positions">
+    <h2 id="positions">Positions and options</h2>
+    <div class="controls">
+      <label class="field">
+        Submit outcome
+        <select (change)="outcome.set($any($event.target).value)">
+          @for (value of outcomes; track value) {
+            <option [value]="value" [selected]="value === outcome()">{{ value }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        Mobile position
+        <select (change)="mobileChoice.set($any($event.target).value)">
+          <option value="" [selected]="mobileChoice() === ''">default mapping</option>
+          @for (value of positioned; track value) {
+            <option [value]="value" [selected]="value === mobileChoice()">{{ value }}</option>
+          }
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" [checked]="outsideForm()" (change)="outsideForm.set($any($event.target).checked)" />
+        Footer outside the form
+      </label>
+      <label class="check">
+        <input type="checkbox" [checked]="remind()" (change)="setRemind($any($event.target).checked)" />
+        Remind about unsaved changes
+      </label>
+      <label class="field">
+        Remind after (seconds)
+        <input
+          type="number"
+          min="1"
+          [value]="remindSeconds()"
+          [disabled]="!remind()"
+          (input)="remindSeconds.set($any($event.target).value)"
+        />
+      </label>
+    </div>
+    <div class="buttons">
+      @for (value of positions; track value) {
+        <button type="button" class="button" (click)="openBasic(value)">{{ value }}</button>
+      }
+    </div>
+
+    <fcs-form-container
+      title="Edit profile"
+      [position]="basicPosition()"
+      [mobilePosition]="basicPosition() === 'inline' ? undefined : mobileChoice() || undefined"
+      [footerPlacement]="outsideForm() ? 'outsideForm' : 'insideForm'"
+      [open]="basicOpen()"
+      (closeRequest)="logClose($event)"
+      (openChange)="basicOpen.set($event)"
+      [submitHandler]="slowSubmit"
+      (closeComplete)="basicClosed()"
+      (dirtyChange)="basicDirtyChanged($event)"
+      [dirtyInactivityMs]="remind() ? +remindSeconds() * 1000 : undefined"
+      [dirtyInactivityHandler]="remindNow"
+    >
+      <ng-template fcsHeader let-titleId="titleId" let-requestClose="requestClose">
+        <div class="title-row">
+          <h2 [id]="titleId">Edit profile</h2>
+          <button type="button" class="button ghost" aria-label="Close" (click)="requestClose('close-button')">
+            ✕
+          </button>
+        </div>
+        <p class="muted">Changes are saved to a pretend server.</p>
+      </ng-template>
+
+      <ng-template fcsContent let-result="submitResult">
+        <div class="stack">
+          <p role="status" class="error">
+            {{ reminder() ? 'You have unsaved changes. Save them, or keep editing.' : '' }}
+          </p>
+          <label class="field">Name <input name="name" required value="Ada Lovelace" /></label>
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [attr.aria-invalid]="!!emailError(result)"
+              aria-describedby="email-error"
+            />
+            <span id="email-error" class="error">{{ emailError(result) }}</span>
+          </div>
+          <label class="field">Bio <textarea name="bio" rows="4"></textarea></label>
+        </div>
+      </ng-template>
+    </fcs-form-container>
+  </section>
+
+  <section aria-labelledby="guards">
+    <h2 id="guards">Guarded close (preventCloseWhenDirty)</h2>
+    <div><button type="button" class="button" (click)="guardedOpen.set(true)">Open guarded panel</button></div>
+    <fcs-form-container
+      position="right"
+      title="Guarded panel"
+      preventCloseWhenDirty
+      [open]="guardedOpen()"
+      (closeRequest)="logClose($event)"
+      (openChange)="guardedOpen.set($event)"
+      [submitHandler]="slowSubmit"
+    >
+      <ng-template fcsContent>
+        <label class="field">Title <input name="title" /></label>
+      </ng-template>
+      <ng-template fcsFooter let-requestClose="requestClose" let-isSubmitting="isSubmitting">
+        <button type="button" class="button ghost" (click)="guardedOpen.set(false)">Discard changes</button>
+        <button type="button" class="button" (click)="requestClose('cancel')">Cancel</button>
+        <button type="submit" class="button primary" [attr.aria-disabled]="isSubmitting || null">Save</button>
+      </ng-template>
+    </fcs-form-container>
+  </section>
+
+  <section aria-labelledby="confirm">
+    <h2 id="confirm">Confirm before closing (onCloseStart)</h2>
+    <div><button type="button" class="button" (click)="confirmOpen.set(true)">Open confirm dialog</button></div>
+    <fcs-form-container
+      #confirmContainer
+      position="center"
+      title="Edit item"
+      [open]="confirmOpen()"
+      (closeRequest)="logClose($event)"
+      (openChange)="confirmOpen.set($event)"
+      [submitHandler]="slowSubmit"
+      [closeStartHandler]="confirmDiscard"
+    >
+      <ng-template fcsContent>
+        <label class="field">Description <textarea name="description"></textarea></label>
+      </ng-template>
+    </fcs-form-container>
+  </section>
+
+  <section aria-labelledby="loaded">
+    <h2 id="loaded">Values loaded after opening (resetDirtyBaseline)</h2>
+    <div><button type="button" class="button" (click)="openLoaded()">Edit record</button></div>
+    <fcs-form-container
+      #loadedContainer
+      position="bottom"
+      title="Edit record"
+      [open]="loadedOpen()"
+      (closeRequest)="logClose($event)"
+      (openChange)="loadedOpen.set($event)"
+      [submitHandler]="slowSubmit"
+      [closeOnSuccess]="false"
+    >
+      <ng-template fcsContent let-isDirty="isDirty">
+        <div class="stack">
+          <label class="field">
+            City
+            <input
+              name="city"
+              [value]="city()"
+              (input)="city.set($any($event.target).value)"
+              [placeholder]="loading() ? 'Loading…' : ''"
+            />
+          </label>
+          <p class="muted">isDirty: {{ isDirty }}</p>
+        </div>
+      </ng-template>
+    </fcs-form-container>
+  </section>
+
+  <section aria-labelledby="events">
+    <h2 id="events">Events</h2>
+    <ol class="events">
+      @for (entry of entries(); track $index) {
+        <li>{{ entry }}</li>
+      } @empty {
+        <li>No events yet.</li>
+      }
+    </ol>
+  </section>
+</main>

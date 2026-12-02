@@ -1,0 +1,49 @@
+<fcs-form-container
+  position="center"
+  title="Create account"
+  [open]="open()"
+  [submitHandler]="signUp"
+  (closeRequest)="closeRequest.emit($event)"
+  (openChange)="openChange.emit($event)"
+>
+  <ng-template fcsContent let-result="submitResult">
+    <div class="grid">
+      @for (field of fields; track field.name) {
+        <div class="field">
+          <label [for]="id + '-' + field.name">{{ field.label }}</label>
+          <input
+            [id]="id + '-' + field.name"
+            [name]="field.name"
+            [type]="field.type"
+            required
+            [attr.minlength]="field.minlength"
+            [attr.autocomplete]="field.autocomplete"
+            [attr.aria-describedby]="fieldError(result, field.name) ? field.name + '-error' : null"
+            [attr.aria-invalid]="fieldError(result, field.name) ? true : null"
+          />
+          <p [id]="field.name + '-error'" class="error">{{ fieldError(result, field.name) }}</p>
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <!-- Replacing the default notifications makes this screen present every message (§6). -->
+  <ng-template fcsNotifications let-result="submitResult">
+    @if (formMessages(result).length) {
+      <div role="alert" class="error">
+        @for (message of formMessages(result); track $index) {
+          <p>{{ message }}</p>
+        }
+      </div>
+    } @else if (result?.status === 'error') {
+      <!-- Field messages are outside the live region, so say that there are some. -->
+      <p class="sr-only">Check the highlighted fields.</p>
+    }
+  </ng-template>
+
+  <!-- The labels of the default footer are set for the whole application, so this screen names its own. -->
+  <ng-template fcsFooter let-isSubmitting="isSubmitting" let-requestClose="requestClose">
+    <button appButton variant="outline" type="button" (click)="requestClose('cancel')">Cancel</button>
+    <button appButton type="submit" [attr.aria-disabled]="isSubmitting || null">Create account</button>
+  </ng-template>
+</fcs-form-container>

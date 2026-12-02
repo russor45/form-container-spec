@@ -1,0 +1,47 @@
+<fcs-form-container
+  position="center"
+  footerPlacement="outsideForm"
+  [open]="open()"
+  [submitHandler]="save"
+  (closeRequest)="closeRequest.emit($event)"
+  (openChange)="openChange.emit($event)"
+>
+  <!-- A custom header renders exactly one heading, with the id that names the dialog (§8.1). -->
+  <ng-template fcsHeader let-titleId="titleId" let-requestClose="requestClose">
+    <div class="row between">
+      <h2 [id]="titleId" class="heading">Application settings</h2>
+      <button appButton variant="ghost" size="icon" type="button" aria-label="Close" (click)="requestClose('close-button')">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+  </ng-template>
+
+  <ng-template fcsContent>
+    <div class="grid">
+      <div class="field">
+        <label [for]="themeId">Theme</label>
+        <select [id]="themeId" name="theme">
+          <option value="light" selected>Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+      <div class="field">
+        <label [for]="languageId">Language</label>
+        <select [id]="languageId" name="language">
+          <option value="en" selected>English</option>
+          <option value="fr">French</option>
+        </select>
+      </div>
+      <div class="row">
+        <input [id]="notificationsId" type="checkbox" name="notifications" value="on" />
+        <label [for]="notificationsId">Notifications</label>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- The footer sits outside the form, so its submit button names the form (§8.1). -->
+  <ng-template fcsFooter let-formId="formId" let-isSubmitting="isSubmitting" let-requestClose="requestClose">
+    <button appButton variant="outline" type="button" (click)="requestClose('cancel')">Cancel</button>
+    <button appButton type="submit" [attr.form]="formId" [attr.aria-disabled]="isSubmitting || null">Save</button>
+  </ng-template>
+</fcs-form-container>

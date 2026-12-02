@@ -1,0 +1,99 @@
+<!-- Escape is handled on keydown, so platform close requests are turned off. -->
+<dialog
+  #dialog
+  class="fcs-dialog"
+  closedby="none"
+  [attr.data-position]="effectivePosition()"
+  [attr.data-state]="phase()"
+  [attr.aria-labelledby]="titleId"
+  (keydown)="onKeydown($event)"
+  (cancel)="onDialogCancel($event)"
+  (close)="onDialogClose($event)"
+  (pointerdown)="onPointerDown($event)"
+  (click)="onClick($event)"
+>
+  <div #surface class="fcs-surface">
+    <div class="fcs-header" fcsScrollRegion>
+      @if (rendered()) {
+        @if (headerSlot(); as slot) {
+          @for (key of [epoch()]; track key) {
+            <ng-container *ngTemplateOutlet="slot.template; context: context()" />
+          }
+        } @else {
+          <h2 class="fcs-title" [id]="titleId">{{ heading() }}</h2>
+        }
+      }
+    </div>
+
+    <form
+      #form
+      class="fcs-form"
+      [id]="formId"
+      [attr.aria-labelledby]="effectivePosition() === 'inline' ? titleId : null"
+      (submit)="onSubmit($event)"
+    >
+      <div #content class="fcs-content" fcsScrollRegion>
+        @if (rendered()) {
+          @if (contentSlot(); as slot) {
+            @for (key of [epoch()]; track key) {
+              <ng-container *ngTemplateOutlet="slot.template; context: context()" />
+            }
+          }
+        }
+      </div>
+
+      <div class="fcs-notifications" role="status" fcsScrollRegion>
+        @if (rendered()) {
+          @if (notificationsSlot(); as slot) {
+            @for (key of [epoch()]; track key) {
+              <ng-container *ngTemplateOutlet="slot.template; context: context()" />
+            }
+          } @else if (messages(); as shown) {
+            @if (shown.errors.length) {
+              <ul class="fcs-messages">
+                @for (message of shown.errors; track $index) {
+                  <li>{{ message }}</li>
+                }
+              </ul>
+            }
+            @if (shown.blocked !== null) {
+              <p class="fcs-blocked">{{ shown.blocked }}</p>
+            }
+            @if (shown.retryable) {
+              <button type="button" class="fcs-retry" (click)="retry()">{{ labels.retry }}</button>
+            }
+          }
+        }
+      </div>
+
+      @if (footerPlacement() !== 'outsideForm') {
+        <ng-container *ngTemplateOutlet="footerRegion" />
+      }
+    </form>
+
+    @if (footerPlacement() === 'outsideForm') {
+      <ng-container *ngTemplateOutlet="footerRegion" />
+    }
+  </div>
+</dialog>
+
+<div #inline class="fcs-inline"></div>
+
+<ng-template #footerRegion>
+  <div class="fcs-footer">
+    @if (rendered()) {
+      @if (footerSlot(); as slot) {
+        @for (key of [epoch()]; track key) {
+          <ng-container *ngTemplateOutlet="slot.template; context: context()" />
+        }
+      } @else {
+        <button type="button" class="fcs-cancel" (click)="requestClose('cancel')">{{ labels.cancel }}</button>
+        <button
+          type="submit"
+          class="fcs-submit"
+          [attr.form]="footerPlacement() === 'outsideForm' ? formId : null"
+        >{{ labels.submit }}</button>
+      }
+    }
+  </div>
+</ng-template>

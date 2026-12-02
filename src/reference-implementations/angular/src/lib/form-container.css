@@ -1,0 +1,105 @@
+/* `:where()` keeps specificity at zero, so any consumer rule wins. */
+
+:where(fcs-form-container) {
+  display: contents;
+}
+:where(fcs-form-container[data-position='inline']) {
+  display: block;
+}
+:where(fcs-form-container[data-position='inline'][data-state='closed']) {
+  display: none;
+}
+:where(.fcs-inline:empty) {
+  display: none;
+}
+
+:where(.fcs-dialog) {
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--fcs-border-color, color-mix(in srgb, CanvasText 20%, transparent));
+  background: var(--fcs-background, Canvas);
+  color: var(--fcs-color, CanvasText);
+  overflow: hidden;
+}
+:where(.fcs-dialog)::backdrop {
+  background: var(--fcs-backdrop, rgb(0 0 0 / 0.4));
+}
+:where(.fcs-dialog[open]) {
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.fcs-dialog[data-position='center']) {
+  inset: 0;
+  margin: auto;
+  width: var(--fcs-width, 32rem);
+  max-width: calc(100% - 2rem);
+  height: fit-content;
+  max-height: calc(100% - 2rem);
+  border-radius: var(--fcs-radius, 0.5rem);
+}
+:where(.fcs-dialog[data-position='left'], .fcs-dialog[data-position='right']) {
+  margin: 0;
+  width: var(--fcs-width, 26rem);
+  max-width: calc(100% - 3rem);
+  height: 100%;
+  max-height: 100%;
+}
+:where(.fcs-dialog[data-position='left']) {
+  inset: 0 auto 0 0;
+}
+:where(.fcs-dialog[data-position='right']) {
+  inset: 0 0 0 auto;
+}
+:where(.fcs-dialog[data-position='top'], .fcs-dialog[data-position='bottom']) {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  height: fit-content;
+  max-height: var(--fcs-height, 85%);
+}
+:where(.fcs-dialog[data-position='top']) {
+  inset: 0 0 auto 0;
+}
+:where(.fcs-dialog[data-position='bottom']) {
+  inset: auto 0 0 0;
+}
+
+:where(.fcs-surface, .fcs-form) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+:where(.fcs-header) {
+  padding: var(--fcs-padding, 1rem) var(--fcs-padding, 1rem) 0;
+}
+:where(.fcs-title) {
+  margin: 0;
+  font-size: 1.25rem;
+}
+:where(.fcs-content) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--fcs-padding, 1rem);
+}
+:where(.fcs-notifications) {
+  max-height: 40%;
+  overflow: auto;
+  padding: 0 var(--fcs-padding, 1rem);
+}
+:where(.fcs-messages) {
+  margin: 0 0 0.5rem;
+  padding-left: 1.25rem;
+}
+:where(.fcs-footer) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: var(--fcs-padding, 1rem);
+}
+:where(.fcs-footer:empty) {
+  display: none;
+}

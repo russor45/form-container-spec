@@ -1,0 +1,33 @@
+<fcs-form-container
+  class="record-editor"
+  position="inline"
+  title="Edit record"
+  [open]="open()"
+  [closeOnSuccess]="false"
+  [submitHandler]="save"
+  [closeStartHandler]="confirmClose"
+  (closeRequest)="closeRequest.emit($event)"
+  (openChange)="openChange.emit($event)"
+>
+  <ng-template fcsContent let-isDirty="isDirty">
+    @if (status() === 'loading') {
+      <p>Loading…</p>
+    } @else if (status() === 'failed') {
+      <p role="alert" class="error">Could not load the record. Close the editor and try again.</p>
+    } @else {
+      <div class="grid">
+        <div class="field">
+          <label [for]="id + '-city'">City</label>
+          <input [id]="id + '-city'" name="city" [value]="city()" (input)="city.set($any($event.target).value)" />
+        </div>
+        <div class="field">
+          <label [for]="id + '-notes'">Notes</label>
+          <textarea [id]="id + '-notes'" name="notes" [value]="notes()" (input)="notes.set($any($event.target).value)"></textarea>
+        </div>
+        @if (isDirty) {
+          <p class="muted">Unsaved changes</p>
+        }
+      </div>
+    }
+  </ng-template>
+</fcs-form-container>

@@ -1,0 +1,40 @@
+<fcs-form-container
+  position="right"
+  mobilePosition="bottom"
+  title="Edit profile"
+  preventCloseWhenDirty
+  [open]="open()"
+  [submitHandler]="save"
+  (closeRequest)="closeRequest.emit($event)"
+  (openChange)="openChange.emit($event)"
+>
+  <ng-template fcsContent>
+    <div class="grid">
+      <div class="field">
+        <label [for]="id + '-first-name'">First name</label>
+        <input [id]="id + '-first-name'" name="firstName" [attr.value]="profile().firstName" />
+      </div>
+      <div class="field">
+        <label [for]="id + '-last-name'">Last name</label>
+        <input [id]="id + '-last-name'" name="lastName" [attr.value]="profile().lastName" />
+      </div>
+      <div class="field">
+        <label [for]="id + '-email'">Email</label>
+        <input [id]="id + '-email'" name="email" type="email" [attr.value]="profile().email" />
+      </div>
+      <div class="field">
+        <label [for]="id + '-bio'">Bio</label>
+        <textarea [id]="id + '-bio'" name="bio"></textarea>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template fcsFooter let-isSubmitting="isSubmitting" let-requestClose="requestClose">
+    <!-- Guarded close requests are rejected while there are changes, so offer a way out (§8). -->
+    <button appButton variant="ghost" type="button" class="push-left" (click)="openChange.emit(false)">
+      Discard changes
+    </button>
+    <button appButton variant="outline" type="button" (click)="requestClose('cancel')">Cancel</button>
+    <button appButton type="submit" [attr.aria-disabled]="isSubmitting || null">Save</button>
+  </ng-template>
+</fcs-form-container>

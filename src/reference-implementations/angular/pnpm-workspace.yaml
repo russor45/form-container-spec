@@ -1,0 +1,5 @@
+# Makes this folder its own pnpm root, so commands here never reach into the rest of the repository.
+packages:
+  - .
+onlyBuiltDependencies:
+  - esbuild

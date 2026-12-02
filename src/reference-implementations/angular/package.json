@@ -1,0 +1,45 @@
+{
+  "name": "@form-container-protocol/angular",
+  "version": "0.9.0",
+  "description": "Angular implementation of the Form Container Specification",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "vite --config playground/vite.config.ts",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "typecheck": "ngc -p tsconfig.json --noEmit",
+    "test": "vitest run --project unit",
+    "test:conformance": "vitest run --project conformance-must",
+    "test:conformance:advisory": "vitest run --project conformance-should"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0"
+  },
+  "devDependencies": {
+    "@analogjs/vite-plugin-angular": "~3.0.1",
+    "@angular/build": "~22.3.0",
+    "@angular/common": "~22.3.0",
+    "@angular/compiler": "~22.3.0",
+    "@angular/compiler-cli": "~22.3.0",
+    "@angular/core": "~22.3.0",
+    "@angular/forms": "~22.3.0",
+    "@angular/platform-browser": "~22.3.0",
+    "@form-container-protocol/conformance": "link:../../conformance",
+    "@types/node": "^22.20.7",
+    "@vitest/browser-playwright": "~4.1.12",
+    "axe-core": "^4.14.1",
+    "ng-packagr": "~22.3.0",
+    "playwright": "^1.65.1",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.9.1",
+    "typescript": "~6.0.3",
+    "vite": "^7.3.8",
+    "vitest": "~4.1.12"
+  }
+}
