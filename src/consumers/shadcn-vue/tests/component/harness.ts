@@ -14,12 +14,15 @@ export const sleep = (ms: number): Promise<void> => new Promise((resolve) => set
 /** Mounts a screen as its parent would: `update:open` is applied to `props.open`. */
 export function mountScreen<P extends Record<string, unknown>>(component: Component, initial: P) {
   const props = reactive({ ...initial }) as P
+  /** Every `update:open` the screen emitted. */
+  const updateOpen = vi.fn<(open: boolean) => void>()
   const host = document.body.appendChild(document.createElement('div'))
   const app = createApp({
     render: () =>
       h(component, {
         ...props,
         'onUpdate:open': (open: boolean) => {
+          updateOpen(open)
           ;(props as Record<string, unknown>).open = open
         },
       }),
@@ -33,7 +36,7 @@ export function mountScreen<P extends Record<string, unknown>>(component: Compon
     app.unmount()
   }
   mounted.push(unmount)
-  return { props, host, unmount }
+  return { props, host, unmount, updateOpen }
 }
 
 export function stubApi(overrides: Partial<Api> = {}): Api {
@@ -43,6 +46,7 @@ export function stubApi(overrides: Partial<Api> = {}): Api {
     createAccount: vi.fn(async () => {}),
     loadRecord: vi.fn(async () => ({ city: 'London', notes: 'Head office' })),
     saveRecord: vi.fn(async () => {}),
+    createProject: vi.fn(async () => {}),
     ...overrides,
   }
 }

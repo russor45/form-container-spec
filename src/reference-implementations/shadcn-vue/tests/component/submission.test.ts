@@ -202,6 +202,61 @@ describe('§6 result handling', () => {
     expect(t.events.openChange).not.toHaveBeenCalled()
   })
 
+  // reka-ui's Select and Checkbox submit through a hidden native control named after the field,
+  // while the <label for> points at the visible control beside it.
+  it('names a hidden stand-in control by the label of the visible control beside it', async () => {
+    const t = mount({
+      slots: {
+        content: () => [
+          h('div', [
+            h('label', { for: 'plan-trigger' }, 'Plan'),
+            h('button', { id: 'plan-trigger', type: 'button', role: 'combobox' }, 'Choose a plan'),
+            h('select', { name: 'plan', 'aria-hidden': 'true', 'aria-label': 'plan', tabindex: -1 }, [
+              h('option', { value: '' }, ''),
+            ]),
+          ]),
+          h('div', [
+            h('button', { id: 'terms-box', type: 'button', role: 'checkbox', 'aria-checked': 'false' }),
+            h('input', { type: 'checkbox', name: 'terms', 'aria-hidden': 'true', 'aria-label': 'terms', tabindex: -1 }),
+            h('label', { for: 'terms-box' }, 'I accept the terms'),
+          ]),
+        ],
+      },
+    })
+    await opened(t)
+    await submitWith(t, { status: 'error', errors: { fields: { plan: 'Choose a plan.', terms: 'Required.' } } })
+    const alert = query('[data-fc-region="notifications"] [role="alert"]')
+    expect(Array.from(alert.querySelectorAll('li'), (li) => li.textContent?.trim())).toEqual([
+      'Plan: Choose a plan.',
+      'I accept the terms: Required.',
+    ])
+  })
+
+  it('lists field messages in the order of their fields, then messages for unknown names', async () => {
+    const t = mount({
+      slots: {
+        content: () => [
+          h('label', ['First', h('input', { name: 'first' })]),
+          h('label', ['Second', h('input', { name: 'second' })]),
+          h('label', ['Third', h('input', { name: 'third' })]),
+        ],
+      },
+    })
+    await opened(t)
+    await submitWith(t, {
+      status: 'error',
+      errors: { global: ['Try again'], fields: { ghost: 'Missing', third: 'C', first: 'A', second: 'B' } },
+    })
+    const alert = query('[data-fc-region="notifications"] [role="alert"]')
+    expect(Array.from(alert.querySelectorAll('li'), (li) => li.textContent?.trim())).toEqual([
+      'Try again',
+      'First: A',
+      'Second: B',
+      'Third: C',
+      'ghost: Missing',
+    ])
+  })
+
   it('renders the blocked reason', async () => {
     const t = mount()
     await opened(t)

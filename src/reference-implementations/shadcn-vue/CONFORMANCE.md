@@ -24,7 +24,7 @@ Each row names a test file under `tests/` and a test title in it. A title with `
 | Outcomes are interpreted as in Result Handling | `unit/machine.test.ts` — "treats undefined as success", "treats null as success without a warning", "treats %o as the generic error and warns", "normalizes a missing errors object", "#8 sets the result, recaptures after render, then requests close with success", "#9 recaptures without requesting close when closeOnSuccess is false", "#10 stays open and dirty for %o" |
 | Exceptions and rejections become an `error` result | `unit/machine.test.ts` — "turns a synchronous throw into the generic error without the exception text", "turns a rejection into the generic error" |
 | The result is exposed as `submitResult` | `component/submission.test.ts` — "gives submitResult to a notifications slot in place of the default" |
-| Default notifications render every message, identified with its field | `component/submission.test.ts` — "renders every error message as text, identified with its field", "renders the blocked reason" |
+| Default notifications render every message, identified with its field | `component/submission.test.ts` — "renders every error message as text, identified with its field", "names a hidden stand-in control by the label of the visible control beside it", "lists field messages in the order of their fields, then messages for unknown names", "renders the blocked reason" |
 | Nothing resubmits automatically; the retry control submits again | `component/submission.test.ts` — "submits again from the retry button and keeps focus, %s" |
 
 Form-library values (§6, Submit Data) do not apply: no form library is integrated.

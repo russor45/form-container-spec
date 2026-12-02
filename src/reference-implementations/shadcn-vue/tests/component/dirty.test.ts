@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { createApp, h, nextTick, ref } from 'vue'
 import DirtyInactivityTemplate from './fixtures/DirtyInactivityTemplate.vue'
-import { button, control, field, form, mount, opened, sleep, type } from './harness.js'
+import { button, control, field, form, mount, opened, sleep, type, type Harness } from './harness.js'
 
 describe('§8 dirty tracking', () => {
   it('updates isDirty synchronously on input and back on revert', async () => {
@@ -180,5 +180,39 @@ describe('§8 dirty tracking', () => {
     control('name').value = 'x'
     await nextTick()
     expect(t.api.isDirty).toBe(false)
+  })
+
+  // A focused field with an uncommitted edit fires `change` as a restart removes it. With
+  // vee-validate, that event wrote the old value back (consumer VEE-VALIDATE-FINDINGS.md, VV-13).
+  // Here it checks the container's own dirty tracking, with no form library.
+  describe.each([
+    ['a formKey change', (t: Harness) => { t.props.formKey = 'record-2' }],
+    ['restart()', (t: Harness) => t.api.restart()],
+  ])('after %s, with a focused field that has an uncommitted edit', (_, restart) => {
+    it('is clean, reports nothing dirty and shows the initial value', async () => {
+      const changed = vi.fn()
+      const t = mount({
+        props: { formKey: 'record-1', debounceMs: 50 },
+        slots: { content: () => field('Name', 'name', { defaultValue: 'Ada', onChange: changed }) },
+      })
+      await opened(t)
+      const input = control('name')
+      await userEvent.fill(input, 'Grace')
+      expect(document.activeElement).toBe(input)
+      expect(changed).not.toHaveBeenCalled()
+      await vi.waitFor(() => expect(t.events.dirtyChange).toHaveBeenLastCalledWith(true))
+      t.events.dirtyChange.mockClear()
+
+      restart(t)
+      await vi.waitFor(() => expect(t.api.state).toBe('idle'))
+      await sleep(200)
+
+      // The removed field fired its pending `change`, so the case below is the one that matters.
+      expect(changed).toHaveBeenCalledTimes(1)
+      expect(control('name')).not.toBe(input)
+      expect(control('name').value).toBe('Ada')
+      expect(t.api.isDirty).toBe(false)
+      expect(t.events.dirtyChange).not.toHaveBeenCalledWith(true)
+    })
   })
 })

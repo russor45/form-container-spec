@@ -6,7 +6,7 @@ import { axeViolations, mountScreen, openedDialog } from './harness.js'
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 
 describe('app', () => {
-  it.each(['Settings', 'Edit profile', 'Create account'])(
+  it.each(['Settings', 'Edit profile', 'Create account', 'New project'])(
     'opens %s and returns focus to its button on close',
     async (name) => {
       mountScreen(App, {})

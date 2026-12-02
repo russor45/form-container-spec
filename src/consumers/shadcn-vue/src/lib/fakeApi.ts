@@ -6,12 +6,24 @@ export interface RecordData {
   notes: string
 }
 
+/** A new project as the server takes it: typed values, not form strings. */
+export interface NewProject {
+  name: string
+  email: string
+  seats: number
+  plan: 'free' | 'team' | 'enterprise'
+  startDate: string
+  endDate: string
+  terms: true
+}
+
 export interface Api {
   saveSettings(values: FormValues): Promise<void>
   saveProfile(values: FormValues): Promise<void>
   createAccount(values: FormValues): Promise<void>
   loadRecord(id: string): Promise<RecordData>
   saveRecord(id: string, values: FormValues): Promise<void>
+  createProject(values: NewProject): Promise<void>
 }
 
 /** Stands in for a server: every call answers after `latencyMs`. */
@@ -30,6 +42,10 @@ export function createFakeApi({ latencyMs = 800 }: { latencyMs?: number } = {}):
       return { city: 'London', notes: 'Head office' }
     },
     saveRecord: respond,
+    async createProject(values) {
+      await respond()
+      if (values.name === 'Taken') throw new ApiError('That name is taken.', 'name')
+    },
   }
 }
 

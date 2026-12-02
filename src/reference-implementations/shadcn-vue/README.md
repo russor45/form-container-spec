@@ -231,7 +231,110 @@ async function edit(id: string) {
 </template>
 ```
 
-Keep error text outside the `<label>`: the default notifications identify each field by its label text.
+Keep error text outside the `<label>`: the default notifications identify each field by its label text, in the order of the fields in the form. A hidden control that a component renders beside the one the user operates, such as the native `<select>` behind a reka-ui `Select`, takes the label of that visible control.
+
+### Using a form library
+
+No form library is integrated: the container reads its values, and its dirty state, from the `<form>` in the DOM. A library such as vee-validate holds its own copy of the values, so the two have to be kept in step. With vee-validate and zod, through shadcn-vue's `form` components, trimmed from the consumer example's [`NewProjectSheet`](../../consumers/shadcn-vue/src/screens/NewProjectSheet.vue), whose tests check each point below:
+
+```vue
+<FormContainer
+  ref="container" v-model:open="open" position="right" title="New project"
+  prevent-close-when-dirty :form-key="projectId" :on-submit="create"
+>
+  <template #content="{ restart }">
+    <FormField v-slot="{ componentField }" name="name">
+      <FormItem>
+        <FormLabel>Name</FormLabel>
+        <FormControl><Input type="text" v-bind="componentField" /></FormControl>
+        <FormMessage />
+      </FormItem>
+    </FormField>
+    <FormField v-slot="{ componentField }" name="email">
+      <FormItem>
+        <FormLabel>Billing email</FormLabel>
+        <FormControl><Input type="email" v-bind="componentField" /></FormControl>
+        <Button type="button" variant="link" @click="useAccountEmail">Use my account email</Button>
+        <FormMessage />
+      </FormItem>
+    </FormField>
+    <FormField v-slot="{ value, handleChange }" type="checkbox" name="terms">
+      <FormItem>
+        <FormControl>
+          <Checkbox name="terms" value="on" :model-value="value" @update:model-value="handleChange" />
+        </FormControl>
+        <FormLabel>I accept the terms of service</FormLabel>
+        <FormMessage />
+      </FormItem>
+    </FormField>
+    <Button type="button" @click="form.resetForm(); restart()">Start over</Button>
+  </template>
+
+  <!-- FormMessage already shows field errors, so show only the rest here. -->
+  <template #notifications="{ submitResult }">
+    <div v-if="submitResult?.status === 'error' && submitResult.errors.global?.length" role="alert">
+      <p v-for="message in submitResult.errors.global" :key="message">{{ message }}</p>
+    </div>
+    <p v-else-if="submitResult?.status === 'blocked'" role="alert">{{ submitResult.reason }}</p>
+    <p v-else-if="submitResult?.status === 'error'" class="sr-only">Check the highlighted fields.</p>
+  </template>
+</FormContainer>
+```
+
+```ts
+const schema = z.object({
+  name: z.string().trim().min(1, 'Enter a name.').min(3, 'Use at least 3 characters.'),
+  email: z.string().min(1, 'Enter a billing email.').email('Enter a valid email address.'),
+  terms: z.boolean().refine((accepted): accepted is true => accepted, 'Accept the terms to continue.'),
+})
+
+const container = useTemplateRef('container')
+const form = useForm({
+  validationSchema: toTypedSchema(schema),
+  initialValues: { name: '', email: '', terms: false },
+})
+
+watch(open, (isOpen) => {
+  if (isOpen) form.resetForm()
+})
+watch(projectId, () => form.resetForm(), { flush: 'post' })
+
+async function useAccountEmail(): Promise<void> {
+  form.setFieldValue('email', account.email)
+  await nextTick()
+  document.getElementById(container.value!.formId)!.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
+async function create(): Promise<void | SubmitResult> {
+  let invalid: SubmitResult | undefined
+  const result = await form.handleSubmit(
+    async (values) => {
+      const outcome = await settle(api.createProject(values))
+      if (outcome?.status === 'error') {
+        for (const [name, message] of Object.entries(outcome.errors.fields ?? {})) {
+          form.setFieldError(name as keyof typeof values, message)
+        }
+      }
+      return outcome
+    },
+    ({ errors }) => {
+      invalid = { status: 'error', errors: { fields: errors as Record<string, string> } }
+    },
+  )()
+  return invalid ?? result
+}
+```
+
+`settle` and `api` are application code: `api.createProject` is the server call, and `settle` turns it into a `SubmitResult` that always settles, with a timeout and the server's messages. The consumer example's [`submit.ts`](../../consumers/shadcn-vue/src/lib/submit.ts) is one way to write it.
+
+- **No second `<form>`.** Use `useForm()`, not vee-validate's `<Form>` component (re-exported by shadcn-vue's `form`), which renders a `<form>` of its own.
+- **Submit the library's values.** `onSubmit` receives the DOM's strings as `data`; ignore it and submit through `handleSubmit`, which gives the parsed, typed values. Its invalid callback's return value is discarded, so keep the error result in a variable, as above. Its `errors` is typed `Partial`, but holds only the fields that failed, so it can be cast to `fields`. `setFieldError` takes a field path, not any string, hence the cast on a server field name.
+- **A `name` on every control.** Dirty tracking only sees named controls. `componentField` brings the `name` for `Input` and `Select`, but shadcn-vue's documented Checkbox field has none, so without one, ticking it is not an unsaved change.
+- **An initial value for every field the user can change back.** vee-validate compares with `initialValues`, the container with the values it found on opening. A field that starts `undefined` stays dirty in vee-validate after the user changes it back. Use the container's `isDirty` for anything about closing. Two consequences for the schema: zod's `required_error` fires only for `undefined`, so an empty string needs `.min(1, …)`; and a checkbox that must be ticked is `z.boolean().refine(…)`, since `z.literal(true)` does not accept `false` as an initial value. A `Select` can be left without one, as the user cannot go back to no choice.
+- **Field errors once.** The default notifications repeat every field error, and keep showing an error after vee-validate has cleared it: `submitResult` describes the last submission. Show only global messages there, as above, and a screen-reader summary when there are only field errors. A server field error goes to `setFieldError`, so it shows under its field like the others.
+- **Script changes.** `setFieldValue` and `setValues` write the inputs without an event, so the container does not see the change. Dispatch an `input` event on the form after the next tick. Do not call `resetDirtyBaseline()`: that makes the change the new baseline.
+- **Openings and restarts.** The container discards the values that the DOM holds, not vee-validate's. Call `resetForm()` when `open` becomes `true`, and before `restart()`. If you change `formKey`, reset in a watcher on it with `flush: 'post'`: a field that still has focus fires its pending `change` as it is removed, which would write the old value back after an earlier reset.
+- **Browser validation runs first.** Constraints such as `type="email"` or `required` block the submission before `onSubmit`, so zod does not run for them. The container has no way to turn this off.
 
 ## Things to know
 
