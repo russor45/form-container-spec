@@ -150,6 +150,27 @@ export function restart(ctx: Context): void {
     })
   }
 
+  // A focused field with an uncommitted edit can fire `change` as the restart removes it.
+  for (const [trigger, run] of triggers) {
+    req('FCS-8-restart-values', 'MUST', `events the restart causes are not value changes, ${trigger}`, async () => {
+      const h = await open({ debounceMs: 50 })
+      const input = h.control('name')
+      input.focus()
+      input.setSelectionRange(input.value.length, input.value.length)
+      await ctx.userEvent.keyboard('x')
+      expect(input.value).toBe('Adax')
+      expect(document.activeElement, 'the field keeps focus').toBe(input)
+      await vi.waitFor(() => expect(h.dirtyChange).toHaveBeenCalledWith(true), wait)
+      const before = h.dirtyChange.mock.calls.length
+      await run(h)
+      await restarted(h)
+      await sleep(200)
+      expect(h.state().isDirty).toBe(false)
+      expect(h.control('name').value, 'the field shows its initial value').toBe('Ada')
+      expect(h.dirtyChange.mock.calls.slice(before), 'only false after the restart').toEqual([[false]])
+    })
+  }
+
   for (const [trigger, run] of triggers) {
     req('FCS-8-restart-dirty-notify', 'MUST', `onDirtyChange(false) at once, ${trigger}`, async () => {
       const h = await open({ debounceMs: 600 })

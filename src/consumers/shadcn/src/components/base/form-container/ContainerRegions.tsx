@@ -9,9 +9,10 @@ import type { FormContainerProps } from './types'
 interface ContainerRegionsProps extends Pick<FormContainerProps, 'header' | 'footer' | 'notifications'> {
   content: FormContainerProps['children']
   contentClassName?: string
+  nativeValidation: boolean
 }
 
-export function ContainerRegions({ content, contentClassName, header, footer, notifications }: ContainerRegionsProps) {
+export function ContainerRegions({ content, contentClassName, nativeValidation, header, footer, notifications }: ContainerRegionsProps) {
   const slot = useFormContainerContext()
   const { openingId, footerPlacement, wiring } = useInternals()
   const footerOutside = footerPlacement === 'outsideForm'
@@ -31,12 +32,13 @@ export function ContainerRegions({ content, contentClassName, header, footer, no
         key={openingId}
         openingId={openingId}
         contentClassName={contentClassName}
+        nativeValidation={nativeValidation}
         content={typeof content === 'function' ? content(slot) : content}
         notifications={notifications ? notifications(slot) : <DefaultNotifications />}
         footer={footerOutside ? undefined : footerContent}
       />
       {footerOutside && (
-        <div ref={setFooter} data-fc-region="footer" className="flex justify-end gap-2">
+        <div ref={setFooter} data-fc-region="footer" className="flex flex-wrap justify-end gap-2">
           {footerContent}
         </div>
       )}

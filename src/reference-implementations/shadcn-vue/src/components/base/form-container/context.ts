@@ -13,6 +13,8 @@ export interface FormContainerInternals {
   readonly titleLevel: number
   readonly positioned: boolean
   readonly footerPlacement: FooterPlacement
+  /** `false` sets `novalidate` on the form. */
+  readonly nativeValidation: boolean
   /** The user may not edit values right now. */
   readonly locked: boolean
   readonly openingId: number

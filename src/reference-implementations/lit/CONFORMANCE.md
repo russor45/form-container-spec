@@ -13,22 +13,22 @@ mobile device was done.
 
 ## 2. Automated requirements
 
-Run in `src/reference-implementations/lit/`. Results of 2026-12-01, for v0.9.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
+Run in `src/reference-implementations/lit/`. Results of 2026-12-02, for v0.9.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 394 | 0 | 40 |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 35 | 0 | 397 |
+| MUST (blocking) | `pnpm test:conformance` | 396 | 0 | 40 |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 35 | 0 | 401 |
 
 Skips:
 
 - MUST run: 36 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
   top, bottom). The adapter reports every edge position as an overlay.
-- SHOULD run: the 394 MUST-level tests, the same 4 non-blocking tests, and one
+- SHOULD run: the 396 MUST-level tests, the same 4 non-blocking tests, and one
   `FCS-8.1-restart-focus-default` test (held during a submission, inline): this inline container does
   not hold focus while submitting, so a restart then removes no focus from it.
 
-Own tests: `pnpm test` (156 passed) and `pnpm typecheck` (strict, no errors).
+Own tests: `pnpm test` (164 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 

@@ -2,6 +2,7 @@
   <!-- Listeners run in both phases so a handler that stops propagation cannot hide a change. -->
   <form
     :id="context.formId" ref="form" :class="formClasses"
+    :novalidate="!internals.nativeValidation || undefined"
     :aria-busy="busy" :aria-labelledby="labelledBy" :aria-describedby="describedBy"
     @submit="internals.handleSubmit" @input="internals.handleValueChange"
     @input.capture="internals.handleValueChange" @change="internals.handleValueChange"
@@ -18,7 +19,7 @@
     </div>
     <div
       v-if="footerInside" :ref="setFooter" data-fc-region="footer"
-      class="flex justify-end gap-2"
+      class="flex flex-wrap justify-end gap-2"
     >
       <slot name="footer" />
     </div>

@@ -87,6 +87,7 @@ Additional, framework-specific props:
 | `titleLevel` | `1`–`6` | `2` | Heading level of the title. |
 | `mobileBreakpoint` | `number` | `768` | Narrower viewports are mobile. |
 | `closeOnInteractOutside` | `boolean` | `true` | Whether a backdrop click requests closure. |
+| `nativeValidation` | `boolean` | `true` | `false` sets `noValidate` on the form, so the browser's constraint validation does not block `onSubmit`. For forms that validate in script, such as with a form library (spec §8, Native Submission). |
 | `labels` | `Partial<FormContainerLabels>` | English | `title`, `submit`, `cancel`, `close`, `retry`, `genericError`. |
 | `className` | `string` | — | Classes for the container element. |
 | `contentClassName` | `string` | — | Classes for the content region. |

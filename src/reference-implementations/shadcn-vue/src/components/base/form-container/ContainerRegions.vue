@@ -16,7 +16,7 @@
   </FormContainerForm>
   <div
     v-if="footerOutside" :ref="setFooter" data-fc-region="footer"
-    class="flex justify-end gap-2"
+    class="flex flex-wrap justify-end gap-2"
   >
     <slot name="footer" />
   </div>

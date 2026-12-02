@@ -6,7 +6,7 @@ All notable changes to the Form Container Specification will be documented in th
 
 ## [Unreleased] — v0.9.0 draft
 
-Resolves the findings of two clean-room implementations built from the specification alone. The entry numbers refer to their ambiguity logs: A-nn for [Lit](../src/reference-implementations/lit/AMBIGUITY-LOG.md), NG-nn for [Angular](../src/reference-implementations/angular/AMBIGUITY-LOG.md).
+Resolves the findings of two clean-room implementations built from the specification alone, and of a vee-validate + zod trial in the shadcn-vue consumer. The entry numbers refer to their logs: A-nn for [Lit](../src/reference-implementations/lit/AMBIGUITY-LOG.md), NG-nn for [Angular](../src/reference-implementations/angular/AMBIGUITY-LOG.md), VV-nn for [shadcn-vue](../src/consumers/shadcn-vue/VEE-VALIDATE-FINDINGS.md).
 
 ### Added
 - Appendix K, implementing FCS as a custom element (informative) (A-03, A-04, A-05, A-13, A-18, A-25, A-29, A-32, A-41, A-45, A-46).
@@ -20,7 +20,7 @@ Resolves the findings of two clean-room implementations built from the specifica
 - The skip rule for a deferred capture covers every deferred capture, including `resetDirtyBaseline()`. The capture on entering `idle` is never skipped. The conditions of #8 and #9 are evaluated at settlement (NG-07, NG-08, NG-12).
 - Content has rendered once writes that the framework itself defers have been applied (NG-19).
 - An `error` result with no message renders a generic failure message (NG-15). A group of controls with one name is identified by its group label (NG-14).
-- Events that a position change itself causes are not value changes (NG-10). A restart does not cancel a focus move that the opening still owes (NG-11).
+- Events that a position change itself causes are not value changes (NG-10). The same holds for events that a restart itself causes, such as a `change` event from a focused field as it is removed (VV-13). A restart does not cancel a focus move that the opening still owes (NG-11).
 - An `inline` container MAY hold focus during a submission; focus is restored only if it has not moved outside the container (NG-09, NG-13).
 - The `retry?: () => void` member of an `error` result is replaced by `retryable?: boolean`. The retry affordance, and a new `retry()` action, submit the form again as any other submission: current values, the same submitter, locked and tracked.
 - An unrecognised `onSubmit` result is treated like a thrown error. `null` is success. An `error` result without `errors` has `errors: {}` (A-06).
@@ -50,6 +50,8 @@ Resolves the findings of two clean-room implementations built from the specifica
 - State exposure should let the consumer react to changes (A-26).
 - Appendix H: errors use a nested `role="alert"` element (A-35).
 - "Within the `<form>`" follows the event's composed path (A-40).
+- `submitResult` describes the most recent submission; later value changes do not update it (VV-05).
+- Constraint validation runs before the `submit` event, so `onSubmit` is not called for a form the browser finds invalid. Implementations MAY offer a way to turn it off, such as `novalidate` on their form (VV-06, A-38).
 
 ---
 

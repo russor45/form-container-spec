@@ -6,8 +6,7 @@ import NewProjectSheet from '@/screens/NewProjectSheet.vue'
 import { axeViolations, mountScreen, openedDialog, sleep, stubApi } from './harness.js'
 
 // The screen applies the reference README's "Using a form library" pattern. Tests named after a
-// VEE-VALIDATE-FINDINGS.md entry check the gap that entry describes. The one still marked
-// `it.fails` is VV-06, which the pattern cannot close.
+// VEE-VALIDATE-FINDINGS.md entry check the gap that entry describes; every one now passes.
 
 interface Screen {
   isDirty: boolean
@@ -245,9 +244,10 @@ describe('new project sheet (vee-validate + zod)', () => {
     expect(notifications().textContent).not.toContain('Name: Enter a name.')
   })
 
-  // The browser blocks the submission first, so `onSubmit`, and zod, never run. The summary below
-  // appears only once `onSubmit` has returned the zod errors.
-  it.fails('lets zod report an invalid email (VV-06)', async () => {
+  // With browser validation on, the browser blocked the submission first, so `onSubmit`, and zod,
+  // never ran. The screen turns it off; the summary below appears only once `onSubmit` has
+  // returned the zod errors.
+  it('lets zod report an invalid email (VV-06)', async () => {
     await open()
     await fill({ email: 'not-an-email' })
 
@@ -257,6 +257,7 @@ describe('new project sheet (vee-validate + zod)', () => {
       () => expect(notifications().textContent).toContain('Check the highlighted fields.'),
       { timeout: 500 },
     )
+    expect(fieldMessages()).toContain('Enter a valid email address.')
   })
 
   it('agrees with vee-validate after a field is changed back (VV-07)', async () => {

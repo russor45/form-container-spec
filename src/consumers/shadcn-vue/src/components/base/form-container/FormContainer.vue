@@ -45,6 +45,7 @@ const props = withDefaults(defineProps<FormContainerProps>(), {
   titleLevel: 2,
   mobileBreakpoint: 768,
   closeOnInteractOutside: true,
+  nativeValidation: true,
   labels: undefined,
   class: undefined,
   contentClass: undefined,

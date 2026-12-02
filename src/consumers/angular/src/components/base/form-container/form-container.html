@@ -30,6 +30,7 @@
       class="fcs-form"
       [id]="formId"
       [attr.aria-labelledby]="effectivePosition() === 'inline' ? titleId : null"
+      [attr.novalidate]="nativeValidation() === false ? '' : null"
       (submit)="onSubmit($event)"
     >
       <div #content class="fcs-content" fcsScrollRegion>

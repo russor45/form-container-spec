@@ -130,7 +130,7 @@ export const requirements: readonly Requirement[] = [
     ['inactivity-duration-change', 'MUST', 'A changed dirtyInactivityMs applies from the next start'],
     ['inactivity-no-effect', 'MUST', 'The call changes no state and is not a close request'],
     ['restart-trigger', 'MUST', 'A changed formKey, or restart(), restarts an open container'],
-    ['restart-values', 'MUST', 'A restart discards user edits, the baseline and the result'],
+    ['restart-values', 'MUST', 'A restart discards user edits, the baseline and the result; events it causes are not value changes'],
     ['restart-dirty-notify', 'MUST', 'A restart cancels a pending onDirtyChange and sends false at once if true was last sent'],
     ['restart-submission', 'MUST', 'A restart discards the current submission'],
     ['restart-confirming', 'MUST', 'A restart ignores a pending onCloseStart answer'],

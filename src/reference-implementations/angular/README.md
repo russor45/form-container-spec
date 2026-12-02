@@ -66,6 +66,7 @@ The fields go in `<ng-template fcsContent>`. Plain child elements are not render
 | `footerPlacement` | `insideForm` | or `outsideForm` |
 | `closeOnSuccess` | `true` | |
 | `preventCloseWhenDirty` | `false` | Provide a "Discard changes" button that sets `open` to `false`. |
+| `nativeValidation` | `true` | `false` sets `novalidate` on the form, so the browser's constraint validation does not block `submitHandler`. For forms that validate in script (§8, Native Submission). |
 | `dirtyInactivityMs` | off | Needs `dirtyInactivityHandler` too |
 | `debounceMs` | `300` | Delay of `dirtyChange` |
 | `lazy` | `false` | Accepted; content is only ever rendered from an opening to its close |

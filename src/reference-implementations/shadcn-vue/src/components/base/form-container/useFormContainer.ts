@@ -35,6 +35,7 @@ export type ResolvedProps = FormContainerProps &
     Pick<
       FormContainerProps,
       | 'footerPlacement'
+      | 'nativeValidation'
       | 'closeOnSuccess'
       | 'preventCloseWhenDirty'
       | 'debounceMs'
@@ -409,6 +410,9 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     },
     get footerPlacement() {
       return props.footerPlacement
+    },
+    get nativeValidation() {
+      return props.nativeValidation
     },
     get locked() {
       return locked.value

@@ -61,6 +61,7 @@ html`<fcs-form-container
 | `mobilePosition` | `mobile-position` | left, right, top → bottom; others unchanged |
 | `footerPlacement` | `footer-placement` | `insideForm` |
 | `closeOnSuccess` | `close-on-success` (`"false"` turns it off) | `true` |
+| `nativeValidation` | `native-validation` (`"false"` turns it off) | `true` |
 | `preventCloseWhenDirty` | `prevent-close-when-dirty` | `false` |
 | `lazy` | `lazy` | `false` |
 | `debounceMs` | `debounce-ms` | `300` |
@@ -73,6 +74,9 @@ html`<fcs-form-container
 
 - **`onSubmit(data, { submitter })`:** `submitter` is the button that submitted the form, or `null` for
   `requestSubmit()`. With several submit buttons, read it before the first `await`.
+- **`nativeValidation`:** the browser checks constraint attributes such as `required` and `type="email"`
+  before it submits, so `onSubmit` is not called for a form it finds invalid. `false` sets `novalidate` on the
+  form, for forms that validate in script (spec §8, Native Submission).
 - **State:** `isDirty`, `isSubmitting`, `submitResult` (read-only).
 - **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`, `restart()`.
 - **Showing another record:** change `formKey` (or call `restart()`) to discard the edits, the result and

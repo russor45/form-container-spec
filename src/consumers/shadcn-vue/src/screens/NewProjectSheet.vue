@@ -1,13 +1,15 @@
 <template>
   <FormContainer
     ref="container" position="right" mobile-position="bottom"
-    title="New project" prevent-close-when-dirty :open="open"
-    :form-key="formKey" :on-submit="create" @update:open="emit('update:open', $event)"
+    title="New project" prevent-close-when-dirty :native-validation="false"
+    :open="open" :form-key="formKey" :on-submit="create"
+    @update:open="emit('update:open', $event)"
   >
     <!--
       The reference README's "Using a form library" pattern, applied in full (VEE-VALIDATE-FINDINGS.md).
       vee-validate owns the values; the container's <form> is the only form (no <form> here).
       Every control has a `name`: `componentField` brings it for Input and Select, the Checkbox needs its own.
+      zod validates, so the browser's constraint validation is off (VV-06).
     -->
     <template #content="{ restart }">
       <div class="grid gap-4">
@@ -129,7 +131,7 @@
       <p v-else-if="submitResult?.status === 'error'" class="sr-only">Check the highlighted fields.</p>
     </template>
 
-    <!-- Three buttons at most: the footer is one row that does not wrap (VV-12). -->
+    <!-- The footer wraps (VV-12); "Start over" stays in the content, beside the other value actions. -->
     <template #footer="{ isSubmitting, requestClose }">
       <!-- Guarded close requests are rejected while there are changes, so offer a way out (§8). -->
       <Button

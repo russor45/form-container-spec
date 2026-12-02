@@ -232,6 +232,28 @@ describe('§6 result handling', () => {
     ])
   })
 
+  it('takes a stand-in only from form controls and interactive roles', async () => {
+    const t = mount({
+      slots: {
+        content: () => [
+          h('div', [
+            h('label', { for: 'plan-trigger' }, 'Plan'),
+            h('button', { id: 'plan-trigger', type: 'button', role: 'combobox' }, 'Choose a plan'),
+            // Nearer to the hidden control, but not something a user operates.
+            h('span', { role: 'img', 'aria-label': 'Decoration' }),
+            h('select', { name: 'plan', 'aria-hidden': 'true', 'aria-label': 'plan', tabindex: -1 }, [
+              h('option', { value: '' }, ''),
+            ]),
+          ]),
+        ],
+      },
+    })
+    await opened(t)
+    await submitWith(t, { status: 'error', errors: { fields: { plan: 'Choose a plan.' } } })
+    const alert = query('[data-fc-region="notifications"] [role="alert"]')
+    expect(Array.from(alert.querySelectorAll('li'), (li) => li.textContent?.trim())).toEqual(['Plan: Choose a plan.'])
+  })
+
   it('lists field messages in the order of their fields, then messages for unknown names', async () => {
     const t = mount({
       slots: {
@@ -327,5 +349,30 @@ describe('§6 result handling', () => {
     await opened(t)
     await submitWith(t, { status: 'blocked', reason: 'Nope' })
     expect(notifications().textContent?.trim()).toBe('Custom: Nope')
+  })
+})
+
+// Spec §8, Native Submission: constraint validation runs before `submit` unless it is turned off.
+describe('nativeValidation', () => {
+  const required = () => [h('label', ['Email', h('input', { name: 'email', type: 'email', required: true })])]
+
+  it('lets the browser block an invalid form by default', async () => {
+    const t = mount({ props: { closeOnSuccess: false }, slots: { content: required } })
+    await opened(t)
+    expect(form().hasAttribute('novalidate')).toBe(false)
+    type('email', 'not an address')
+    form().requestSubmit()
+    await sleep(50)
+    expect(t.events.submit).not.toHaveBeenCalled()
+  })
+
+  it('sets novalidate when false, so onSubmit gets the invalid values', async () => {
+    const t = mount({ props: { closeOnSuccess: false, nativeValidation: false }, slots: { content: required } })
+    await opened(t)
+    expect(form().noValidate).toBe(true)
+    type('email', 'not an address')
+    form().requestSubmit()
+    await vi.waitFor(() => expect(t.events.submit).toHaveBeenCalledOnce())
+    expect(t.events.submit.mock.calls[0]![0]).toEqual({ email: 'not an address' })
   })
 })

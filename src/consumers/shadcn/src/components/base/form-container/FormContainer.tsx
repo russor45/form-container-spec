@@ -34,6 +34,7 @@ export function FormContainer(props: FormContainerProps) {
     titleLevel = 2,
     mobileBreakpoint = 768,
     closeOnInteractOutside = true,
+    nativeValidation = true,
     labels,
     className,
     contentClassName,
@@ -75,6 +76,7 @@ export function FormContainer(props: FormContainerProps) {
   const regions = (
     <ContainerRegions
       contentClassName={contentClassName}
+      nativeValidation={nativeValidation}
       content={children}
       header={header}
       footer={footer}

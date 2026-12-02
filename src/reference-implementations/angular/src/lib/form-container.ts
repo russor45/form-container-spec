@@ -76,6 +76,11 @@ export class FcsFormContainer implements OnChanges, AfterViewInit {
   readonly footerPlacement = input<T.FooterPlacement>()
   readonly closeOnSuccess = input(undefined, { transform: optionalBoolean })
   readonly preventCloseWhenDirty = input(undefined, { transform: optionalBoolean })
+  /**
+   * Whether the browser checks constraint attributes before submitting. `false` sets `novalidate`
+   * on the form, for consumers that validate in script (§8, Native Submission). Defaults to `true`.
+   */
+  readonly nativeValidation = input(undefined, { transform: optionalBoolean })
   readonly dirtyInactivityMs = input<number>()
   /** Accepted for the contract. Content is never rendered before the first opening, whatever this says. */
   readonly lazy = input(undefined, { transform: optionalBoolean })

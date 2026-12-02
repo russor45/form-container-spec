@@ -1,6 +1,11 @@
 import type { SubmitResult } from './types.js'
 
-const CONTROLS = 'input, select, textarea, button, [role]'
+/** Elements that can stand in for a hidden control: form controls and interactive ARIA roles. */
+const CONTROLS = [
+  'input', 'select', 'textarea', 'button',
+  ...['button', 'combobox', 'checkbox', 'switch', 'radio', 'listbox', 'slider', 'spinbutton', 'textbox']
+    .map((role) => `[role="${role}"]`),
+].join(', ')
 
 function textWithoutControls(element: Element): string {
   const copy = element.cloneNode(true) as Element

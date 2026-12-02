@@ -63,6 +63,10 @@ export class FcsFormContainer extends LitElement {
       attribute: 'close-on-success',
       converter: { fromAttribute: (value: string | null) => value !== 'false' },
     },
+    nativeValidation: {
+      attribute: 'native-validation',
+      converter: { fromAttribute: (value: string | null) => value !== 'false' },
+    },
     preventCloseWhenDirty: { type: Boolean, attribute: 'prevent-close-when-dirty' },
     lazy: { type: Boolean },
     debounceMs: { type: Number, attribute: 'debounce-ms' },
@@ -85,6 +89,12 @@ export class FcsFormContainer extends LitElement {
   declare formKey?: string | number
   declare footerPlacement?: FooterPlacement
   declare closeOnSuccess?: boolean
+  /**
+   * Whether the browser checks constraint attributes before submitting. `false` (or
+   * `native-validation="false"`) sets `novalidate` on the form, for consumers that validate in
+   * script (spec §8, Native Submission). Defaults to `true`.
+   */
+  declare nativeValidation?: boolean
   declare preventCloseWhenDirty?: boolean
   declare lazy?: boolean
   declare debounceMs?: number
@@ -599,7 +609,12 @@ export class FcsFormContainer extends LitElement {
     return html`<div data-fcs-region="header">
         ${slots.header ? slot(slots.header) : this.#defaultHeading()}
       </div>
-      <form id=${this.formId} aria-labelledby=${inline ? this.titleId : nothing} @submit=${this.#onSubmitEvent}>
+      <form
+        id=${this.formId}
+        aria-labelledby=${inline ? this.titleId : nothing}
+        ?novalidate=${this.nativeValidation === false}
+        @submit=${this.#onSubmitEvent}
+      >
         <div data-fcs-region="content">${slots.content ? slot(slots.content) : nothing}</div>
         <div data-fcs-region="notifications" role="status">
           ${slots.notifications

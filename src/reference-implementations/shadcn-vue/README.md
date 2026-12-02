@@ -82,6 +82,7 @@ Additional, framework-specific props:
 | `titleLevel` | `1`–`6` | `2` | Heading level of the title. |
 | `mobileBreakpoint` | `number` | `768` | Narrower viewports are mobile. |
 | `closeOnInteractOutside` | `boolean` | `true` | Whether a backdrop click requests closure. |
+| `nativeValidation` | `boolean` | `true` | `false` sets `novalidate` on the form, so the browser's constraint validation does not block `onSubmit`. For forms that validate in script (spec §8, Native Submission). |
 | `labels` | `Partial<FormContainerLabels>` | English | `title`, `submit`, `cancel`, `close`, `retry`, `genericError`. |
 | `class` | class value | — | Classes for the container element. |
 | `contentClass` | class value | — | Classes for the content region. |
@@ -240,7 +241,7 @@ No form library is integrated: the container reads its values, and its dirty sta
 ```vue
 <FormContainer
   ref="container" v-model:open="open" position="right" title="New project"
-  prevent-close-when-dirty :form-key="projectId" :on-submit="create"
+  prevent-close-when-dirty :native-validation="false" :form-key="projectId" :on-submit="create"
 >
   <template #content="{ restart }">
     <FormField v-slot="{ componentField }" name="name">
@@ -331,10 +332,10 @@ async function create(): Promise<void | SubmitResult> {
 - **Submit the library's values.** `onSubmit` receives the DOM's strings as `data`; ignore it and submit through `handleSubmit`, which gives the parsed, typed values. Its invalid callback's return value is discarded, so keep the error result in a variable, as above. Its `errors` is typed `Partial`, but holds only the fields that failed, so it can be cast to `fields`. `setFieldError` takes a field path, not any string, hence the cast on a server field name.
 - **A `name` on every control.** Dirty tracking only sees named controls. `componentField` brings the `name` for `Input` and `Select`, but shadcn-vue's documented Checkbox field has none, so without one, ticking it is not an unsaved change.
 - **An initial value for every field the user can change back.** vee-validate compares with `initialValues`, the container with the values it found on opening. A field that starts `undefined` stays dirty in vee-validate after the user changes it back. Use the container's `isDirty` for anything about closing. Two consequences for the schema: zod's `required_error` fires only for `undefined`, so an empty string needs `.min(1, …)`; and a checkbox that must be ticked is `z.boolean().refine(…)`, since `z.literal(true)` does not accept `false` as an initial value. A `Select` can be left without one, as the user cannot go back to no choice.
-- **Field errors once.** The default notifications repeat every field error, and keep showing an error after vee-validate has cleared it: `submitResult` describes the last submission. Show only global messages there, as above, and a screen-reader summary when there are only field errors. A server field error goes to `setFieldError`, so it shows under its field like the others.
+- **Field errors once.** The default notifications repeat every field error, and keep showing an error after vee-validate has cleared it: `submitResult` describes the last submission, and later edits do not update it (spec §6, Result Handling). Show only global messages there, as above, and a screen-reader summary when there are only field errors. A server field error goes to `setFieldError`, so it shows under its field like the others.
 - **Script changes.** `setFieldValue` and `setValues` write the inputs without an event, so the container does not see the change. Dispatch an `input` event on the form after the next tick. Do not call `resetDirtyBaseline()`: that makes the change the new baseline.
 - **Openings and restarts.** The container discards the values that the DOM holds, not vee-validate's. Call `resetForm()` when `open` becomes `true`, and before `restart()`. If you change `formKey`, reset in a watcher on it with `flush: 'post'`: a field that still has focus fires its pending `change` as it is removed, which would write the old value back after an earlier reset.
-- **Browser validation runs first.** Constraints such as `type="email"` or `required` block the submission before `onSubmit`, so zod does not run for them. The container has no way to turn this off.
+- **Browser validation runs first.** Constraints such as `type="email"` or `required` block the submission before `onSubmit`, so zod does not run for them (spec §8, Native Submission). `:native-validation="false"` sets `novalidate` on the form, as above, so zod reports every error in one style. The input types still give mobile keyboards and autofill their hints.
 
 ## Things to know
 

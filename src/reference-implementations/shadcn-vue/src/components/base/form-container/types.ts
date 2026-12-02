@@ -96,6 +96,12 @@ export interface FormContainerProps {
   mobileBreakpoint?: number
   /** Whether pointer interaction outside a positioned container requests closure. */
   closeOnInteractOutside?: boolean
+  /**
+   * Whether the browser checks constraint attributes before submitting. `false` sets `novalidate`
+   * on the form, for consumers that validate in script, such as with a form library (spec §8,
+   * Native Submission).
+   */
+  nativeValidation?: boolean
   labels?: Partial<FormContainerLabels>
   /** Classes for the container element. */
   class?: HTMLAttributes['class']

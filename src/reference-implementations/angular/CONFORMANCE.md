@@ -7,10 +7,10 @@ tested.**
 
 | Run | Command | Passed | Failed | Skipped (of the level run) |
 | --- | --- | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 394 | 0 | 4 |
+| MUST (blocking) | `pnpm test:conformance` | 396 | 0 | 4 |
 | SHOULD (advisory) | `pnpm test:conformance:advisory` | 36 | 0 | 0 |
 
-Vitest also lists the tests of the level that was not selected as skipped, so the runs report 38 and 396 skipped.
+Vitest also lists the tests of the level that was not selected as skipped, so the runs report 40 and 400 skipped.
 The MUST run gave the same result three times in a row.
 
 ### Skipped tests

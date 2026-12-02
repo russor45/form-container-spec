@@ -299,6 +299,10 @@ In every case, implementations MUST expose the interpreted result as `submitResu
 - Activating the retry affordance MUST have the effect of the `retry()` action (§7, Actions).
 - The meaning of `allowOverride` is application-defined. Implementations MAY ignore it.
 
+`submitResult` describes the most recent submission, not the current values. Value changes made after that submission settles do not update it. It changes only as the transitions of §8 say: when the next submission starts or settles (#2, #8–#10), on opening (#1, #13), and on a restart (#14).
+
+> **Note:** A consumer that validates as the user types can clear a field's message while `submitResult` still holds it. Such a consumer can supply a `notifications` slot that shows field messages only next to their fields, so that the notifications region does not contradict them.
+
 ### Example Usage
 
 ```typescript
@@ -467,6 +471,8 @@ Dirty inactivity notifies the consumer when the form has unsaved changes and no 
 
 † The container stays in `idle` until the consumer sets `open` to `false` (#11). If the consumer leaves `open` as `true`, the container remains open and usable.
 
+Implementations MUST NOT treat events that a restart itself causes, such as a `change` event from a focused field as it is removed, as value changes (Dirty Tracking).
+
 `formKey` values are compared with `Object.is`. A change of `formKey` that coincides with #1 or #13, or that happens in `closing` or `closed`, is not a restart. Like setting `open` to `false`, #14 bypasses the close guards, so consumers SHOULD check `isDirty`, or ask the user, before they change `formKey` while there are unsaved changes.
 
 `onCloseComplete` is always called asynchronously after #11, even when there is no exit transition. Whether a modal container remains modal during `closing` is implementation-defined.
@@ -474,6 +480,8 @@ Dirty inactivity notifies the consumer when the form has unsaved changes and no 
 ### Native Submission
 
 Implementations MUST cancel the browser's native submission (for example with `event.preventDefault()`) for every `submit` event dispatched on the container's `<form>`, in every state, whether the event triggers #2 or is ignored. Otherwise the browser submits the form itself, which navigates away from or reloads the page.
+
+Unless the form has a `novalidate` attribute or the submitter has `formnovalidate`, the browser runs constraint validation before it dispatches the `submit` event. If a control is invalid, the browser reports it and dispatches no `submit` event, so #2 does not apply and `onSubmit` is not called. Implementations MAY offer a way to turn constraint validation off, for example by setting `novalidate` on the container's `<form>`, for consumers that validate in script.
 
 ### Ignored Events
 

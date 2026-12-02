@@ -83,7 +83,7 @@ dialog[data-fcs-container] [data-fcs-region='notifications'] {
   overflow: auto;
 }
 [data-fcs-region='footer'] { flex: none; padding: 0.5rem 1rem 1rem; }
-[data-fcs-default-footer] { display: flex; justify-content: flex-end; gap: 0.5rem; }
+[data-fcs-default-footer] { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
 `
 
 let sheet: CSSStyleSheet | undefined

@@ -6,6 +6,8 @@ import { useScrollableTabStop } from './useScrollableTabStop'
 interface FormContainerFormProps {
   openingId: number
   contentClassName?: string
+  /** `false` sets `noValidate` on the form. */
+  nativeValidation: boolean
   content: ReactNode
   notifications: ReactNode
   /** Absent when the footer is outside the form. */
@@ -15,7 +17,7 @@ interface FormContainerFormProps {
 // `click` is here for controls such as Radix Checkbox, whose hidden input reports nothing else.
 const VALUE_EVENTS = ['input', 'change', 'click'] as const
 
-export function FormContainerForm({ openingId, contentClassName, content, notifications, footer }: FormContainerFormProps) {
+export function FormContainerForm({ openingId, contentClassName, nativeValidation, content, notifications, footer }: FormContainerFormProps) {
   const { formId, titleId, descriptionId } = useFormContainerContext()
   const { locked, positioned, hasDescription, footerPlacement, wiring } = useInternals()
   const formRef = useRef<HTMLFormElement>(null)
@@ -55,6 +57,7 @@ export function FormContainerForm({ openingId, contentClassName, content, notifi
       id={formId}
       ref={formRef}
       className="flex min-h-0 flex-1 flex-col gap-4"
+      noValidate={!nativeValidation}
       aria-busy={locked || undefined}
       // Only the inline form is named: a named form inside a dialog would become a landmark.
       aria-labelledby={positioned ? undefined : titleId}
@@ -73,7 +76,7 @@ export function FormContainerForm({ openingId, contentClassName, content, notifi
         {notifications}
       </div>
       {footerInside && (
-        <div ref={footerRef} data-fc-region="footer" className="flex justify-end gap-2">
+        <div ref={footerRef} data-fc-region="footer" className="flex flex-wrap justify-end gap-2">
           {footer}
         </div>
       )}
