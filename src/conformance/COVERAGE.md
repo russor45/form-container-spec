@@ -45,7 +45,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-6-exceptions` | 6 | MUST | auto | A throw or rejection becomes an error result with a global message | A throw or rejection becomes an error result with a global message |
 | `FCS-6-no-raw-exception` | 6 | SHOULD | auto | The generic message does not expose raw exception text | The generic message does not expose raw exception text |
 | `FCS-6-expose-result` | 6 | MUST | auto | The interpreted result is exposed as submitResult | The interpreted result is exposed as submitResult |
-| `FCS-6-default-global-messages` | 6 | MUST | auto | Default notifications show every global message | Default notifications show every global message |
+| `FCS-6-default-global-messages` | 6 | MUST | auto | Default notifications show every global message | Default notifications show every global message<br>Default notifications show every global message (an error without messages) |
 | `FCS-6-default-field-messages` | 6 | MUST | auto | Default notifications show every field message identified with its field | Default notifications show every field message identified with its field (by label, or by name without one) |
 | `FCS-6-default-blocked-reason` | 6 | MUST | auto | Default notifications show the blocked reason | Default notifications show the blocked reason |
 | `FCS-6-no-auto-retry` | 6 | MUST | auto | The implementation never resubmits by itself | The implementation never resubmits by itself |
@@ -171,10 +171,10 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8.1-consumer-footer-form` | 8.1 | MUST | consumer | Custom submit buttons outside the form set form=formId | — |
 | `FCS-8.1-aria-practices` | 8.1 | SHOULD | auto | Regions follow ARIA best practices | Regions follow ARIA best practices (axe-core landmark and name rules) |
 | `FCS-8.1-regions-not-tabbable` | 8.1 | MUST | auto | Regions are not added to the tab sequence | Regions are not added to the tab sequence |
-| `FCS-8.1-scroll-region-tabbable` | 8.1 | SHOULD | auto | A scrolling region without focusable content takes tabindex=0 | A scrolling region without focusable content takes tabindex=0 |
+| `FCS-8.1-scroll-region-tabbable` | 8.1 | SHOULD | auto | A scrolling region without focusable content takes tabindex=0 | A scrolling region without focusable content takes tabindex=0<br>A scrolling region without focusable content takes tabindex=0 (the region holds an editing host) |
 | `FCS-8.1-focus-inside` | 8.1 | MUST | auto | Opening a positioned container moves focus inside it | Opening a positioned container moves focus inside it |
 | `FCS-8.1-focus-autofocus` | 8.1 | SHOULD | auto | An autofocus element receives focus on opening | An autofocus element receives focus on opening |
-| `FCS-8.1-focus-first` | 8.1 | SHOULD | auto | Otherwise the first focusable content element receives focus | Otherwise the first focusable content element receives focus |
+| `FCS-8.1-focus-first` | 8.1 | SHOULD | auto | Otherwise the first focusable content element receives focus | Otherwise the first focusable content element receives focus<br>Otherwise the first focusable content element receives focus (an editing host comes first) |
 | `FCS-8.1-focus-container` | 8.1 | MUST | auto | With no focusable target the container itself is focused | With no focusable target the container itself is focused (only the footer is focusable)<br>With no focusable target the container itself is focused |
 | `FCS-8.1-focus-return` | 8.1 | SHOULD | auto | Closing returns focus to the opener | Closing returns focus to the opener<br>Closing returns focus to the opener (after a restart) |
 | `FCS-9-lazy` | 9 | SHOULD | auto | lazy defers rendering content until the first opening | lazy defers rendering content until the first opening |
@@ -182,7 +182,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-10-center-modal` | 10 | MUST | auto | center is modal, with trapped focus and an inert background | center is modal, with trapped focus and an inert background (after a change from inline with focus elsewhere)<br>center is modal, with trapped focus and an inert background |
 | `FCS-10-overlay-modal` | 10 | MUST | auto | An overlay edge container has modal dialog semantics | An overlay edge container has modal dialog semantics |
 | `FCS-10-non-blocking` | 10 | MUST | auto | A non-blocking edge container is a non-modal dialog without a focus trap | A non-blocking edge container is a non-modal dialog without a focus trap |
-| `FCS-10-escape-closes` | 10 | MUST | auto | Escape requests closure of a positioned container | Escape requests closure of a positioned container |
+| `FCS-10-escape-closes` | 10 | MUST | auto | Escape requests closure of a positioned container | Escape requests closure of a positioned container<br>Escape requests closure of a positioned container (inline: not a close request) |
 | `FCS-10-dialog-role` | 10 | MUST | auto | Positioned containers have a dialog role | Positioned containers have a dialog role |
 | `FCS-10-inline-practices` | 10 | SHOULD | manual | Inline containers follow form accessibility practices | — |
 | `FCS-10-state-machine` | 10 | MUST | auto | The state machine applies identically to all positions | The state machine applies identically to all positions |

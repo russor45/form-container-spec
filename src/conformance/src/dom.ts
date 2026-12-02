@@ -109,8 +109,8 @@ export const isNativelyInteractive = (element: Element): boolean => element.matc
 export function tabbables(root: Element): HTMLElement[] {
   return [...root.querySelectorAll<HTMLElement>('*')].filter(
     (element) =>
-      element.tabIndex >= 0
-      && (isNativelyInteractive(element) || element.hasAttribute('tabindex'))
+      (element.tabIndex >= 0 || (element.isContentEditable && !element.hasAttribute('tabindex')))
+      && (isNativelyInteractive(element) || element.hasAttribute('tabindex') || element.isContentEditable)
       && !element.matches(':disabled')
       && !element.closest('[inert]')
       && isShown(element),

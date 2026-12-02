@@ -457,7 +457,7 @@ export class FcsFormContainer implements OnChanges, AfterViewInit {
   private setResult(result: T.SubmitResult | null): void {
     this.resultState.set(result)
     // Field labels are read from the form, which exists once there can be a result.
-    this.messages.set(result && defaultMessages(result, this.formRef().nativeElement))
+    this.messages.set(result && defaultMessages(result, this.formRef().nativeElement, this.labels.failure))
   }
 
   /** While submitting, `inert` keeps the user out of the values without changing the submit data. */

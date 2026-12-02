@@ -25,10 +25,15 @@ function isSkippedRadio(element: HTMLElement): boolean {
   return group instanceof RadioNodeList && group.value !== ''
 }
 
+/** Chromium reports `tabIndex` -1 for an editing host with no `tabindex` attribute, though Tab visits it. */
+function isTabStop(element: HTMLElement): boolean {
+  return element.tabIndex >= 0 || (element.isContentEditable && !element.hasAttribute('tabindex'))
+}
+
 /** Elements inside `container` reachable with the Tab key, in DOM order. */
 export function getTabbable(container: Element): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-    (element) => element.tabIndex >= 0 && isFocusable(element) && !isSkippedRadio(element),
+    (element) => isTabStop(element) && isFocusable(element) && !isSkippedRadio(element),
   )
 }
 

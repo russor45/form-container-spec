@@ -23,11 +23,13 @@ function fieldLabel(form: HTMLFormElement | null, name: string): string {
 }
 
 /** The text spec §6 requires in the default notifications region. */
-export function resultMessages(result: SubmitResult | null, form: HTMLFormElement | null): string[] {
+export function resultMessages(result: SubmitResult | null, form: HTMLFormElement | null, genericError: string): string[] {
   if (result?.status === 'blocked') return [result.reason]
   if (result?.status !== 'error') return []
-  return [
+  const messages = [
     ...(result.errors.global ?? []),
     ...Object.entries(result.errors.fields ?? {}).map(([name, message]) => `${fieldLabel(form, name)}: ${message}`),
   ]
+  // An error with no message still has to tell the user that the submission failed (§6).
+  return messages.length ? messages : [genericError]
 }

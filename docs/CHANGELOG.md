@@ -6,7 +6,7 @@ All notable changes to the Form Container Specification will be documented in th
 
 ## [Unreleased] — v0.9.0 draft
 
-Resolves the findings of a clean-room implementation built from the specification alone. The entry numbers (A-nn) refer to its [ambiguity log](../src/reference-implementations/lit/AMBIGUITY-LOG.md).
+Resolves the findings of two clean-room implementations built from the specification alone. The entry numbers refer to their ambiguity logs: A-nn for [Lit](../src/reference-implementations/lit/AMBIGUITY-LOG.md), NG-nn for [Angular](../src/reference-implementations/angular/AMBIGUITY-LOG.md).
 
 ### Added
 - Appendix K, implementing FCS as a custom element (informative) (A-03, A-04, A-05, A-13, A-18, A-25, A-29, A-32, A-41, A-45, A-46).
@@ -16,6 +16,12 @@ Resolves the findings of a clean-room implementation built from the specificatio
 - Restart while open (§4, §7, §8, §8.1): a `formKey` property and a `restart()` action start the container over (transition #14), so that one record's edits, result, or submission never carry into another. Focus outside the container is left alone.
 
 ### Changed
+- Escape on an `inline` container is not a close request (NG-01). An open `auto` popover inside the container consumes Escape wherever focus is (NG-06).
+- The skip rule for a deferred capture covers every deferred capture, including `resetDirtyBaseline()`. The capture on entering `idle` is never skipped. The conditions of #8 and #9 are evaluated at settlement (NG-07, NG-08, NG-12).
+- Content has rendered once writes that the framework itself defers have been applied (NG-19).
+- An `error` result with no message renders a generic failure message (NG-15). A group of controls with one name is identified by its group label (NG-14).
+- Events that a position change itself causes are not value changes (NG-10). A restart does not cancel a focus move that the opening still owes (NG-11).
+- An `inline` container MAY hold focus during a submission; focus is restored only if it has not moved outside the container (NG-09, NG-13).
 - The `retry?: () => void` member of an `error` result is replaced by `retryable?: boolean`. The retry affordance, and a new `retry()` action, submit the form again as any other submission: current values, the same submitter, locked and tracked.
 - An unrecognised `onSubmit` result is treated like a thrown error. `null` is success. An `error` result without `errors` has `errors: {}` (A-06).
 - The baseline capture on opening counts as a recapture, so `onDirtyChange(false)` is sent immediately if `true` was last notified (A-14).
@@ -28,6 +34,8 @@ Resolves the findings of a clean-room implementation built from the specificatio
 - "Trapped" focus means Tab and Shift+Tab wrap within the container (A-32, A-46).
 
 ### Clarified
+- Callbacks may be delivered through several events, but those whose presence or return value matters need a function-valued property or equivalent; the advice on the global `title` applies to any host element (NG-02, NG-03, NG-04).
+- `undefined` means not given (NG-05). The Angular entry of §10.1 no longer implies a forms library integration (NG-16).
 - The fallback for an invalid `position` or `mobilePosition` (A-01).
 - Which returned values are promises (A-07).
 - `data` is collected before `isSubmitting` is set (A-08).

@@ -55,6 +55,14 @@ export function focus(ctx: Context): void {
     await focused(() => h.control('first'))
   })
 
+  req('FCS-8.1-focus-first', 'SHOULD', 'an editing host comes first', async () => {
+    const h = await shown({
+      slots: { content: content(el('div', { id: 'fcs-editor', contenteditable: 'true' }, 'Notes'), field('Second', 'second')) },
+    })
+    await focused(() => document.getElementById('fcs-editor'))
+    expect(h.control('second')).not.toBeNull()
+  })
+
   req('FCS-8.1-focus-container', 'MUST', 'only the footer is focusable', async () => {
     const h = await shown({
       slots: {

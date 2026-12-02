@@ -20,6 +20,10 @@ export function contains(root: Node, node: Node | null): boolean {
   return false
 }
 
+/** Chromium reports `tabIndex` -1 for an editing host with no `tabindex` attribute, though Tab visits it. */
+const tabStop = (element: HTMLElement): boolean =>
+  element.tabIndex >= 0 || (element.isContentEditable && !element.hasAttribute('tabindex'))
+
 const available = (element: HTMLElement): boolean =>
   !element.matches(':disabled')
   && !element.closest('[inert]')
@@ -36,7 +40,7 @@ function candidates(root: ParentNode): HTMLElement[] {
 
 /** The elements inside `root` that Tab visits, in the order it visits them. */
 export function tabbables(root: ParentNode, backwards = false): HTMLElement[] {
-  const found = candidates(root).filter((element) => element.tabIndex >= 0 && available(element))
+  const found = candidates(root).filter((element) => tabStop(element) && available(element))
   const order = (element: HTMLElement): number => element.tabIndex || Number.MAX_SAFE_INTEGER
   return oneStopPerRadioGroup(found, backwards).sort((a, b) => order(a) - order(b))
 }

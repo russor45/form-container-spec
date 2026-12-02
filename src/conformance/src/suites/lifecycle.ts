@@ -64,6 +64,14 @@ export function lifecycle(ctx: Context): void {
     })
   }
 
+  req('FCS-10-escape-closes', 'MUST', 'inline: not a close request', async () => {
+    const h = await ctx.open({ position: 'inline', slots: { content: content(field('Name', 'name')) } })
+    h.control('name')!.focus()
+    await escape()
+    await h.expectStillOpen()
+    expect(h.openChange).not.toHaveBeenCalled()
+  })
+
   for (const position of ['center', 'right'] as const) {
     req('FCS-8-outside-reason', 'MUST', position, async () => {
       const h = await ctx.open({ position })

@@ -11,8 +11,8 @@ export function DefaultNotifications() {
   // Field labels are read from the DOM, so compute after rendering. This also inserts the text
   // into a live region that already exists.
   useEffect(() => {
-    setMessages(resultMessages(submitResult, wiring.getForm()))
-  }, [submitResult, openingId, wiring])
+    setMessages(resultMessages(submitResult, wiring.getForm(), labels.genericError))
+  }, [submitResult, openingId, wiring, labels.genericError])
 
   // Only the user's activation submits again (§6).
   const retryable = submitResult?.status === 'error' && submitResult.retryable === true

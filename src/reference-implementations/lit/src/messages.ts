@@ -1,5 +1,6 @@
 /** The default notifications content (spec §6, Result Handling; A-34). */
 import { html, nothing } from 'lit'
+import { GENERIC_ERROR_MESSAGE } from './outcome.js'
 import type { SubmitResult } from './types.js'
 
 export const RETRY_LABEL = 'Retry'
@@ -50,7 +51,9 @@ export function defaultNotifications(
 ): unknown {
   if (result?.status === 'blocked') return html`<p>${result.reason}</p>`
   if (result?.status !== 'error') return nothing
-  const { global = [], fields = {} } = result.errors
+  const { fields = {} } = result.errors
+  // An error with no message still has to tell the user that the submission failed (§6).
+  const global = result.errors.global?.length || Object.keys(fields).length ? (result.errors.global ?? []) : [GENERIC_ERROR_MESSAGE]
   return html`
     ${global.map((message) => html`<p>${message}</p>`)}
     ${Object.entries(fields).map(

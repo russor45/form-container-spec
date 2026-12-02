@@ -8,8 +8,8 @@ Every MUST and SHOULD requirement marked **auto** is tested by the [conformance 
 
 | Run | Command | Result |
 | --- | --- | --- |
-| MUST (blocking, part of `pnpm test`) | `pnpm test:conformance` | 392 passed, 38 skipped (34 SHOULD-level, 4 non-blocking). |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 34 passed; the rest not selected or not applicable. |
+| MUST (blocking, part of `pnpm test`) | `pnpm test:conformance` | 394 passed, 40 skipped (36 SHOULD-level, 4 non-blocking). |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 36 passed; the rest not selected or not applicable. |
 
 The edge positions are overlays, so the tests for non-blocking rendering are skipped. The suite runs the component under `StrictMode`.
 

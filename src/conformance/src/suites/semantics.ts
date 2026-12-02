@@ -226,6 +226,19 @@ export function semantics(ctx: Context): void {
     for (const region of regions) expect(region.getAttribute('tabindex')).toBe('0')
   })
 
+  req('FCS-8.1-scroll-region-tabbable', 'SHOULD', 'the region holds an editing host', async () => {
+    const paragraphs = Array.from({ length: 150 }, (_, i) => el('p', {}, `Paragraph ${i + 1}`))
+    const h = await ctx.open({
+      slots: { content: content(el('div', { id: 'fcs-editor', contenteditable: 'true' }, 'Notes'), ...paragraphs) },
+    })
+    await settle()
+    const editor = document.getElementById('fcs-editor')!
+    // A region that holds a focusable element is not given a tab stop of its own (§8.1).
+    for (let node = editor.parentElement; node && node !== h.scope(); node = node.parentElement) {
+      if (scrolls(node)) expect(node.hasAttribute('tabindex'), node.tagName).toBe(false)
+    }
+  })
+
   // ── Default footer ─────────────────────────────────────────────────
   req('FCS-8.1-default-footer', 'MUST', async (test) => {
     if (!capabilities.locateRegion) test.skip('the adapter does not provide locateRegion')

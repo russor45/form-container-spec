@@ -8,7 +8,7 @@ export interface Messages {
   retryable: boolean
 }
 
-export function defaultMessages(result: SubmitResult, form: HTMLFormElement): Messages | null {
+export function defaultMessages(result: SubmitResult, form: HTMLFormElement, failure: string): Messages | null {
   if (result.status === 'blocked') {
     return { errors: [], blocked: result.reason, retryable: false }
   }
@@ -17,7 +17,9 @@ export function defaultMessages(result: SubmitResult, form: HTMLFormElement): Me
   const fields = Object.entries(result.errors.fields ?? {}).map(
     ([name, message]) => `${fieldLabel(form, name)}: ${message}`,
   )
-  return { errors: [...global, ...fields], blocked: null, retryable: result.retryable === true }
+  const errors = [...global, ...fields]
+  // An error with no message still has to tell the user that the submission failed (§6).
+  return { errors: errors.length ? errors : [failure], blocked: null, retryable: result.retryable === true }
 }
 
 /** The field's label, the group's legend for several controls, or else the name. */

@@ -19,7 +19,7 @@ Entries marked `NG-nn` also have an entry in [AMBIGUITY-LOG.md](AMBIGUITY-LOG.md
 ## D-02 Build and test toolchain
 
 - **Choice:** Vitest 4 browser mode (Playwright provider, Chromium) with `@analogjs/vite-plugin-angular`, compiling
-  **ahead of time** (`jit: false`). `tsc` type-checks sources and tests; `ng-packagr` type-checks templates.
+  **ahead of time** (`jit: false`). `ngc` type-checks sources and tests; `ng-packagr` type-checks templates.
 - **Alternatives:** `@angular/build:unit-test` (hides the Vite config that the suite's README asks us to set, and
   expects a CLI workspace); JIT compilation with `@angular/compiler` (signal inputs and queries need an extra
   transform, and templates are not type-checked).

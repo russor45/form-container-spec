@@ -1,5 +1,7 @@
 # Ambiguity log
 
+> **Resolution.** This log is the record of the clean-room run and is kept as written. The v0.9.0 draft resolves NG-01, NG-02, NG-03, NG-04, NG-05, NG-06, NG-07, NG-08, NG-09, NG-10, NG-11, NG-12, NG-13, NG-14, NG-15, NG-16 and NG-19; see the [changelog](../../../docs/CHANGELOG.md). NG-17 stays implementation-defined, and NG-18 is a note on the suite. NG-15 is now answered the other way: an `error` result without messages shows a generic message.
+
 > Paths in this log and in [BRIEF.md](BRIEF.md) are those of the clean-room run, when this folder was `src/angular`. It is now `src/reference-implementations/angular`.
 
 Entries are written when the guess is made. Kinds: spec gap · spec contradiction · spec unclear wording ·

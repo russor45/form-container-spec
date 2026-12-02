@@ -31,7 +31,7 @@ const messages = ref<string[]>([])
 watch(
   [() => context.submitResult, internals.form],
   ([result, form]) => {
-    messages.value = resultMessages(result, form)
+    messages.value = resultMessages(result, form, internals.labels.genericError)
   },
   { immediate: true, flush: 'post' },
 )

@@ -419,6 +419,11 @@ export function submission(ctx: Context): void {
     await shows(h, 'Server is down', 'Try later today')
   })
 
+  req('FCS-6-default-global-messages', 'MUST', 'an error without messages', async () => {
+    const h = await messagesFor({ status: 'error', errors: {} })
+    await vi.waitFor(() => expect(h.status()!.textContent?.trim(), 'a generic failure message').not.toBe(''), wait)
+  })
+
   /** Whether some element holding `message` also holds `label`, without holding `other`. */
   function identified(root: Element, message: string, label: string, other: string): boolean {
     const holders = [root, ...root.querySelectorAll('*')].filter((e) => e.textContent?.includes(message))
