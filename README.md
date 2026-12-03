@@ -1,4 +1,4 @@
-#  Form Container Specification
+# Form Container Specification
 
 A framework-agnostic web specification for accessible form containers across modal, inline, and side-panel contexts. Designed to unify interaction boundaries, reduce cognitive overhead, and give developers and LLMs a component whose behavior is already built and tested.
 
@@ -26,19 +26,22 @@ This specification formalizes the behavioral contract for form containers—how 
 - Accessibility-first: Aligns with ARIA roles and WCAG standards.
 - Slot-aware: Supports declarative slot contracts for header, body, footer, and affordances.
 - LLM-friendly: An LLM that generates a form uses a component whose lifecycle, accessibility and submission behavior are already specified and tested, so it does not have to build that behavior, or forget to. It writes `onSubmit` and picks a `position`; close guards, stale-submission handling, focus and error announcements come with the component.
-- Framework-neutral on the web: The contract is not tied to any web UI framework. It is defined in terms of the DOM, HTML forms and ARIA, so it targets browsers, not native UI platforms. Reference implementations are provided for shadcn-vue, for shadcn (React) and as a Lit custom element.
+- Framework-neutral on the web: The contract is not tied to any web UI framework. It is defined in terms of the DOM, HTML forms and ARIA, so it targets browsers, not native UI platforms. Reference implementations are provided for shadcn-vue, for shadcn (React), as a Lit custom element and as an Angular standalone component.
 
 ---
 
 ## 📁 Repository Structure
 
 ```text
-/spec/                            # Canonical spec and appendices
+/index.html                       # Landing page: what FormContainer is, with a live demo
+/spec/                            # Canonical spec and appendices A–K
 /src/conformance/                 # Conformance suite for any implementation
-/src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn, lit)
-/src/consumers/                   # Example applications that use them
-/docs/                            # Specification at a glance, FAQ, changelog
+/src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn, lit, angular)
+/src/consumers/                   # Example applications that use them (shadcn-vue, shadcn, angular)
+/docs/                            # Specification at a glance, FAQ, changelog, history, diagrams
 ```
+
+New here? Open [index.html](index.html) in a browser for a developer-facing overview and an interactive demo.
 
 ---
 
@@ -70,11 +73,13 @@ See appendices for migration guides, mental models, and implementation examples.
 - [shadcn-vue registry item `form-container`](src/reference-implementations/shadcn-vue)
 - [shadcn (React) registry item `form-container`](src/reference-implementations/shadcn)
 - [Lit custom element `<fcs-form-container>`](src/reference-implementations/lit)
+- [Angular standalone component `FcsFormContainer`](src/reference-implementations/angular)
 
 **Consumer examples**, for application developers using one:
 
-- [shadcn-vue app](src/consumers/shadcn-vue), installed from the registry item
+- [shadcn-vue app](src/consumers/shadcn-vue), installed from the registry item, with a vee-validate + zod form
 - [shadcn app](src/consumers/shadcn) (React), installed from the registry item
+- [Angular app](src/consumers/angular), with the component copied in from the reference
 
 ---
 
@@ -104,7 +109,9 @@ We welcome feedback, critique, and reference implementations. See [CONTRIBUTING.
 
 Evolution, milestones, and version rationale.
 
-- **August 2025** — Initial public release (v0.1.0 draft).
+- **August 2025** — Initial public release (v0.1.0 draft), as the Form Container Protocol.
+- **v0.2.0 draft** — Renamed to the Form Container Specification; added the conformance section, lifecycle state machine, close reasons and region requirements.
+- **v0.9.0 draft (current)** — Resolves the ambiguities found by clean-room Lit and Angular implementations; adds Appendix K (custom elements), `formKey`/`restart()`, `retry()`, submit details and dirty inactivity. See the [changelog](docs/CHANGELOG.md).
 - **Planned** — v1.0 stable release after community review.
 
 ---
@@ -115,7 +122,6 @@ This project is licensed under the **Apache 2.0 License** — you are free to us
 When referencing this specification, please cite:
 
 > Form Container Specification — Created by Richard, 2025
-
 
 ---
 
