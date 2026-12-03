@@ -8,7 +8,7 @@ A framework-agnostic web specification for accessible form containers across mod
 
 This branch contains a **draft of the Form Container Specification**.  
 We're actively seeking feedback from framework authors, accessibility experts, and UI architects.  
-Please share thoughts via [GitHub Issues](https://github.com/russor45/form-container-protocol/issues) or [Discussions](https://github.com/russor45/form-container-protocol/discussions).
+Please share thoughts via [GitHub Issues](https://github.com/russor45/form-container-spec/issues) or [Discussions](https://github.com/russor45/form-container-spec/discussions).
 
 > Note: This is a working draft and subject to change.
 

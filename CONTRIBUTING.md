@@ -20,8 +20,8 @@ Welcome! We're thrilled you're interested in contributing to the Form Container 
 ### 1. Fork & Clone
 
 ```bash
-git clone https://github.com/your-username/form-container-protocol.git
-cd form-container-protocol
+git clone https://github.com/your-username/form-container-spec.git
+cd form-container-spec
 ```
 
 ### 2. Create a Branch
@@ -93,7 +93,7 @@ We follow the [Contributor Covenant](https://www.contributor-covenant.org/) to e
 
 ## 📬 Questions or Feedback?
 
-Open an issue or reach out via [Discussions](https://github.com/russor45/form-container-protocol/discussions). We welcome critique, questions, and strategic input.
+Open an issue or reach out via [Discussions](https://github.com/russor45/form-container-spec/discussions). We welcome critique, questions, and strategic input.
 
 ---
 

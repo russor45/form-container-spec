@@ -1,7 +1,7 @@
 {
   "$schema": "https://shadcn-vue.com/schema/registry.json",
-  "name": "form-container-protocol",
-  "homepage": "https://github.com/russor45/form-container-protocol",
+  "name": "form-container-spec",
+  "homepage": "https://github.com/russor45/form-container-spec",
   "items": [
     {
       "name": "form-container",

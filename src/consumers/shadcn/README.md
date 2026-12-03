@@ -9,7 +9,7 @@ An application that **uses** a `FormContainer` implementing [Form Container Spec
 It was installed the shadcn way, into a Vite project set up for shadcn/ui on React 19:
 
 ```bash
-pnpm dlx shadcn@4.23.1 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/reference-implementations/shadcn/public/r/form-container.json
+pnpm dlx shadcn@4.23.1 add https://raw.githubusercontent.com/russor45/form-container-spec/main/src/reference-implementations/shadcn/public/r/form-container.json
 ```
 
 A local path to [`form-container.json`](../../reference-implementations/shadcn/public/r/form-container.json) works in place of the URL, which is what this repository uses. The command:

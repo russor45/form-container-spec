@@ -86,4 +86,4 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines. We welcome spec refine
 
 ## 📬 Who maintains this specification?
 
-The specification is maintained by a community of UI architects, accessibility experts, and design system contributors. For questions or feedback, open a [Discussion](https://github.com/russor45/form-container-protocol/discussions).
+The specification is maintained by a community of UI architects, accessibility experts, and design system contributors. For questions or feedback, open a [Discussion](https://github.com/russor45/form-container-spec/discussions).

@@ -12,7 +12,7 @@ A React 19 `FormContainer` that implements [Form Container Specification](../../
 This is a [shadcn registry](https://ui.shadcn.com/docs/registry) item, not an npm package. In a shadcn/ui project on React 19, run:
 
 ```bash
-pnpm dlx shadcn@4.23.1 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/reference-implementations/shadcn/public/r/form-container.json
+pnpm dlx shadcn@4.23.1 add https://raw.githubusercontent.com/russor45/form-container-spec/main/src/reference-implementations/shadcn/public/r/form-container.json
 ```
 
 A local path to [`public/r/form-container.json`](public/r/form-container.json) works in place of the URL.

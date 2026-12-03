@@ -12,7 +12,7 @@ A Vue 3 `FormContainer` that implements [Form Container Specification](../../../
 This is a [shadcn-vue registry](https://shadcn-vue.com/docs/registry) item, not an npm package. In a shadcn-vue project, run:
 
 ```bash
-pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/reference-implementations/shadcn-vue/public/r/form-container.json
+pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-spec/main/src/reference-implementations/shadcn-vue/public/r/form-container.json
 ```
 
 A local path to [`public/r/form-container.json`](public/r/form-container.json) works in place of the URL.

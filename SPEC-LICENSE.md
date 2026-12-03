@@ -16,6 +16,6 @@ This license applies **only to the specification documents** found in the `/spec
 Please credit the original author when referencing or adapting this specification:
 
 ```text
-Form Container Specification by Richard Russoniello - https://github.com/russor45/form-container-protocol
+Form Container Specification by Richard Russoniello - https://github.com/russor45/form-container-spec
 Licensed under OWFa 1.0
 ```
