@@ -1,4 +1,4 @@
-/** Field labels for component-library controls (VV-03) and turning off browser validation (VV-06). */
+/** Field labels for component-library controls (VV-03), turning off browser validation (VV-06) and a footer that wraps (VV-12). */
 import { Component, signal } from '@angular/core'
 import { describe, expect, it } from 'vitest'
 import { FCS_SLOTS, FcsFormContainer, SubmitResult, type SubmitData } from '../../src/public-api'
@@ -86,6 +86,43 @@ class Validated {
     this.submits.push(data)
   }
 }
+
+// Four buttons that keep their width, as a component library's buttons do.
+@Component({
+  imports: [FcsFormContainer, FCS_SLOTS],
+  template: `
+    <fcs-form-container position="right" [open]="true" [submitHandler]="submit">
+      <ng-template fcsContent><label>Name <input name="name" /></label></ng-template>
+      <ng-template fcsFooter>
+        <button type="button" style="white-space: nowrap; flex-shrink: 0">Discard changes</button>
+        <button type="button" style="white-space: nowrap; flex-shrink: 0">Start over</button>
+        <button type="button" style="white-space: nowrap; flex-shrink: 0">Cancel</button>
+        <button type="submit" style="white-space: nowrap; flex-shrink: 0">Create project</button>
+      </ng-template>
+    </fcs-form-container>
+  `,
+})
+class FourButtons {
+  readonly submit = () => undefined
+}
+
+describe('the footer region (VV-12)', () => {
+  it('wraps its buttons instead of letting them overflow a narrow panel', async () => {
+    const { app } = await mount(FourButtons)
+    const dialog = get<HTMLDialogElement>('dialog')
+    dialog.style.width = '280px'
+    dialog.style.maxWidth = '280px'
+    await settle(app)
+    const panel = dialog.getBoundingClientRect()
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('.fcs-footer button')]
+    expect(buttons).toHaveLength(4)
+    for (const button of buttons) {
+      const rect = button.getBoundingClientRect()
+      expect(rect.left, `${button.textContent?.trim()}: left edge`).toBeGreaterThanOrEqual(panel.left - 0.5)
+      expect(rect.right, `${button.textContent?.trim()}: right edge`).toBeLessThanOrEqual(panel.right + 0.5)
+    }
+  })
+})
 
 describe('nativeValidation (§8, Native Submission)', () => {
   it('lets the browser block an invalid form by default', async () => {

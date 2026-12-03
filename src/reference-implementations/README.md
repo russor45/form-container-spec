@@ -7,8 +7,9 @@ Canonical implementations of the [Form Container Specification](../../spec/speci
 | [`shadcn-vue`](shadcn-vue) | Vue 3 | shadcn-vue on reka-ui |
 | [`shadcn`](shadcn) | React 19 | shadcn/ui on Radix |
 | [`lit`](lit) | Lit 3 | None: a custom element, `<fcs-form-container>` |
+| [`angular`](angular) | Angular 22 | None: a standalone component, `FcsFormContainer` |
 
-The `lit` target was built from the specification alone, without access to the others; its [ambiguity log](lit/AMBIGUITY-LOG.md) led to v0.9.0. It has no registry item.
+The `lit` and `angular` targets were each built from the specification alone, without access to the other implementations. Their ambiguity logs ([`lit`](lit/AMBIGUITY-LOG.md), [`angular`](angular/AMBIGUITY-LOG.md)) led to v0.9.0. Neither has a registry item.
 
 ## Who this is for
 

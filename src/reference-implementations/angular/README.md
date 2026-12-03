@@ -166,6 +166,7 @@ pnpm exec playwright install chromium  # once
 pnpm dev                           # the playground
 pnpm typecheck                     # sources, tests, playground and templates
 pnpm test                          # unit and component tests
+pnpm vitest run --project unit tests/unit/focus.spec.ts   # one test file
 pnpm test:conformance              # conformance, MUST
 pnpm test:conformance:advisory     # conformance, SHOULD
 pnpm build                         # the publishable package
