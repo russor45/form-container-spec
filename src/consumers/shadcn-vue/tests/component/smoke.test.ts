@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { createApp, h } from 'vue'
-import { FormContainer } from '@/components/base/form-container'
+import { FormContainer } from '@/components/ui/form-container'
 import { Input } from '@/components/ui/input'
 
 it('renders the installed FormContainer as a dialog named by its title', async () => {

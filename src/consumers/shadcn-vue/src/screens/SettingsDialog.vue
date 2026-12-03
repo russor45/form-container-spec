@@ -1,7 +1,8 @@
 <template>
   <FormContainer
     ref="container" position="center" footer-placement="outsideForm"
-    :open="open" :on-submit="save" @update:open="emit('update:open', $event)"
+    :open="open" :on-submit="save"
+    @update:open="emit('update:open', $event)"
   >
     <!-- A custom header renders exactly one heading, with the id that names the dialog (§8.1). -->
     <template #header="{ titleId, requestClose }">
@@ -60,7 +61,7 @@
 <script setup lang="ts">
 import { X } from '@lucide/vue'
 import { computed, useId, useTemplateRef } from 'vue'
-import { FormContainer, type FormValues } from '@/components/base/form-container'
+import { FormContainer, type FormValues } from '@/components/ui/form-container'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'

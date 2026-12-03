@@ -1,8 +1,8 @@
 <template>
   <FormContainer
     position="right" mobile-position="bottom" title="Edit profile"
-    prevent-close-when-dirty :open="open" :on-submit="save"
-    @update:open="emit('update:open', $event)"
+    prevent-close-when-dirty :open="open"
+    :on-submit="save" @update:open="emit('update:open', $event)"
   >
     <template #content>
       <div class="grid gap-4">
@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import { useId } from 'vue'
-import { FormContainer, type FormValues } from '@/components/base/form-container'
+import { FormContainer, type FormValues } from '@/components/ui/form-container'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

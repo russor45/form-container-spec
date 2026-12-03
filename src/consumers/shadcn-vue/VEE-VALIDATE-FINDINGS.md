@@ -188,12 +188,12 @@ A vee-validate + zod app can use the container as is. It does not need a form-li
 3. an initial value for every field (VV-07);
 4. a `#notifications` slot that shows only global messages (VV-03, VV-04, VV-05);
 5. an `input` event after script value changes (VV-08);
-6. `resetForm()` before `restart()` and on each opening (VV-09).
+6. `resetForm()` before `restart()` and on each opening (VV-09);
 7. `:native-validation="false"`, so that zod, not the browser, validates (VV-06).
 
 Proposed follow-ups, by owner:
 
-- **Reference README:** a "Using a form library" section covering items 1–6. Done, and proven by the screen, which now applies all six; the README was corrected where it did not run (see above).
+- **Reference README:** a "Using a form library" section covering items 1–7. Done, and proven by the screen, which now applies all seven; the README was corrected where it did not run (see above).
 - **Reference code, done:** field labels for hidden native controls and field messages in form order (VV-03), in all four references; a `nativeValidation` property (VV-06); a footer that wraps (VV-12).
 - **Spec, done:** `submitResult` describes the last submission (VV-05); constraint validation runs before `submit`, and implementations MAY turn it off (VV-06); events a restart itself causes are not value changes (VV-13).
 - **Not taken, optional:** a value-change action (VV-08) and a `restart` event (VV-09). The documented patterns cover both, so neither is a gap.

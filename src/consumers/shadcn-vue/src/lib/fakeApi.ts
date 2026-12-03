@@ -1,4 +1,4 @@
-import type { FormValues } from '@/components/base/form-container'
+import type { FormValues } from '@/components/ui/form-container/index.js'
 import { ApiError } from './submit.js'
 
 export interface RecordData {

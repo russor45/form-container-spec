@@ -1,8 +1,9 @@
 <template>
   <FormContainer
     ref="container" position="right" mobile-position="bottom"
-    title="New project" prevent-close-when-dirty :native-validation="false"
-    :open="open" :form-key="formKey" :on-submit="create"
+    title="New project" prevent-close-when-dirty
+    :native-validation="false" :open="open" :form-key="formKey"
+    :on-submit="create"
     @update:open="emit('update:open', $event)"
   >
     <!--
@@ -32,7 +33,8 @@
             <!-- A script value change: the form is told with an `input` event (VV-08). -->
             <Button
               type="button" variant="link" size="sm"
-              class="h-auto justify-self-start p-0 underline" @click="useAccountEmail"
+              class="h-auto justify-self-start p-0 underline"
+              @click="useAccountEmail"
             >
               Use my account email
             </Button>
@@ -96,8 +98,8 @@
               <FormControl>
                 <!-- shadcn's documented field has no `name`, so the container would not see it (VV-02). -->
                 <Checkbox
-                  name="terms" value="on"
-                  :model-value="value" @update:model-value="handleChange"
+                  name="terms" value="on" :model-value="value"
+                  @update:model-value="handleChange"
                 />
               </FormControl>
               <FormLabel>I accept the terms of service</FormLabel>
@@ -119,8 +121,8 @@
     <!-- FormMessage already shows field errors, so show only the rest here (VV-04, VV-05). -->
     <template #notifications="{ submitResult }">
       <div
-        v-if="submitResult?.status === 'error' && submitResult.errors.global?.length"
-        role="alert" class="text-sm text-destructive"
+        v-if="submitResult?.status === 'error' && submitResult.errors.global?.length" role="alert"
+        class="text-sm text-destructive"
       >
         <p v-for="message in submitResult.errors.global" :key="message">{{ message }}</p>
       </div>
@@ -151,7 +153,7 @@ import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { z } from 'zod'
-import { FormContainer, type SubmitResult } from '@/components/base/form-container'
+import { FormContainer, type SubmitResult } from '@/components/ui/form-container'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'

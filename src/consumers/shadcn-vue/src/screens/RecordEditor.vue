@@ -1,8 +1,10 @@
 <template>
   <FormContainer
     ref="container" position="inline" title="Edit record"
-    class="grid gap-4 rounded-lg border p-4" :open="open" :close-on-success="false"
-    :on-submit="save" :on-close-start="confirmClose" @update:open="emit('update:open', $event)"
+    class="grid gap-4 rounded-lg border p-4"
+    :open="open" :close-on-success="false" :on-submit="save"
+    :on-close-start="confirmClose"
+    @update:open="emit('update:open', $event)"
   >
     <template #content="{ isDirty }">
       <p v-if="status === 'loading'">Loading…</p>
@@ -26,7 +28,7 @@
 
 <script setup lang="ts">
 import { nextTick, reactive, ref, useId, useTemplateRef, watch } from 'vue'
-import { FormContainer, type FormValues, type SubmitResult } from '@/components/base/form-container'
+import { FormContainer, type FormValues, type SubmitResult } from '@/components/ui/form-container'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
