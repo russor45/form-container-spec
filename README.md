@@ -109,8 +109,6 @@ We welcome feedback, critique, and reference implementations. See [CONTRIBUTING.
 
 Evolution, milestones, and version rationale.
 
-- **August 2025** — Initial public release (v0.1.0 draft), as the Form Container Protocol.
-- **v0.2.0 draft** — Renamed to the Form Container Specification; added the conformance section, lifecycle state machine, close reasons and region requirements.
 - **v0.9.0 draft (current)** — Resolves the ambiguities found by clean-room Lit and Angular implementations; adds Appendix K (custom elements), `formKey`/`restart()`, `retry()`, submit details and dirty inactivity. See the [changelog](docs/CHANGELOG.md).
 - **Planned** — v1.0 stable release after community review.
 
