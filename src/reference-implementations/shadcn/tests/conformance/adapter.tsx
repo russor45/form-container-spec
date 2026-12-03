@@ -7,7 +7,7 @@ import {
   type SpecProps,
   type SlotData,
   type SlotRenderer,
-} from '@form-container-protocol/conformance'
+} from '@form-container-spec/conformance'
 import { createElement, StrictMode, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'

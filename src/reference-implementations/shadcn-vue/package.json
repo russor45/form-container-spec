@@ -1,5 +1,5 @@
 {
-  "name": "@form-container-protocol/shadcn-vue",
+  "name": "@form-container-spec/shadcn-vue",
   "version": "0.9.0",
   "description": "Form Container Specification v0.9.0 reference implementation for Vue 3, reka-ui and shadcn-vue",
   "license": "Apache-2.0",
@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
-    "@form-container-protocol/conformance": "link:../../conformance",
+    "@form-container-spec/conformance": "link:../../conformance",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^22.0.0",
     "@vitejs/plugin-vue": "^6.0.0",

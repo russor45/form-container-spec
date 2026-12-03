@@ -3,7 +3,7 @@
  * consumer's re-render would. Attributes are only ever set as attributes, never as DOM properties.
  */
 import { Directive, ElementRef, inject, input, OnChanges, OnDestroy, Renderer2 } from '@angular/core'
-import { domAttributes, type ElementSpec, type NodeSpec, type SlotData, type SlotRenderer } from '@form-container-protocol/conformance'
+import { domAttributes, type ElementSpec, type NodeSpec, type SlotData, type SlotRenderer } from '@form-container-spec/conformance'
 
 interface Rendered {
   tag: string | null

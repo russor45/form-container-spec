@@ -24,7 +24,7 @@ importers:
       '@eslint/js':
         specifier: ^9.0.0
         version: 9.39.5
-      '@form-container-protocol/conformance':
+      '@form-container-spec/conformance':
         specifier: link:../../conformance
         version: link:../../conformance
       '@tailwindcss/vite':

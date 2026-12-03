@@ -34,7 +34,7 @@ export default defineConfig({
       '@angular/core',
       '@angular/forms',
       '@angular/platform-browser',
-      '@form-container-protocol/conformance > axe-core',
+      '@form-container-spec/conformance > axe-core',
     ],
   },
   test: {

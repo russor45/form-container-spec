@@ -1,5 +1,5 @@
 {
-  "name": "@form-container-protocol/lit",
+  "name": "@form-container-spec/lit",
   "version": "0.1.0",
   "description": "Lit custom element implementing the Form Container Specification v0.9.0",
   "license": "Apache-2.0",
@@ -27,7 +27,7 @@
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "@form-container-protocol/conformance": "link:../../conformance",
+    "@form-container-spec/conformance": "link:../../conformance",
     "@types/node": "22.20.7",
     "@vitest/browser-playwright": "4.1.12",
     "playwright": "1.65.1",

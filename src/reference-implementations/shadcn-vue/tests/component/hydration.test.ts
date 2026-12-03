@@ -17,7 +17,7 @@ describe('hydration', () => {
     document.body.append(host)
     host.innerHTML = await renderToString(create())
     // A real server render claims no ids; this one ran in the browser, so its claims are dropped.
-    Reflect.deleteProperty(globalThis, Symbol.for('form-container-protocol.ids'))
+    Reflect.deleteProperty(globalThis, Symbol.for('form-container-spec.ids'))
     const app = create()
     app.mount(host)
     try {

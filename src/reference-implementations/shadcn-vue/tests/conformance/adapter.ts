@@ -7,7 +7,7 @@ import {
   type SpecProps,
   type SlotData,
   type SlotRenderer,
-} from '@form-container-protocol/conformance'
+} from '@form-container-spec/conformance'
 import { createApp, h, nextTick, reactive, ref, shallowRef, type Slots, type VNodeChild } from 'vue'
 import { FormContainer, type FormContainerProps } from '../../src/components/base/form-container/index.js'
 import '../../playground/styles.css'

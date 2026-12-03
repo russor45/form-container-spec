@@ -21,7 +21,7 @@ There is no stylesheet to import: the styles come with the component.
 
 ```ts
 import { Component, inject, signal } from '@angular/core'
-import { FCS_SLOTS, FcsFormContainer, type SubmitHandler } from '@form-container-protocol/angular'
+import { FCS_SLOTS, FcsFormContainer, type SubmitHandler } from '@form-container-spec/angular'
 
 @Component({
   selector: 'app-profile',

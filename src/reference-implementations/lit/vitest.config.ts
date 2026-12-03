@@ -9,7 +9,7 @@ const shared = {
   server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), suite] } },
   optimizeDeps: {
     include: [
-      '@form-container-protocol/conformance > axe-core',
+      '@form-container-spec/conformance > axe-core',
       'lit',
       'lit/directive.js',
       'lit/directives/keyed.js',

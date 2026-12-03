@@ -94,7 +94,7 @@ The specification leaves these to the implementation. Decide each one and record
 
 - Node 22.18 or later and pnpm 10 are installed. Playwright's Chromium is installed.
 - **The conformance suite** is `src/conformance`. Its README describes the adapter contract, slot content, capabilities and the Vitest configuration it needs. Its `src/adapter.ts` defines the exact types.
-  - Depend on it from `src/lit/package.json` with `"@form-container-protocol/conformance": "link:../conformance"`. The package scope still has the specification's old name; that is expected.
+  - Depend on it from `src/lit/package.json` with `"@form-container-spec/conformance": "link:../conformance"`.
   - Run `pnpm install` in `src/conformance` first, if its `node_modules` is missing.
 - **Vitest setup:**
   - The suite runs in Vitest 4 **browser mode** with Playwright Chromium, at a 1280×800 viewport, with real timers and real input.

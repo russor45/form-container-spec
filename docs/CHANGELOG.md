@@ -32,6 +32,7 @@ Resolves the findings of two clean-room implementations built from the specifica
 - Implementations SHOULD NOT make the notifications region inert during a submission (A-21).
 - An `onCloseStart` answer applies only to the call that put the container in its current `confirmingClose` (A-16).
 - "Trapped" focus means Tab and Shift+Tab wrap within the container (A-32, A-46).
+- The repository is now `form-container-spec`. The conformance suite and the reference implementations are published under the `@form-container-spec/*` scope instead of `@form-container-protocol/*`. The shadcn reference implementations keep their ID registry under `Symbol.for('form-container-spec.ids')`. Copies built before this change use the old key, so an old and a new copy on one page don't detect each other's duplicate IDs.
 
 ### Clarified
 - Callbacks may be delivered through several events, but those whose presence or return value matters need a function-valued property or equivalent; the advice on the global `title` applies to any host element (NG-02, NG-03, NG-04).

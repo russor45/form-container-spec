@@ -20,13 +20,13 @@ It never reads an implementation's internal state names.
 Your package needs Vitest 4 in [browser mode](https://vitest.dev/guide/browser/). Add the suite as a dependency:
 
 ```json
-"@form-container-protocol/conformance": "link:../path/to/src/conformance"
+"@form-container-spec/conformance": "link:../path/to/src/conformance"
 ```
 
 Write one test file. The runner and browser tools are passed in, so that only one copy of Vitest is loaded; a second copy fails with "failed to find the runner".
 
 ```ts
-import { runConformance } from '@form-container-protocol/conformance'
+import { runConformance } from '@form-container-spec/conformance'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { adapter } from './adapter.js'
@@ -47,7 +47,7 @@ import { searchForWorkspaceRoot } from 'vite'
 server: {
   fs: { allow: [searchForWorkspaceRoot(process.cwd()), '/absolute/path/to/src/conformance'] },
 },
-optimizeDeps: { include: ['@form-container-protocol/conformance > axe-core'] },
+optimizeDeps: { include: ['@form-container-spec/conformance > axe-core'] },
 ```
 
 Load your implementation's stylesheet from the adapter. Placement, visibility and button order are judged from the rendered layout.

@@ -3,7 +3,7 @@
  * would: DOM nodes persist across re-renders, `attrs` are HTML attributes, and re-creating a part
  * re-creates its elements.
  */
-import { domAttributes, type NodeSpec } from '@form-container-protocol/conformance'
+import { domAttributes, type NodeSpec } from '@form-container-spec/conformance'
 import { render } from 'lit'
 import { Directive, directive } from 'lit/directive.js'
 

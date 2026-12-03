@@ -8,7 +8,7 @@ This appendix is informative.
 
 To run it against an implementation:
 
-1. Add the package `@form-container-protocol/conformance` to the implementation's development dependencies.
+1. Add the package `@form-container-spec/conformance` to the implementation's development dependencies.
 2. Write an adapter that mounts the container, applies prop changes, and exposes the state and actions of §7.
 3. Call `runConformance(...)` from a Vitest browser-mode test file, once with `levels: ['MUST']` and, separately, with `levels: ['SHOULD']`.
 

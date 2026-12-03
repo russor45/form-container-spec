@@ -15,7 +15,7 @@ import type {
   Mounted,
   SpecProps,
   Slots,
-} from '@form-container-protocol/conformance'
+} from '@form-container-spec/conformance'
 import { FCS_SLOTS, FcsFormContainer } from '../../src/public-api'
 import { NodesDirective } from './node-renderer'
 

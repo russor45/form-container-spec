@@ -2,7 +2,7 @@ import type {
   Adapter,
   SlotRenderer as SuiteRenderer,
   Slots as SuiteSlots,
-} from '@form-container-protocol/conformance'
+} from '@form-container-spec/conformance'
 import '../../src/index.js'
 import type { FcsFormContainer, SlotRenderer, Slots } from '../../src/index.js'
 import { toRenderable } from './node-spec.js'

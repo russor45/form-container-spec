@@ -13,7 +13,7 @@ and [DESIGN.md](DESIGN.md) for the design.
 
 ```ts
 import { html } from 'lit'
-import '@form-container-protocol/lit'
+import '@form-container-spec/lit'
 
 const container = document.createElement('fcs-form-container')
 

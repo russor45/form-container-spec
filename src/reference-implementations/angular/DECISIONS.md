@@ -176,7 +176,7 @@ Entries marked `NG-nn` also have an entry in [AMBIGUITY-LOG.md](AMBIGUITY-LOG.md
 
 ## D-15 Public API and packaging
 
-- **Choice:** package `@form-container-protocol/angular` exporting `FcsFormContainer`, the four slot directives,
+- **Choice:** package `@form-container-spec/angular` exporting `FcsFormContainer`, the four slot directives,
   `FCS_SLOTS` (all four, for `imports`), `provideFormContainer`, and the §4/§6 types.
 - **Alternatives:** an `NgModule`; secondary entry points.
 - **Spec:** §4.

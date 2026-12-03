@@ -1,5 +1,5 @@
 {
-  "name": "@form-container-protocol/shadcn",
+  "name": "@form-container-spec/shadcn",
   "version": "0.9.0",
   "description": "Form Container Specification v0.9.0 reference implementation for React 19, Radix and shadcn/ui",
   "license": "Apache-2.0",
@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
-    "@form-container-protocol/conformance": "link:../../conformance",
+    "@form-container-spec/conformance": "link:../../conformance",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^22.0.0",
     "@types/react": "^19.2.0",

@@ -1,5 +1,5 @@
 {
-  "name": "@form-container-protocol/conformance",
+  "name": "@form-container-spec/conformance",
   "version": "0.1.0",
   "description": "Framework-agnostic DOM conformance suite for the Form Container Specification",
   "license": "Apache-2.0",

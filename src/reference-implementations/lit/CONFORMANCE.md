@@ -2,7 +2,7 @@
 
 ## 1. Statement
 
-`<fcs-form-container>` (`@form-container-protocol/lit` 0.1.0) claims conformance to the Form Container
+`<fcs-form-container>` (`@form-container-spec/lit` 0.1.0) claims conformance to the Form Container
 Specification v0.9.0 for the **implementation** class (§1.2): it satisfies the MUST and MUST NOT
 requirements addressed to implementations in §3–§11, as shown by the automated runs and the
 attestations below. Where the text allows more than one reading, the claim holds for the readings in

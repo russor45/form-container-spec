@@ -5,7 +5,7 @@ import { button, closed, control, dialog, flush, form, mount, opened, sleep, typ
 
 const UNSUFFIXED = /^[^-]+-form$/
 const claimedIds = (): number =>
-  (globalThis as { [key: symbol]: Set<string> | undefined })[Symbol.for('form-container-protocol.ids')]?.size ?? 0
+  (globalThis as { [key: symbol]: Set<string> | undefined })[Symbol.for('form-container-spec.ids')]?.size ?? 0
 
 describe('StrictMode double effects', () => {
   it.each(['center', 'right', 'inline'] as Position[])(

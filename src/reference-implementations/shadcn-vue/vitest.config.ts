@@ -35,7 +35,7 @@ const conformanceProject = (name: string, file: string) => ({
   resolve,
   server,
   // The suite brings its own axe-core.
-  optimizeDeps: { include: [...dependencies, '@form-container-protocol/conformance > axe-core'] },
+  optimizeDeps: { include: [...dependencies, '@form-container-spec/conformance > axe-core'] },
   test: { name, include: [`tests/conformance/${file}`], browser: browser() },
 })
 

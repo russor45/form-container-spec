@@ -4,7 +4,7 @@ export interface IdClaim {
 }
 
 // Shared through `globalThis`, so two bundled copies of the library still see each other.
-const REGISTRY = Symbol.for('form-container-protocol.ids')
+const REGISTRY = Symbol.for('form-container-spec.ids')
 
 /**
  * Makes a framework id unique within the document. React's `useId()` restarts in every root,
