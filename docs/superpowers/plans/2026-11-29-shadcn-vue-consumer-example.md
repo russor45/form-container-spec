@@ -106,8 +106,8 @@ Expected: FAIL, `ENOENT … registry.json`.
 ```json
 {
   "$schema": "https://shadcn-vue.com/schema/registry.json",
-  "name": "form-container-protocol",
-  "homepage": "https://github.com/russor45/form-container-protocol",
+  "name": "form-container-spec",
+  "homepage": "https://github.com/russor45/form-container-spec",
   "items": [
     {
       "name": "form-container",
@@ -133,7 +133,7 @@ Expected: all pass (previous 314 plus 4), no lint or type errors.
 
 - [ ] **Step 6: Update the docs**
 
-- Reference `README.md`: replace "Install", "Peer dependency" and "Styles" with: `pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-protocol/main/src/references/shadcn-vue/public/r/form-container.json` (or a local path to that file); files land in `src/components/base/form-container/`; import from `@/components/base/form-container`; the item installs `reka-ui`, `class-variance-authority`, `@lucide/vue` and the shadcn `button`; Tailwind sees the classes because the source is in the project. Replace the `build` row in "Scripts" with `registry:build`. Change the "Development warnings" note to say the copied source relies on the bundler defining `process.env.NODE_ENV`, as Vite and webpack do.
+- Reference `README.md`: replace "Install", "Peer dependency" and "Styles" with: `pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-container-spec/main/src/references/shadcn-vue/public/r/form-container.json` (or a local path to that file); files land in `src/components/base/form-container/`; import from `@/components/base/form-container`; the item installs `reka-ui`, `class-variance-authority`, `@lucide/vue` and the shadcn `button`; Tailwind sees the classes because the source is in the project. Replace the `build` row in "Scripts" with `registry:build`. Change the "Development warnings" note to say the copied source relies on the bundler defining `process.env.NODE_ENV`, as Vite and webpack do.
 - `CONFORMANCE.md`: no change to the mappings; update any `src/index.ts` mention.
 - `.roo/rules/shadcn-vue.md`: "Utils are in the `src/references/shadcn-vue/src/lib/utils.ts` file."
 - Root `README.md` "Implementations": "Reference implementation: [shadcn-vue registry item `form-container`](src/references/shadcn-vue)" and keep the consumer link.

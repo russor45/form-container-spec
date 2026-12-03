@@ -23,7 +23,7 @@ Everything else in the repository, and in particular:
 - `docs/` (all of it, including `docs/CHANGELOG.md` and `docs/superpowers/`)
 - `project-documentation/`, `.roo/`, `README.md`, `CONTRIBUTING.md`
 - git history: no `git log -p`, `git show`, `git diff` against other branches or commits, `git blame`, or checking out other refs. `git status`, `git add`, `git commit`, and `git diff` of your own uncommitted changes are fine.
-- any copy of this project outside the repo: do not search the web or GitHub for "Form Container Specification", "form-container-protocol", or the spec's prop names
+- any copy of this project outside the repo: do not search the web or GitHub for "Form Container Specification", "form-container-spec", or the spec's prop names
 
 Some allowed files link to forbidden ones (the conformance README links to three reference adapters; Appendix E shows a `cd` into a reference folder). **Do not follow those links.**
 
