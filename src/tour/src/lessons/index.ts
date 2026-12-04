@@ -6,5 +6,17 @@ import { serverErrors } from './04-server-errors.ts'
 import { lostWork } from './05-lost-work.ts'
 import { lateLoad } from './06-late-load.ts'
 import { severalActions } from './07-several-actions.ts'
+import { yourLook } from './08-your-look.ts'
+import { accessibility } from './09-accessibility.ts'
 
-export const lessons: Lesson[] = [drawer, dirty, doubleSubmit, serverErrors, lostWork, lateLoad, severalActions]
+export const lessons: Lesson[] = [
+  drawer,
+  dirty,
+  doubleSubmit,
+  serverErrors,
+  lostWork,
+  lateLoad,
+  severalActions,
+  yourLook,
+  accessibility,
+]

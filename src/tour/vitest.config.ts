@@ -15,6 +15,8 @@ export default mergeConfig(
   defineConfig({
     test: {
       include: ['tests/**/*.test.ts'],
+      // Lessons press real keys and read focus; parallel files would steal focus from each other.
+      fileParallelism: false,
       browser: {
         enabled: true,
         headless: true,

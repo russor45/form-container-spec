@@ -208,3 +208,7 @@
   }
   .icon-btn:hover { background: var(--surface-2); }
 }
+@layer components {
+  .announced { margin-top: .9rem; padding: .6rem .8rem; border: 1px dashed var(--border); border-radius: 10px; }
+  .announced p { margin: .25rem 0 0; font-family: var(--mono); font-size: .85rem; }
+}

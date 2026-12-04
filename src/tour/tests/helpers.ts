@@ -62,6 +62,9 @@ export async function openDemo(root: Element, which: 'typical' | 'fcs'): Promise
   demo.querySelector<HTMLButtonElement>('[data-open]')!.click()
   await settle(demo)
   await wait(30)
+  // Let entry transitions finish, so that colours (axe) and positions are final.
+  const containers = demo.querySelectorAll<HTMLElement>('dialog[open], [data-fcs-container]')
+  await Promise.allSettled([...containers].flatMap((c) => c.getAnimations().map((a) => a.finished)))
   return demo
 }
 
@@ -85,3 +88,10 @@ export async function expectNoAxeViolations(el: Element): Promise<void> {
   )
   expect(summary, summary.join('\n')).toEqual([])
 }
+
+/** Resolves on the container's `fcs-close-complete`, or fails after `withinMs`. */
+export const closeComplete = (el: Element, withinMs = 3000) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`no fcs-close-complete within ${withinMs} ms`)), withinMs)
+    el.addEventListener('fcs-close-complete', () => (clearTimeout(timer), resolve()), { once: true })
+  })
