@@ -103,5 +103,6 @@ export const serverErrors: Lesson = {
 </FormContainer>`,
     highlight: [8, 10, 12, 17],
   },
+  more: [{ label: '§6 Exception Handling', href: `${SPEC}#exception-handling` }],
   spec: { label: '§6 Submission Contract', href: `${SPEC}#6-submission-contract` },
 }

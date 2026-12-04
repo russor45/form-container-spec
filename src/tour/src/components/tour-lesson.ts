@@ -70,6 +70,9 @@ export class TourLesson extends LitElement {
       </details>
       <p class="lesson-spec">
         <a data-spec href=${lesson.spec.href} target="_blank" rel="noopener">Read it in the spec: ${lesson.spec.label}</a>
+        ${(lesson.more ?? []).map(
+          (link) => html`<span class="text-muted"> · </span><a href=${link.href} target="_blank" rel="noopener">${link.label}</a>`,
+        )}
       </p>
     </section>`
   }

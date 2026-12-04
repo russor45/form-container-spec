@@ -73,5 +73,6 @@ export const drawer: Lesson = {
 </FormContainer>`,
     highlight: [2, 3],
   },
+  more: [{ label: '§10.1 Position Changes', href: `${SPEC}#position-changes` }],
   spec: { label: '§3 Position-Based Containers', href: `${SPEC}#3-position-based-containers` },
 }

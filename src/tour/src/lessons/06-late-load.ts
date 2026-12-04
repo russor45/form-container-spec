@@ -3,7 +3,7 @@ import type { SlotData, SubmitData, SubmitResult } from '@form-container-spec/li
 import { createdCounter, FcsDemo } from '../lib/demo.ts'
 import type { PersonRecord } from '../lib/fake-server.ts'
 import type { Lesson } from '../lib/lesson.ts'
-import { APPENDIX_D } from '../lib/spec-links.ts'
+import { APPENDIX_D, SPEC } from '../lib/spec-links.ts'
 import '../naive/typical-late-load.ts'
 
 const RECORDS = [
@@ -145,5 +145,6 @@ setItem(loaded)
 containerRef.current?.resetDirtyBaseline()`,
     highlight: [4, 9, 19],
   },
+  more: [{ label: '§8 Dirty Tracking', href: `${SPEC}#dirty-tracking` }],
   spec: { label: 'Appendix D, Loading Values After Opening', href: `${APPENDIX_D}#loading-values-after-opening` },
 }

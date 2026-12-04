@@ -133,5 +133,6 @@ export const lostWork: Lesson = {
     highlight: [3, 4, 5, 6, 9],
   },
   settings: [['dirtyInactivityMs', '10000']],
+  more: [{ label: '§8 Dirty Inactivity', href: `${SPEC}#dirty-inactivity` }],
   spec: { label: '§8 Leaving a Guarded Container', href: `${SPEC}#leaving-a-guarded-container` },
 }
