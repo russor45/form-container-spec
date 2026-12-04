@@ -123,3 +123,4 @@ fcs-form-container .confirm-bar {
 fcs-form-container [data-fcs-region='notifications'] .confirm-bar p { flex: 1; margin: 0; color: var(--text); font-weight: 600; }
 fcs-form-container [data-fcs-region='notifications'] p.reminder { color: var(--warn); font-weight: 600; }
 fcs-form-container .btn.danger { background: var(--err); border-color: var(--err); color: var(--accent-ink); }
+fcs-form-container [data-fcs-region='content'] .loading { color: var(--muted); font-style: italic; }
