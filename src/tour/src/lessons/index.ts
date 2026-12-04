@@ -1,5 +1,6 @@
 import type { Lesson } from '../lib/lesson.ts'
 import { drawer } from './01-drawer.ts'
 import { doubleSubmit } from './03-double-submit.ts'
+import { serverErrors } from './04-server-errors.ts'
 
-export const lessons: Lesson[] = [drawer, doubleSubmit]
+export const lessons: Lesson[] = [drawer, doubleSubmit, serverErrors]
