@@ -10,5 +10,17 @@ export default defineConfig({
   // The Lit package ships TypeScript source and has its own node_modules: one copy of Lit only.
   resolve: { dedupe: ['lit'] },
   server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), engine] } },
-  optimizeDeps: { include: ['lit', 'lit/directives/keyed.js', 'axe-core', 'shiki'] },
+  optimizeDeps: {
+    include: [
+      'lit',
+      'lit/directives/keyed.js',
+      'lit/directives/unsafe-html.js',
+      'axe-core',
+      'shiki/core',
+      'shiki/engine/javascript',
+      'shiki/langs/tsx.mjs',
+      'shiki/themes/github-light.mjs',
+      'shiki/themes/github-dark.mjs',
+    ],
+  },
 })
