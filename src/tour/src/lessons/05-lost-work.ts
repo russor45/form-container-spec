@@ -43,6 +43,8 @@ class LostWorkDemo extends FcsDemo {
       },
       onDirtyInactivity: () => this.#setReminder(true),
       onCloseComplete: () => {
+        // "Discard changes" while asking closes without an answer: settle the question too.
+        this.#confirm?.(false)
         this.#confirm = undefined
         this.#setReminder(false)
       },

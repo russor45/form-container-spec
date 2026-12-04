@@ -126,6 +126,22 @@ describe('observe', () => {
     expect(observer.log.at(-1)).toMatchObject({ kind: 'close-start', detail: 'cancel' })
   })
 
+  it('a close that bypasses a pending onCloseStart does not leave the next opening in confirmingClose', async () => {
+    const { el, observer } = demo({ onSubmit: () => undefined, onCloseStart: () => new Promise<boolean>(() => {}) })
+    el.open = true
+    await el.updateComplete
+    await wait(20)
+    el.requestClose('cancel')
+    expect(observer.snapshot().state).toBe('confirmingClose')
+    const closed = new Promise((resolve) => el.addEventListener('fcs-close-complete', resolve, { once: true }))
+    el.open = false // "Discard changes" while the confirmation is still showing
+    await closed
+    el.open = true
+    await el.updateComplete
+    await wait(20)
+    expect(observer.snapshot().state).toBe('idle')
+  })
+
   it('dispose restores the original callbacks', () => {
     const onSubmit = () => undefined
     const { el, observer } = demo({ onSubmit })

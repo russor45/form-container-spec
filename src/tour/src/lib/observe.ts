@@ -49,9 +49,17 @@ export class Observer extends EventTarget {
   readonly #originals = new Map<CallbackName, Fn | undefined>()
   readonly #log: LogEntry[] = []
   #confirming = 0
+  /** Bumped when a close completes: a confirmation still pending then belongs to an earlier opening. */
+  #confirmEpoch = 0
   #lastDataState: string | null = null
   readonly #mutations: MutationObserver
   readonly #onEvent = () => this.#reread()
+  /** Setting `open` to false bypasses a pending `onCloseStart`, which may then never answer. */
+  readonly #onCloseComplete = () => {
+    this.#confirming = 0
+    this.#confirmEpoch++
+    this.#reread()
+  }
 
   constructor(el: FcsFormContainer) {
     super()
@@ -60,6 +68,7 @@ export class Observer extends EventTarget {
     for (const name of ['fcs-state-change', 'fcs-dirty-change', 'fcs-open-change', 'fcs-close-complete']) {
       el.addEventListener(name, this.#onEvent)
     }
+    el.addEventListener('fcs-close-complete', this.#onCloseComplete)
     this.#mutations = new MutationObserver(() => this.#reread())
     this.#mutations.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] })
     this.#lastDataState = this.#dataState()
@@ -100,6 +109,7 @@ export class Observer extends EventTarget {
     for (const name of ['fcs-state-change', 'fcs-dirty-change', 'fcs-open-change', 'fcs-close-complete']) {
       this.#el.removeEventListener(name, this.#onEvent)
     }
+    this.#el.removeEventListener('fcs-close-complete', this.#onCloseComplete)
     this.#mutations.disconnect()
   }
 
@@ -154,8 +164,10 @@ export class Observer extends EventTarget {
       case 'onCloseStart':
         return (reason: string) => {
           this.#confirming++
+          const epoch = this.#confirmEpoch
           this.#add('close-start', reason)
           const done = () => {
+            if (epoch !== this.#confirmEpoch) return
             this.#confirming = Math.max(0, this.#confirming - 1)
             this.#reread()
           }
