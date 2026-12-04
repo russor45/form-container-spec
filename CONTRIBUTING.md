@@ -11,6 +11,7 @@ Welcome! We're thrilled you're interested in contributing to the Form Container 
 - `docs/` — Extended documentation, mental models, migration guides
 - `docs/HISTORY.md` — Versioned evolution of the specification
 - `src/examples/` — Reference implementations (e.g., ShadCN Vue)
+- `src/tour/` — A Tour of FormContainer: guided, problem-first lessons on a real implementation
 - `tests/` — Specification compliance tests
 
 ---

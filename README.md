@@ -38,6 +38,7 @@ This specification formalizes the behavioral contract for form containers—how 
 /src/conformance/                 # Conformance suite for any implementation
 /src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn, lit, angular)
 /src/consumers/                   # Example applications that use them (shadcn-vue, shadcn, angular)
+/src/tour/                        # A Tour of FormContainer: guided, problem-first lessons on a real implementation
 /docs/                            # Specification at a glance, FAQ, changelog, history, diagrams
 ```
 
