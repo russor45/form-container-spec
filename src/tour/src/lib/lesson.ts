@@ -25,6 +25,8 @@ export interface Lesson {
   /** Illustrative React-like code; `highlight` holds 1-based line numbers. */
   code: { source: string; highlight: number[] }
   spec: { label: string; href: string }
+  /** Settings the inspector shows beside the state, for example a timer duration. */
+  settings?: Array<[string, string]>
   /** The sandbox has no steps, comparison or "What happened". */
   bare?: boolean
 }

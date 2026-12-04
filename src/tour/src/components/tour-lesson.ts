@@ -63,7 +63,7 @@ export class TourLesson extends LitElement {
             <strong>What happened</strong>
             <p>${lesson.whatHappened}</p>
           </div>`}
-      <tour-inspector .observer=${this.observer}></tour-inspector>
+      <tour-inspector .observer=${this.observer} .extra=${lesson.settings ?? []}></tour-inspector>
       <details class="code-details">
         <summary>How you turn it on</summary>
         <tour-code .source=${lesson.code.source} .highlight=${lesson.code.highlight}></tour-code>

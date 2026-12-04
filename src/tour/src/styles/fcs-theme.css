@@ -115,3 +115,11 @@ fcs-form-container [data-fcs-region] .header-select :is(select, input) {
 fcs-form-container [data-fcs-region='content'] .field-error { margin: .3rem 0 0; min-height: 0; font-size: .82rem; color: var(--err); }
 fcs-form-container [data-fcs-region='content'] .field-error:empty { display: none; }
 fcs-form-container .footer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+fcs-form-container .confirm-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+  margin: .5rem 0; padding: .6rem .75rem; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--warn);
+}
+fcs-form-container [data-fcs-region='notifications'] .confirm-bar p { flex: 1; margin: 0; color: var(--text); font-weight: 600; }
+fcs-form-container [data-fcs-region='notifications'] p.reminder { color: var(--warn); font-weight: 600; }
+fcs-form-container .btn.danger { background: var(--err); border-color: var(--err); color: var(--accent-ink); }
