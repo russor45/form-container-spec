@@ -103,3 +103,12 @@ fcs-form-container [data-fcs-default-footer] button[type='submit'] {
   background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
 }
 fcs-form-container :is([data-fcs-default-footer] button, [data-fcs-region='notifications'] button):hover { filter: brightness(1.06); }
+
+/* Small controls that a lesson puts in the header or footer slot. */
+fcs-form-container [data-fcs-region] .header-select {
+  display: flex; align-items: center; gap: .4rem; margin: 0;
+  font-size: .8rem; font-weight: 500; color: var(--muted);
+}
+fcs-form-container [data-fcs-region] .header-select :is(select, input) {
+  display: inline-block; width: auto; margin: 0; padding: .25rem .45rem; font-size: .8rem;
+}
