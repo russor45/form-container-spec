@@ -8,6 +8,7 @@ import { lateLoad } from './06-late-load.ts'
 import { severalActions } from './07-several-actions.ts'
 import { yourLook } from './08-your-look.ts'
 import { accessibility } from './09-accessibility.ts'
+import { sandbox } from './10-sandbox.ts'
 
 export const lessons: Lesson[] = [
   drawer,
@@ -19,4 +20,5 @@ export const lessons: Lesson[] = [
   severalActions,
   yourLook,
   accessibility,
+  sandbox,
 ]

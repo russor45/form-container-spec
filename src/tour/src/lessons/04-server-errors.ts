@@ -1,9 +1,9 @@
 import { html, nothing } from 'lit'
-import type { SlotData, SubmitData, SubmitResult } from '@form-container-spec/lit'
+import type { SlotData } from '@form-container-spec/lit'
 import { createdCounter, FcsDemo } from '../lib/demo.ts'
-import { DeniedError, ValidationError } from '../lib/fake-server.ts'
 import type { Lesson } from '../lib/lesson.ts'
 import { outcomeSelect } from '../lib/outcome-select.ts'
+import { saveWithOutcomes } from '../lib/save-with-outcomes.ts'
 import { SPEC } from '../lib/spec-links.ts'
 import '../naive/typical-server-error.ts'
 
@@ -44,19 +44,7 @@ class ServerErrorsDemo extends FcsDemo {
           <button type="submit" class="btn sm primary" form=${formId}>Save</button>
         </div>`,
       },
-      onSubmit: async (data: SubmitData): Promise<SubmitResult | void> => {
-        const outcome = server.outcome
-        try {
-          await server.save(data)
-        } catch (error) {
-          if (error instanceof ValidationError) return { status: 'error', errors: { fields: error.fields }, retryable: false }
-          if (error instanceof DeniedError) return { status: 'blocked', reason: "Your account can't edit contacts." }
-          if (error instanceof TypeError && outcome === 'crash') {
-            return { status: 'error', errors: { global: ["We couldn't reach the server."] }, retryable: true }
-          }
-          throw error // the container shows its generic message, never the raw text
-        }
-      },
+      onSubmit: saveWithOutcomes(server),
     }
   }
 

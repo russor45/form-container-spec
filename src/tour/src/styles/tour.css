@@ -212,3 +212,21 @@
   .announced { margin-top: .9rem; padding: .6rem .8rem; border: 1px dashed var(--border); border-radius: 10px; }
   .announced p { margin: .25rem 0 0; font-family: var(--mono); font-size: .85rem; }
 }
+@layer components {
+  .framework-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  .framework-list li { padding: 1rem 1.1rem; }
+  .framework-list a { font-weight: 700; font-size: 1.05rem; }
+  .framework-list p { margin: .35rem 0 0; color: var(--muted); font-size: .92rem; }
+  .sandbox-controls {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .6rem 1rem;
+    width: 100%; margin: 0 0 .5rem; padding: .75rem 1rem 1rem; border: 1px solid var(--border); border-radius: 10px;
+  }
+  .sandbox-controls legend { font-size: .8rem; color: var(--muted); padding: 0 .3rem; }
+  .sandbox-controls .control { display: grid; gap: .2rem; font-size: .8rem; color: var(--muted); }
+  .sandbox-controls .control.check { display: flex; align-items: center; gap: .45rem; color: var(--text); }
+  .sandbox-controls :is(select, input:not([type='checkbox'])) {
+    font: inherit; font-size: .85rem; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px; padding: .35rem .5rem;
+  }
+  .sandbox-controls[disabled] { opacity: .6; }
+}

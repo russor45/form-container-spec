@@ -1,6 +1,14 @@
 import { html, LitElement, nothing } from 'lit'
 import { FakeServer } from '../lib/fake-server.ts'
 import type { Lesson } from '../lib/lesson.ts'
+import { APPENDIX_B, IMPLEMENTATIONS, SPEC } from '../lib/spec-links.ts'
+
+const FRAMEWORKS = [
+  ['lit', 'Lit', 'A custom element, <fcs-form-container>, that works in any page or framework. It runs this tour.'],
+  ['shadcn', 'React (shadcn/ui)', 'A React 19 component on Radix primitives, styled with shadcn/ui.'],
+  ['shadcn-vue', 'Vue (shadcn-vue)', 'A Vue 3 component on reka-ui, styled with shadcn-vue.'],
+  ['angular', 'Angular', 'An Angular component whose state is exposed as signals.'],
+] as const
 
 /** The page: a top bar with progress, a sticky table of contents with scroll-spy, and the lessons. */
 export class TourShell extends LitElement {
@@ -109,6 +117,25 @@ export class TourShell extends LitElement {
           ${this.lessons.map(
             (lesson) => html`<tour-lesson .lesson=${lesson} .server=${this.#server(lesson.slug)}></tour-lesson>`,
           )}
+          <section id="use-it" aria-labelledby="use-it-title" class="lesson closing">
+            <h2 id="use-it-title" class="lesson-title">Use it in your framework</h2>
+            <p class="lesson-why">
+              Everything above is one contract, not one library. Each reference implementation states in its
+              CONFORMANCE.md how it meets the specification, so the lessons carry over to the framework you use.
+            </p>
+            <ul class="framework-list">
+              ${FRAMEWORKS.map(
+                ([dir, name, sentence]) => html`<li class="card">
+                  <a href="${IMPLEMENTATIONS}/${dir}/README.md" target="_blank" rel="noopener">${name}</a>
+                  <p>${sentence}</p>
+                </li>`,
+              )}
+            </ul>
+            <p>
+              <a href=${SPEC} target="_blank" rel="noopener">Read the specification</a> ·
+              <a href=${APPENDIX_B} target="_blank" rel="noopener">Appendix B: the same forms in several frameworks</a>
+            </p>
+          </section>
         </main>
       </div>`
   }
