@@ -1,0 +1,28 @@
+/* Copied verbatim from the landing page (/index.html): the tour shares its visual language. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fbfbfd, #0c0e13);
+  --surface: light-dark(#ffffff, #141720);
+  --surface-2: light-dark(#f2f3f8, #1a1e29);
+  --text: light-dark(#14161c, #e7e9ef);
+  --muted: light-dark(#596075, #9ba2b4);
+  --border: light-dark(#e2e4eb, #262b39);
+  --accent: light-dark(#4f46e5, #8f8aff);
+  --accent-ink: light-dark(#ffffff, #0c0e13);
+  --accent-soft: light-dark(#eef0ff, #1d1c3a);
+  --ok: light-dark(#0f7b4b, #4ade80);
+  --err: light-dark(#c4302b, #f87171);
+  --warn: light-dark(#9a5b00, #fbbf24);
+  --code-bg: #0f1220;
+  --code-text: #d7dbea;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 30px rgb(0 0 0 / .08);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

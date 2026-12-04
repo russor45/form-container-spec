@@ -1,0 +1,105 @@
+/*
+ * Styles <fcs-form-container> only through its public hooks: [data-fcs-container], [data-position],
+ * [data-state], [data-fcs-region], [data-fcs-default-footer] and ::backdrop. Unlayered and prefixed
+ * with the element name, so these rules win over the element's own layout sheet.
+ */
+fcs-form-container > [data-fcs-container] {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font: 15px/1.55 var(--font);
+}
+fcs-form-container > div[data-fcs-container] { border-radius: var(--radius); }
+fcs-form-container > dialog[data-fcs-container][data-position='center'] { border-radius: var(--radius); }
+fcs-form-container > dialog[data-fcs-container]::backdrop {
+  background: rgb(0 0 0 / .45);
+  backdrop-filter: blur(2px);
+}
+
+/* Entry: from the panel's own edge, or a fade and scale for the centre. Exit reverses it. */
+fcs-form-container > dialog[data-fcs-container] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition:
+    opacity 220ms cubic-bezier(.2, .8, .2, 1),
+    translate 220ms cubic-bezier(.2, .8, .2, 1),
+    scale 220ms cubic-bezier(.2, .8, .2, 1);
+}
+@starting-style {
+  fcs-form-container > dialog[data-fcs-container][data-position='left'][open] { translate: -100% 0; }
+  fcs-form-container > dialog[data-fcs-container][data-position='right'][open] { translate: 100% 0; }
+  fcs-form-container > dialog[data-fcs-container][data-position='top'][open] { translate: 0 -100%; }
+  fcs-form-container > dialog[data-fcs-container][data-position='bottom'][open] { translate: 0 100%; }
+  fcs-form-container > dialog[data-fcs-container][data-position='center'][open] { opacity: 0; scale: .96; }
+}
+fcs-form-container > dialog[data-fcs-container][data-state='closing'] {
+  transition:
+    opacity 160ms cubic-bezier(.4, 0, 1, 1),
+    translate 160ms cubic-bezier(.4, 0, 1, 1),
+    scale 160ms cubic-bezier(.4, 0, 1, 1);
+}
+fcs-form-container > dialog[data-fcs-container][data-position='left'][data-state='closing'] { translate: -100% 0; opacity: 1; }
+fcs-form-container > dialog[data-fcs-container][data-position='right'][data-state='closing'] { translate: 100% 0; opacity: 1; }
+fcs-form-container > dialog[data-fcs-container][data-position='top'][data-state='closing'] { translate: 0 -100%; opacity: 1; }
+fcs-form-container > dialog[data-fcs-container][data-position='bottom'][data-state='closing'] { translate: 0 100%; opacity: 1; }
+fcs-form-container > dialog[data-fcs-container][data-position='center'][data-state='closing'] { opacity: 0; scale: .96; }
+
+@media (prefers-reduced-motion: reduce) {
+  fcs-form-container > dialog[data-fcs-container],
+  fcs-form-container > dialog[data-fcs-container][data-state='closing'] {
+    translate: 0 0;
+    scale: 1;
+    transition: none;
+  }
+  fcs-form-container > dialog[data-fcs-container][data-state='closing'] { opacity: 0; }
+}
+
+/* Regions */
+fcs-form-container [data-fcs-region='header'] {
+  padding: 1rem 1.25rem .25rem;
+}
+fcs-form-container [data-fcs-region='header'] :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0; font-size: 1.1rem; font-weight: 650; letter-spacing: -.01em;
+}
+fcs-form-container [data-fcs-region='content'] { padding: .75rem 1.25rem; }
+fcs-form-container [data-fcs-region='notifications'] { padding: 0 1.25rem; }
+fcs-form-container [data-fcs-region='notifications'] p { margin: .4rem 0; color: var(--err); font-size: .9rem; }
+fcs-form-container [data-fcs-region='footer'] {
+  padding: .75rem 1.25rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+fcs-form-container [data-fcs-region='content'] label { display: block; margin-block: .55rem; font-size: .88rem; font-weight: 550; }
+
+/* Form controls get the landing page's input style. */
+fcs-form-container [data-fcs-region] :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) {
+  display: block;
+  width: 100%;
+  margin-top: .25rem;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: .45rem .65rem;
+}
+fcs-form-container [data-fcs-region] [aria-invalid='true'] { border-color: var(--err); }
+fcs-form-container [data-fcs-region] :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+/* Buttons get the landing page's button style. */
+fcs-form-container :is([data-fcs-default-footer] button, [data-fcs-region='notifications'] button) {
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .55rem 1rem; border-radius: 10px;
+  font: 600 .9rem/1 var(--font);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+}
+fcs-form-container [data-fcs-default-footer] button[type='submit'] {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+}
+fcs-form-container :is([data-fcs-default-footer] button, [data-fcs-region='notifications'] button):hover { filter: brightness(1.06); }
