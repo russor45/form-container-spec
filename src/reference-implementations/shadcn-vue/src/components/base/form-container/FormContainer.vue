@@ -2,6 +2,7 @@
   <component
     :is="shell" v-bind="{ ...$attrs, ...shellProps }" :class="props.class"
     @close-request="machine.closeRequest" @surface-change="setSurfaceMounted" @return-focus="surface.returnFocus"
+    @focus-ready="surface.focusReady"
   >
     <SurfaceHost v-if="surface.element.value" @attach="surface.attach" @detach="surface.detach" />
     <!-- On the server, and while hydrating, there is no surface and the shell renders the regions. -->

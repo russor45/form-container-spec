@@ -199,6 +199,10 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       // Inline forms never take focus, except for an element the consumer marked `autofocus`.
       if (regions.content) getAutofocusTarget(regions.content)?.focus()
       return
+    } else if (!trapReady) {
+      // The positioned shell's focus trap is not active yet; see `focusReady`.
+      focusOnTrapReady = true
+      return
     }
     const target = getInitialFocusTarget(container, regions.content)
     target.focus()
@@ -266,7 +270,29 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
 
   function setSurfaceMounted(mounted: boolean): void {
     surfaceMounted = mounted
-    if (!mounted) completeExit()
+    // A newly mounted positioned shell has a trap that is not active until `focusReady`. A focus
+    // move may already be waiting for it: the surface is attached before this runs.
+    trapReady = false
+    if (!mounted) {
+      focusOnTrapReady = false
+      completeExit()
+    }
+  }
+
+  // ── Initial focus and the positioned shell's focus trap ──────────────
+  /**
+   * Whether the positioned shell's focus trap is active. Until then a menu or popover the container
+   * was opened from may still trap focus, and focus moved into the container would be pulled back.
+   */
+  let trapReady = false
+  /** An opening's focus move waits for the trap. */
+  let focusOnTrapReady = false
+
+  function focusReady(): void {
+    trapReady = true
+    if (!focusOnTrapReady) return
+    focusOnTrapReady = false
+    if (isOpen()) moveFocus('opening')
   }
 
   // ── Focus return (§8.1) ──────────────────────────────────────────────
@@ -473,6 +499,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       attach,
       detach,
       returnFocus,
+      focusReady,
     },
     exposed: {
       isDirty,
