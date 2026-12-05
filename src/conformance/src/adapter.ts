@@ -51,6 +51,10 @@ export interface SpecProps {
   dirtyInactivityMs?: number
   onDirtyInactivity?: () => void
   formKey?: string | number
+  /** §6, Custom Form Values (optional feature). */
+  getValues?: () => Record<string, unknown>
+  /** §8, Dirty Tracking (optional feature). */
+  valuesEqual?: (baseline: Record<string, unknown>, current: Record<string, unknown>) => boolean
 }
 
 export interface SlotData {
@@ -63,6 +67,8 @@ export interface SlotData {
   requestClose(reason: ActionCloseReason): void
   retry(): void
   restart(): void
+  /** Present when the implementation supports custom form values (§6). */
+  notifyValueChange?(): void
 }
 
 export type SlotRenderer = (data: SlotData) => NodeSpec | NodeSpec[]
@@ -98,6 +104,8 @@ export interface Mounted {
     requestClose(reason: ActionCloseReason): void
     retry(): void
     restart(): void
+    /** Present when the implementation supports custom form values (§6). */
+    notifyValueChange?(): void
   }
   /** Resolves once pending renders are applied, for example Vue's `nextTick`. */
   flush(): Promise<void>
@@ -115,6 +123,8 @@ export interface Capabilities {
   /** Accessible name of the retry control, only if the implementation presents one. */
   retryLabel?: string
   locateRegion?(container: Element, name: RegionName): Element | null
+  /** Whether the implementation supports custom form values (§6, MAY). Default false. */
+  customFormValues?: boolean
 }
 
 export interface Adapter {

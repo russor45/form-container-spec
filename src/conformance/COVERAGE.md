@@ -7,8 +7,8 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 
 | Level | auto | manual | consumer |
 | --- | --- | --- | --- |
-| MUST | 142 | 5 | 6 |
-| SHOULD | 17 | 6 | 10 |
+| MUST | 153 | 4 | 7 |
+| SHOULD | 18 | 7 | 11 |
 
 | Requirement | Section | Level | Check | Summary | Tests |
 | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,14 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-6-data-absent` | 6 | MUST | auto | A name without entries has no key | A name without entries has no key |
 | `FCS-6-data-formdata` | 6 | MUST | auto | Submit data matches new FormData(form) without a submitter | Submit data matches new FormData(form) without a submitter (disabled controls, submitter and files) |
 | `FCS-6-submit-details` | 6 | MUST | auto | onSubmit receives the submitter of the submit event | onSubmit receives the submitter of the submit event |
-| `FCS-6-library-same-source` | 6 | MUST | manual | A form library source is also used for dirty tracking | — |
+| `FCS-6-values-all-parts` | 6 | MUST | auto | Custom form values, if supported, come with getValues, valuesEqual and notifyValueChange | Custom form values, if supported, come with getValues, valuesEqual and notifyValueChange |
+| `FCS-6-values-data` | 6 | MUST | auto | With getValues, the submit data is its result | With getValues, the submit data is its result (no named controls)<br>With getValues, the submit data is its result (named controls do not contribute) |
+| `FCS-6-values-dirty` | 6 | MUST | auto | With getValues, dirty tracking, its recaptures, the close guard and the inactivity timer use its values | With getValues, dirty tracking, its recaptures, the close guard and the inactivity timer use its values (preventCloseWhenDirty)<br>With getValues, dirty tracking, its recaptures, the close guard and the inactivity timer use its values (recapture after success)<br>With getValues, dirty tracking, its recaptures, the close guard and the inactivity timer use its values (resetDirtyBaseline)<br>With getValues, dirty tracking, its recaptures, the close guard and the inactivity timer use its values (notifyValueChange restarts the inactivity timer)<br>With getValues, dirty tracking, its recaptures, the close guard and the inactivity timer use its values (a pending submission keeps the supplied baseline) |
+| `FCS-6-values-baseline-copy` | 6 | MUST | auto | The baseline is a copy that later changes to the returned object cannot change | The baseline is a copy that later changes to the returned object cannot change (mutating the returned object) |
+| `FCS-6-values-throw-submit` | 6 | MUST | auto | A getValues throw while collecting data is interpreted as a thrown error | A getValues throw while collecting data is interpreted as a thrown error |
+| `FCS-6-values-throw-dirty` | 6 | MUST | auto | A getValues throw while evaluating isDirty leaves isDirty unchanged | A getValues throw while evaluating isDirty leaves isDirty unchanged |
+| `FCS-6-values-document-support` | 6 | SHOULD | manual | An implementation without custom form values says so in its documentation | — |
+| `FCS-6-consumer-values-cheap` | 6 | SHOULD | consumer | getValues returns plain data cheaply and synchronously | — |
 | `FCS-6-undefined-success` | 6 | MUST | auto | An undefined or null result is treated as success | An undefined or null result is treated as success |
 | `FCS-6-unknown-result` | 6 | MUST | auto | Any other unrecognised result is treated as a thrown error | Any other unrecognised result is treated as a thrown error |
 | `FCS-6-error-without-errors` | 6 | MUST | auto | An error result without errors has empty errors | An error result without errors has empty errors |
@@ -63,6 +70,7 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-7-retry-action` | 7 | MUST | auto | retry submits the form again, only in idle after a retryable error | retry submits the form again, only in idle after a retryable error<br>retry submits the form again, only in idle after a retryable error (no effect ${detail})<br>retry submits the form again, only in idle after a retryable error (no effect before any submission)<br>retry submits the form again, only in idle after a retryable error (no effect while submitting)<br>retry submits the form again, only in idle after a retryable error (no effect while confirming a close)<br>retry submits the form again, only in idle after a retryable error (no effect once closed)<br>retry submits the form again, only in idle after a retryable error (constraint validation runs)<br>retry submits the form again, only in idle after a retryable error (without a submitter once it has been removed) |
 | `FCS-7-request-close-guarded` | 7 | MUST | auto | requestClose is subject to the close guards | requestClose is subject to the close guards (preventCloseWhenDirty)<br>requestClose is subject to the close guards (from slot content) |
 | `FCS-7-request-close-closed` | 7 | MUST | auto | requestClose has no effect while closing or closed | requestClose has no effect while closing or closed |
+| `FCS-7-notify-action` | 7 | MUST | auto | notifyValueChange is exposed to the consumer and to slot content when custom form values are supported | notifyValueChange is exposed to the consumer and to slot content when custom form values are supported (consumer and slots) |
 | `FCS-7-standard-patterns` | 7 | MUST | manual | State is exposed through the framework's standard patterns | — |
 | `FCS-8-controlled-visibility` | 8 | MUST | auto | The container does not change its own visibility | The container does not change its own visibility |
 | `FCS-8-never-open-true` | 8 | MUST | auto | onOpenChange(true) is never called | onOpenChange(true) is never called |
@@ -79,7 +87,13 @@ Check types: **auto** is tested by the suite, **manual** cannot be checked autom
 | `FCS-8-dirty-sync` | 8 | MUST | auto | isDirty updates synchronously on input and change | isDirty updates synchronously on input and change |
 | `FCS-8-dirty-reset` | 8 | MUST | auto | isDirty is updated after a reset has been applied, honouring cancellation | isDirty is updated after a reset has been applied, honouring cancellation (a reset button)<br>isDirty is updated after a reset has been applied, honouring cancellation (a cancelled reset) |
 | `FCS-8-dirty-by-value` | 8 | MUST | auto | Values are compared by value, files by their metadata | Values are compared by value, files by their metadata (reverting a text value)<br>Values are compared by value, files by their metadata (order of entries with one name)<br>Values are compared by value, files by their metadata (files by name, size, type and time)<br>Values are compared by value, files by their metadata (an emptied file input is clean) |
-| `FCS-8-library-api-changes` | 8 | MUST | manual | Changes through an implementation or form library API are observed | — |
+| `FCS-8-library-api-changes` | 8 | MUST | manual | Changes through the implementation's API are observed | — |
+| `FCS-8-notify-observable` | 8 | MUST | auto | notifyValueChange is an observable value change | notifyValueChange is an observable value change (dirty, then clean again)<br>notifyValueChange is an observable value change (onDirtyChange follows)<br>notifyValueChange is an observable value change (in FormData mode) |
+| `FCS-8-equal-default` | 8 | MUST | auto | Supplied values are compared by value: primitives, dates, files, arrays and plain objects | Supplied values are compared by value: primitives, dates, files, arrays and plain objects (fresh objects with equal contents)<br>Supplied values are compared by value: primitives, dates, files, arrays and plain objects (arrays by order, kinds distinct)<br>Supplied values are compared by value: primitives, dates, files, arrays and plain objects (files by their metadata) |
+| `FCS-8-equal-undefined-key` | 8 | SHOULD | auto | An own key whose value is undefined equals a missing key | An own key whose value is undefined equals a missing key |
+| `FCS-8-equal-override` | 8 | MUST | auto | valuesEqual replaces every comparison, with or without getValues | valuesEqual replaces every comparison, with or without getValues (with getValues)<br>valuesEqual replaces every comparison, with or without getValues (in FormData mode)<br>valuesEqual replaces every comparison, with or without getValues (used for every comparison) |
+| `FCS-8-equal-throw` | 8 | MUST | auto | A throwing valuesEqual counts as not equal | A throwing valuesEqual counts as not equal |
+| `FCS-8-consumer-equal-pure` | 8 | MUST | consumer | valuesEqual is synchronous, deterministic, free of side effects and non-mutating | — |
 | `FCS-8-consumer-script-changes` | 8 | SHOULD | consumer | Consumers use observable APIs to change values | — |
 | `FCS-8-recapture-includes-pending` | 8 | MUST | auto | A success recapture includes pending consumer changes | A success recapture includes pending consumer changes |
 | `FCS-8-recapture-skipped` | 8 | MUST | manual | A deferred capture is skipped once the container has moved on | — |

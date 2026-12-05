@@ -11,6 +11,7 @@ import { responsive } from './suites/responsive.js'
 import { semantics } from './suites/semantics.js'
 import { slots } from './suites/slots.js'
 import { submission } from './suites/submission.js'
+import { values } from './suites/values.js'
 
 export * from './adapter.js'
 export * from './nodes.js'
@@ -32,6 +33,7 @@ const suites: Array<[string, (ctx: Context) => void]> = [
   ['submission', submission],
   ['dirty', dirty],
   ['inactivity', inactivity],
+  ['values', values],
   ['restart', restart],
   ['slots', slots],
   ['responsive', responsive],

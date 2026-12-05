@@ -9,7 +9,7 @@ Each test is tied to one requirement in [`src/requirements.ts`](src/requirements
 The suite reads only what the specification says an implementation exposes:
 
 - the DOM
-- the callbacks (`onOpenChange`, `onSubmit`, `onDirtyChange`, `onDirtyInactivity`, `onCloseStart`, `onCloseComplete`)
+- the callbacks (`onOpenChange`, `onSubmit`, `onDirtyChange`, `onDirtyInactivity`, `onCloseStart`, `onCloseComplete`) and, for custom form values, `getValues` and `valuesEqual`
 - the state and actions of §7
 - the data passed to slots (§11)
 
@@ -70,7 +70,7 @@ An adapter implements the `Adapter` interface in [`src/adapter.ts`](src/adapter.
 | `mount({ host, props, slots })` | Render your container into `host` with the §4 props. Resolve once it has rendered. |
 | `update(changes)` | Apply the prop changes synchronously, re-run the slot renderers as a consumer's re-render would, and resolve after the framework flushes. |
 | `state()` | `isDirty`, `isSubmitting` and `submitResult` as the consumer sees them. Must stay readable while closed. |
-| `actions` | `resetDirtyBaseline()`, `requestClose(reason)`, `retry()` and `restart()` as the consumer calls them. |
+| `actions` | `resetDirtyBaseline()`, `requestClose(reason)`, `retry()` and `restart()` as the consumer calls them, plus `notifyValueChange()` if you support custom form values. |
 | `flush()` | Resolve once pending renders are applied. |
 | `unmount()` | Remove the container. |
 
@@ -112,6 +112,7 @@ Slot data is passed to the renderer as your implementation provides it. Call the
 | `mobileBreakpoint` | Default 768. |
 | `retryLabel` | Accessible name of the retry control, if you present one. Without it the retry affordance tests are skipped. |
 | `locateRegion(container, name)` | Finds a region element. Without it the "exactly two buttons" test is skipped. |
+| `customFormValues` | `true` if you support custom form values (§6, MAY): `getValues`, `valuesEqual` and `notifyValueChange()`. Without it the `values` tests are skipped. |
 
 ## Coverage
 
