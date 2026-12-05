@@ -1,28 +1,29 @@
 # vee-validate + zod findings
 
-What happened when a realistic vee-validate + zod screen, [`NewProjectSheet`](src/screens/NewProjectSheet.vue), was built inside the shadcn-vue `FormContainer`. The screen started as the natural first attempt: shadcn-vue's own `form` components, used as their docs show, with no `<form>` of its own and no workarounds, so every gap was an `it.fails` test in [`tests/component/project.test.ts`](tests/component/project.test.ts) named after its entry. Entries VV-01 to VV-12 describe that first attempt and are kept as the record; VV-13 was found while applying the pattern.
+What happened when a realistic vee-validate + zod screen, [`NewProjectSheet`](src/screens/NewProjectSheet.vue), was built inside the shadcn-vue `FormContainer`. The screen started as the natural first attempt: shadcn-vue's own `form` components, used as their docs show, with no `<form>` of its own and no workarounds, so every gap was an `it.fails` test in [`tests/component/project.test.ts`](tests/component/project.test.ts) named after its entry. Entries VV-01 to VV-12 describe that first attempt and are kept as the record; VV-13 was found while applying the pattern. VV-14 records the spec feature that replaced part of the glue.
 
 Workarounds marked **verified** were applied to the screen temporarily and checked in Chromium, then removed again.
 
-**Now:** the screen applies the whole pattern in the reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) section, and that section is a trimmed copy of the screen. Each entry the screen now covers has an **Applied** note naming its passing test. VV-03, VV-05, VV-06, VV-12 and VV-13 are **Resolved** in the specification or the references. VV-01, VV-02, VV-08 and VV-09 are **Resolved** in the reference README. No `it.fails` test is left. [Corrections to the README pattern](#corrections-to-the-readme-pattern) lists what the README got wrong before the screen ran it.
+**Now:** the screen applies the whole pattern in the reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) section, and that section is a trimmed copy of the screen. Each entry the screen now covers has an **Applied** note naming its passing test. VV-03, VV-05, VV-06, VV-12 and VV-13 are **Resolved** in the specification or the references. VV-01, VV-02, VV-08 and VV-09 are **Resolved** in the reference README, and VV-02 and VV-08 are **Superseded by VV-14**: the screen now passes `form.values` through `getValues`. No `it.fails` test is left. [Corrections to the README pattern](#corrections-to-the-readme-pattern) lists what the README got wrong before the screen ran it.
 
 Versions: `vee-validate` 4.15.1, `@vee-validate/zod` 4.15.1, `zod` 3.25.76, `reka-ui` 2.x, shadcn-vue CLI 2.9.0 (`add form`, generated files unedited).
 
 | ID | Friction | Owner |
 | --- | --- | --- |
-| [VV-01](#vv-01) | Two value sources: `data` is ignored | Reference docs gap (documented) |
-| [VV-02](#vv-02) | shadcn's Checkbox pattern has no `name` | Consumer pattern, reference docs gap (documented) |
+| [VV-01](#vv-01) | Two value sources: `data` is ignored | Reference docs gap (documented); `data` is `form.values` since VV-14 |
+| [VV-02](#vv-02) | shadcn's Checkbox pattern has no `name` | Superseded by [VV-14](#vv-14) |
 | [VV-03](#vv-03) | Default notifications name Plan and terms by control name | Reference bug (resolved in all four references) |
 | [VV-04](#vv-04) | Every field error is shown twice | Consumer pattern |
 | [VV-05](#vv-05) | Notifications go stale while vee-validate revalidates | Spec gap, reference docs gap (resolved) |
 | [VV-06](#vv-06) | Browser validation runs before zod | Reference gap (resolved) |
 | [VV-07](#vv-07) | Container and vee-validate disagree on dirtiness | Consumer pattern |
-| [VV-08](#vv-08) | `setFieldValue` is not seen by dirty tracking | Reference docs gap (documented), possible spec addition |
+| [VV-08](#vv-08) | `setFieldValue` is not seen by dirty tracking | Superseded by [VV-14](#vv-14) |
 | [VV-09](#vv-09) | `restart()` keeps vee-validate's values | Reference docs gap (documented) |
 | [VV-10](#vv-10) | Focus stays on the submit button after a failed submit | Consumer pattern |
 | [VV-11](#vv-11) | `@vee-validate/zod` needs zod 3 | Library mismatch |
 | [VV-12](#vv-12) | The footer does not wrap, so four buttons overflow the panel | Reference bug (resolved) |
 | [VV-13](#vv-13) | A restart's `change` event writes the old value back into vee-validate | Spec gap (resolved), consumer pattern |
+| [VV-14](#vv-14) | Custom form values: the container reads `form.values` | Spec addition (resolved) |
 
 ## VV-01
 
@@ -45,7 +46,8 @@ Versions: `vee-validate` 4.15.1, `@vee-validate/zod` 4.15.1, `zod` 3.25.76, `rek
 - **Suggested change:** Reference README: every control in a form-library screen still needs a `name`, because the container's dirty tracking and `data` read the DOM. Worth a development warning? The container cannot tell a nameless custom control from decoration, so no.
 - **Applied:** `name="terms" value="on"` on the Checkbox. Test: *reports a ticked terms checkbox as unsaved (VV-02)*, which also presses Escape and checks that the sheet stays open and `update:open` is not emitted: the loss that found this entry. With `name` removed, it fails on `isDirty`, and with that assertion also removed, on the still-open check (`expected 'closed' to be 'open'`).
 - **Checkbox label:** a named Checkbox's hidden input takes the label of the box beside it in the default notifications. The evidence is the reference test *names a hidden stand-in control by the label of the visible control beside it* in [`submission.test.ts`](../../reference-implementations/shadcn-vue/tests/component/submission.test.ts). The consumer test *names the terms checkbox by its label in the notifications (VV-02)* was removed: the screen replaces the default notifications (VV-04), so it could only fail, and as an `it.fails` test it passed for any failure.
-- **Resolved:** the reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) section documents it in its "A `name` on every control" bullet, including shadcn-vue's Checkbox.
+- **Resolved:** the reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) section documented it in an "A `name` on every control" bullet, including shadcn-vue's Checkbox.
+- **Superseded by [VV-14](#vv-14):** the container reads `form.values`, so the Checkbox is back to shadcn's documented field, with no `name`. The test now also checks that it has none.
 
 ## VV-03
 
@@ -110,7 +112,8 @@ Versions: `vee-validate` 4.15.1, `@vee-validate/zod` 4.15.1, `zod` 3.25.76, `rek
 - **Workaround (verified):** After `await nextTick()`, dispatch `new Event('input', { bubbles: true })` on the container's form (`document.getElementById(formId)`). §8 already asks consumers to do this. `resetDirtyBaseline()` is the wrong tool: it would make the change the new baseline.
 - **Suggested change:** Reference README: show this with vee-validate. Reference code or spec: an action such as `notifyValueChange()` would be easier to find than a synthetic event; §8 already counts "a value change made through the implementation's API", and the reference has no such API.
 - **Applied:** both script buttons dispatch the event, "Use the Team template" too, so it no longer relies on the Select. Tests: *reports an email filled from script as unsaved (VV-08)*, *reports a template applied from script as unsaved*. The VV-08 test also presses Escape and checks that the sheet stays open and `update:open` is not emitted. Without the `input` event, it fails on `isDirty`, and with that assertion also removed, on the still-open check (`expected 'closed' to be 'open'`).
-- **Resolved:** the reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) section documents the `input` event in its "Script changes" bullet. The optional spec addition, a value-change action, was not taken.
+- **Resolved:** the reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) section documented the `input` event in a "Script changes" bullet. The optional spec addition, a value-change action, was not taken at first.
+- **Superseded by [VV-14](#vv-14):** the spec now has `notifyValueChange()`, and the reference watches the reactive `form.values`, so `setFieldValue` and `setValues` are seen with no event. Both buttons only set the values. The VV-08 test is unchanged and still presses Escape after the change from code.
 
 ## VV-09
 
@@ -159,6 +162,19 @@ Versions: `vee-validate` 4.15.1, `@vee-validate/zod` 4.15.1, `zod` 3.25.76, `rek
 - **Suggested change:** Spec §8, transition #14, matching the sentence in §10.1 (Position Changes): "Events that a restart itself causes, such as a `change` from a focused field as it is removed, are not value changes." The reference already behaves this way. Reference README: the `flush: 'post'` advice is in "Using a form library".
 - **Resolved:** spec §8, after the transition table: "Implementations MUST NOT treat events that a restart itself causes, such as a `change` event from a focused field as it is removed, as value changes (Dirty Tracking)." The conformance suite tests it under `FCS-8-restart-values`: *events the restart causes are not value changes, a formKey change* and *…, restart()* type into a focused field without blurring, restart, and check that `isDirty` is `false`, that only `onDirtyChange(false)` follows the restart, and that the field shows its initial value. All four references pass. The consumer still needs `flush: 'post'`: vee-validate, not the container, receives the stale value.
 
+## VV-14
+
+**Custom form values: the container reads `form.values`.** A spec addition (§6, Custom Form Values; MAY), made because VV-02, VV-07, VV-08 and VV-09 all came from one fact: the container read the DOM while vee-validate held the values.
+
+- **What changed in the spec:** an optional `getValues` property gives the container a value source. Its result is the submit `data`, the dirty baseline (kept as a copy), and what every comparison uses. A `valuesEqual` property can replace the comparison, and a `notifyValueChange()` action reports a change made through code. The built-in comparison of supplied values treats a key that holds `undefined` like a missing key, the VV-07 class of mismatch. The shadcn-vue reference also watches reactive values, which the spec allows.
+- **What the screen does now:** `:get-values="() => form.values"`. Test: the whole of [`project.test.ts`](tests/component/project.test.ts) (23 tests) passes unchanged in behaviour.
+- **Glue removed from [`NewProjectSheet.vue`](src/screens/NewProjectSheet.vue)** (26 lines removed, 13 added, comments included):
+  - `name="terms" value="on"` on the Checkbox, which is shadcn's documented field again (VV-02);
+  - the `notifyValueChange()` helper that dispatched an `input` event on the form after `nextTick()`, and its two calls in "Use my account email" and "Use the Team template", which are now plain functions (VV-08);
+  - the `nextTick` import.
+- **Watched failing first:** with the glue removed and no `getValues`, *reports a ticked terms checkbox as unsaved (VV-02)* and *reports an email filled from script as unsaved (VV-08)* failed; adding `:get-values` made both pass.
+- **What stays:** the `handleSubmit` adapter (VV-01): `data` is now `form.values`, but those are unparsed, so the server still gets zod's output. Initial values (VV-07): a cleared field is `''`, not `undefined`. `resetForm()` on opening and before a restart, with `flush: 'post'` on the `formKey` watcher (VV-09, VV-13): the container cannot reset values it does not own. The `#notifications` slot (VV-04, VV-05) and `:native-validation="false"` (VV-06).
+
 ## Corrections to the README pattern
 
 Running the README pattern as a whole in the screen found these. The README now follows the screen.
@@ -167,7 +183,7 @@ Running the README pattern as a whole in the screen found these. The README now 
 - **`setFieldError` with a server field name.** It takes a field path of the typed form, not a `string`, so `Object.entries(…)` keys need a cast. The README's call did not compile.
 - **Initial values and zod.** With `''` initial values, zod's `required_error` never fires, so "Enter a name." became "Use at least 3 characters." and an empty email "Enter a valid email address.". Required text fields need `.min(1, …)`. `z.literal(true)` does not accept `false` as an initial value; `z.boolean().refine((accepted): accepted is true => accepted, …)` does and still gives `true`. A Select cannot take `''` against `z.enum`, and needs no initial value anyway. The README said "every field"; it now says every field the user can change back.
 - **The `formKey` watcher.** It needs `{ flush: 'post' }`; see VV-13.
-- **`setValues`.** The README listed it with `setFieldValue` but showed only the latter. The screen now dispatches the event after both.
+- **`setValues`.** The README listed it with `setFieldValue` but showed only the latter. The screen dispatched the event after both, until VV-14 made the event unnecessary.
 
 ## What worked without friction
 
@@ -181,21 +197,22 @@ Running the README pattern as a whole in the screen found these. The README now 
 
 ## Verdict
 
-A vee-validate + zod app can use the container as is. It does not need a form-library integration in the reference, but it needs seven pieces of glue, which the reference README's "Using a form library" section now documents:
+A vee-validate + zod app can use the container as is. It does not need a form-library integration in the reference. With `:get-values="() => form.values"` (VV-14) it needs five pieces of glue, which the reference README's "Using a form library" section documents:
 
 1. a `handleSubmit` adapter in `onSubmit` (VV-01);
-2. a `name` on every control, including shadcn's Checkbox (VV-02);
-3. an initial value for every field (VV-07);
-4. a `#notifications` slot that shows only global messages (VV-03, VV-04, VV-05);
-5. an `input` event after script value changes (VV-08);
-6. `resetForm()` before `restart()` and on each opening (VV-09);
-7. `:native-validation="false"`, so that zod, not the browser, validates (VV-06).
+2. an initial value for every field (VV-07);
+3. a `#notifications` slot that shows only global messages (VV-03, VV-04, VV-05);
+4. `resetForm()` before `restart()` and on each opening (VV-09);
+5. `:native-validation="false"`, so that zod, not the browser, validates (VV-06).
+
+Before VV-14 there were seven: a `name` on every control (VV-02) and an `input` event after changes from code (VV-08) are no longer needed.
 
 Proposed follow-ups, by owner:
 
-- **Reference README:** a "Using a form library" section covering items 1–7. Done, and proven by the screen, which now applies all seven; the README was corrected where it did not run (see above).
+- **Reference README:** a "Using a form library" section covering items 1–5 and `getValues`. Done, and proven by the screen, which applies all of them; the README was corrected where it did not run (see above).
 - **Reference code, done:** field labels for hidden native controls and field messages in form order (VV-03), in all four references; a `nativeValidation` property (VV-06); a footer that wraps (VV-12).
 - **Spec, done:** `submitResult` describes the last submission (VV-05); constraint validation runs before `submit`, and implementations MAY turn it off (VV-06); events a restart itself causes are not value changes (VV-13).
-- **Not taken, optional:** a value-change action (VV-08) and a `restart` event (VV-09). The documented patterns cover both, so neither is a gap.
+- **Spec, done (optional feature):** custom form values, with a value-change action (VV-14, replacing VV-02 and VV-08).
+- **Not taken, optional:** a `restart` event (VV-09). The documented pattern covers it, so it is not a gap.
 
 No gaps remain: every entry is applied in the screen, resolved in the specification, or fixed in the references, and the screen's tests all pass with no `it.fails`.

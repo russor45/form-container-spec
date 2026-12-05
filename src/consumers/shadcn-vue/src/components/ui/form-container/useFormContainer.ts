@@ -20,17 +20,30 @@ import {
 import { devWarn, isDev } from './dev.js'
 import { checkConsumerMarkup } from './devChecks.js'
 import { getAutofocusTarget, getInitialFocusTarget } from './focus.js'
-import { collectFormValues } from './formValues.js'
+import {
+  cloneValues,
+  collectFormValues,
+  structuredEqual,
+  toSubmitData,
+  valuesEqual as entriesEqual,
+  type FormEntries,
+} from './formValues.js'
 import { claimId } from './ids.js'
 import { isTimerDuration } from './inactivityTimer.js'
 import { resolveLabels } from './labels.js'
 import { createFormContainerMachine, type EntryKind, type MachineSnapshot } from './machine.js'
 import { isPosition, resolveEffectivePosition } from './positions.js'
-import type { CloseReason, FormContainerProps, FormContainerSlotProps, Position } from './types.js'
+import type {
+  CloseReason,
+  FormContainerProps,
+  FormContainerSlotProps,
+  Position,
+  SubmitData,
+} from './types.js'
 import { contextKey, internalsKey, type FormContainerInternals } from './context.js'
 import { useMobileViewport } from './useMobileViewport.js'
 
-export type ResolvedProps = FormContainerProps &
+export type ResolvedProps = FormContainerProps<SubmitData> &
   Required<
     Pick<
       FormContainerProps,
@@ -199,6 +212,10 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       // Inline forms never take focus, except for an element the consumer marked `autofocus`.
       if (regions.content) getAutofocusTarget(regions.content)?.focus()
       return
+    } else if (!trapReady) {
+      // The positioned shell's focus trap is not active yet; see `focusReady`.
+      focusOnTrapReady = true
+      return
     }
     const target = getInitialFocusTarget(container, regions.content)
     target.focus()
@@ -209,6 +226,31 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     if (!isDev()) return
     checkConsumerMarkup({ ...regions, form: form.value, titleId, hasHeaderSlot: Boolean(slots.header) })
   }
+
+  // ── Value source (spec §6, Custom Form Values) ───────────────────────
+  /** The values are read from the `<form>`, or from the consumer's `getValues`. */
+  type ValueSource = { getValues: () => SubmitData } | null
+  const currentSource = (): ValueSource => (props.getValues ? { getValues: props.getValues } : null)
+  /** The source in effect at the last baseline capture, kept until the next one. */
+  let source = currentSource()
+
+  function captureValues(purpose: 'baseline' | 'current' | 'submit'): unknown {
+    if (purpose === 'baseline') source = currentSource()
+    if (!source) return form.value ? collectFormValues(form.value) : null
+    const values = source.getValues()
+    // Submit data is the value as returned; anything kept is a copy the consumer cannot change.
+    return purpose === 'submit' ? values : cloneValues(values)
+  }
+
+  function compareValues(baseline: unknown, current: unknown): boolean {
+    const custom = props.valuesEqual
+    if (source) return custom ? custom(baseline as SubmitData, current as SubmitData) : structuredEqual(baseline, current)
+    const [a, b] = [baseline as FormEntries, current as FormEntries]
+    return custom ? custom(toSubmitData(a), toSubmitData(b)) : entriesEqual(a, b)
+  }
+
+  const submitData = (values: unknown): SubmitData =>
+    source ? (values as SubmitData) : toSubmitData((values ?? []) as FormEntries)
 
   /** The submitter of the latest submission, for `retry`. */
   let lastSubmitter: HTMLElement | null = null
@@ -230,7 +272,9 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       callOnSubmit: (data, details) => props.onSubmit(data, details),
       closeStartHandler: () => props.onCloseStart,
       dirtyInactivityHandler: () => props.onDirtyInactivity,
-      captureValues: () => (form.value ? collectFormValues(form.value) : null),
+      captureValues,
+      compareValues,
+      toSubmitData: submitData,
       afterRender: (fn) => void nextTick(fn),
       whenContentReady: (run) => {
         keyAtStart = props.formKey
@@ -266,7 +310,29 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
 
   function setSurfaceMounted(mounted: boolean): void {
     surfaceMounted = mounted
-    if (!mounted) completeExit()
+    // A newly mounted positioned shell has a trap that is not active until `focusReady`. A focus
+    // move may already be waiting for it: the surface is attached before this runs.
+    trapReady = false
+    if (!mounted) {
+      focusOnTrapReady = false
+      completeExit()
+    }
+  }
+
+  // ── Initial focus and the positioned shell's focus trap ──────────────
+  /**
+   * Whether the positioned shell's focus trap is active. Until then a menu or popover the container
+   * was opened from may still trap focus, and focus moved into the container would be pulled back.
+   */
+  let trapReady = false
+  /** An opening's focus move waits for the trap. */
+  let focusOnTrapReady = false
+
+  function focusReady(): void {
+    trapReady = true
+    if (!focusOnTrapReady) return
+    focusOnTrapReady = false
+    if (isOpen()) moveFocus('opening')
   }
 
   // ── Focus return (§8.1) ──────────────────────────────────────────────
@@ -317,6 +383,21 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
     () => machine.syncDirtyInactivity(),
   )
   onBeforeUnmount(() => machine.unmount())
+  // Changes to reactive supplied values are value changes too (spec §8: detected by the
+  // implementation). Re-reading values that did not change is not activity, hence the recheck.
+  // Through the machine, so changes that a restart itself causes are ignored like DOM events (VV-13).
+  watch(
+    () => {
+      try {
+        return props.getValues?.()
+      } catch {
+        // Reported when the machine reads the values.
+        return undefined
+      }
+    },
+    () => machine.recheckDirty(),
+    { deep: true, flush: 'sync' },
+  )
 
   // ── Editing during submission (§8) ───────────────────────────────────
   const locked = computed(() => snapshot.state === 'submitting')
@@ -375,6 +456,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
   const resetDirtyBaseline = (): void => machine.resetDirtyBaseline()
   const requestClose: FormContainerSlotProps['requestClose'] = (reason) => machine.requestClose(reason)
   const restart = (): void => machine.restart()
+  const notifyValueChange = (): void => machine.notifyValueChange()
 
   const context = readonly(
     reactive({
@@ -388,6 +470,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       requestClose,
       retry,
       restart,
+      notifyValueChange,
     }),
   ) as Readonly<FormContainerSlotProps>
   provide(contextKey, context)
@@ -473,6 +556,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       attach,
       detach,
       returnFocus,
+      focusReady,
     },
     exposed: {
       isDirty,
@@ -486,6 +570,7 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
       requestClose,
       retry,
       restart,
+      notifyValueChange,
     },
   }
 }

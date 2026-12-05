@@ -8,7 +8,7 @@
           ref="content" v-bind="$attrs" :class="classes"
           :data-fc-position="position"
           aria-modal="true" :aria-labelledby="context.titleId" :aria-describedby="describedBy"
-          @open-auto-focus.prevent @escape-key-down="onEscape"
+          @open-auto-focus="onOpenAutoFocus" @escape-key-down="onEscape"
           @pointer-down-outside="onPointerDownOutside" @focus-outside.prevent
           @close-auto-focus.prevent="emit('returnFocus')"
         >
@@ -48,6 +48,8 @@ const emit = defineEmits<{
   surfaceChange: [mounted: boolean]
   /** The surface is leaving the document: focus may be returned to the opener. */
   returnFocus: []
+  /** The focus trap is active and has paused any trap below it: initial focus may move now. */
+  focusReady: []
 }>()
 
 defineSlots<{ default?: () => unknown }>()
@@ -72,6 +74,14 @@ function onEscape(event: DialogContentEmits['escapeKeyDown'][0]): void {
   }
   // Otherwise an inner popover or dialog may still close itself. `DialogRoot` is controlled, so
   // reka's own dismissal has no effect here.
+}
+
+// reka fires this once the trap has joined its stack of focus scopes, which pauses the trap of a
+// menu or popover still open beneath. Focus moved earlier would be pulled back by that trap, and
+// two active traps pull focus back and forth without end. The container chooses the target itself.
+function onOpenAutoFocus(event: Event): void {
+  event.preventDefault()
+  emit('focusReady')
 }
 
 function onPointerDownOutside(event: DialogContentEmits['pointerDownOutside'][0]): void {

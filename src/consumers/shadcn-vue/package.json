@@ -10,8 +10,8 @@
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
-    "registry:sync": "shadcn-vue add ../../reference-implementations/shadcn-vue/public/r/form-container.json --yes --overwrite",
-    "registry:check": "pnpm registry:sync && git diff --exit-code -- src/components/base/form-container"
+    "registry:sync": "shadcn-vue add ../../reference-implementations/shadcn-vue/public/r/form-container.json --yes --overwrite && node scripts/move-registry-item.mjs",
+    "registry:check": "pnpm registry:sync && git diff --exit-code -- src/components/ui/form-container"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

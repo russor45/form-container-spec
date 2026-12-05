@@ -3,14 +3,13 @@
     ref="container" position="right" mobile-position="bottom"
     title="New project" prevent-close-when-dirty
     :native-validation="false" :open="open" :form-key="formKey"
-    :on-submit="create"
+    :get-values="() => form.values" :on-submit="create"
     @update:open="emit('update:open', $event)"
   >
     <!--
       The reference README's "Using a form library" pattern, applied in full (VEE-VALIDATE-FINDINGS.md).
-      vee-validate owns the values; the container's <form> is the only form (no <form> here).
-      Every control has a `name`: `componentField` brings it for Input and Select, the Checkbox needs its own.
-      zod validates, so the browser's constraint validation is off (VV-06).
+      vee-validate owns the values, and the container reads them through `getValues` (VV-14).
+      The container's <form> is the only form (no <form> here). zod validates, so the browser's constraint validation is off (VV-06).
     -->
     <template #content="{ restart }">
       <div class="grid gap-4">
@@ -30,7 +29,7 @@
             <FormControl>
               <Input type="email" autocomplete="email" v-bind="componentField" />
             </FormControl>
-            <!-- A script value change: the form is told with an `input` event (VV-08). -->
+            <!-- A change from code: the container watches `form.values`, so it sees it (VV-14). -->
             <Button
               type="button" variant="link" size="sm"
               class="h-auto justify-self-start p-0 underline"
@@ -96,11 +95,8 @@
           <FormItem>
             <div class="flex items-center gap-2">
               <FormControl>
-                <!-- shadcn's documented field has no `name`, so the container would not see it (VV-02). -->
-                <Checkbox
-                  name="terms" value="on" :model-value="value"
-                  @update:model-value="handleChange"
-                />
+                <!-- shadcn's documented field, as is: no `name` is needed with `getValues` (VV-14). -->
+                <Checkbox :model-value="value" @update:model-value="handleChange" />
               </FormControl>
               <FormLabel>I accept the terms of service</FormLabel>
             </div>
@@ -151,7 +147,7 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
-import { computed, nextTick, useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { z } from 'zod'
 import { FormContainer, type SubmitResult } from '@/components/ui/form-container'
 import { Button } from '@/components/ui/button'
@@ -223,28 +219,19 @@ watch(
 // After the render: removing a focused field fires its pending `change`, which would undo the reset.
 watch(() => props.formKey, () => form.resetForm(), { flush: 'post' })
 
-/**
- * `setFieldValue` and `setValues` write the inputs without an event, so tell the form (VV-08).
- * `resetDirtyBaseline()` would be wrong: it makes the change the new baseline.
- */
-async function notifyValueChange(): Promise<void> {
-  await nextTick()
-  document.getElementById(container.value!.formId)!.dispatchEvent(new Event('input', { bubbles: true }))
-}
-
-async function useAccountEmail(): Promise<void> {
+// Changes from code change `form.values`, which the container watches (VV-14).
+// `resetDirtyBaseline()` would be wrong: it makes the change the new baseline.
+function useAccountEmail(): void {
   form.setFieldValue('email', props.accountEmail)
-  await notifyValueChange()
 }
 
-async function useTeamTemplate(): Promise<void> {
+function useTeamTemplate(): void {
   form.setValues({ plan: 'team', seats: 5 }, false)
-  await notifyValueChange()
 }
 
 /**
- * The container calls this with its string `data`, which is ignored: vee-validate's parsed values
- * are what the server takes (VV-01). `handleSubmit` gives fully typed values, where `validate()`
+ * The container calls this with `form.values` as `data`, which is ignored: vee-validate's parsed
+ * values are what the server takes (VV-01). `handleSubmit` gives fully typed values, where `validate()`
  * types them as `Partial` even when valid.
  */
 async function create(): Promise<void | SubmitResult> {

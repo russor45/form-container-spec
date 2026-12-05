@@ -5,8 +5,9 @@ import { ApiError } from '@/lib/submit'
 import NewProjectSheet from '@/screens/NewProjectSheet.vue'
 import { axeViolations, mountScreen, openedDialog, sleep, stubApi } from './harness.js'
 
-// The screen applies the reference README's "Using a form library" pattern. Tests named after a
-// VEE-VALIDATE-FINDINGS.md entry check the gap that entry describes; every one now passes.
+// The screen applies the reference README's "Using a form library" pattern: the container reads
+// vee-validate's values through `getValues` (VV-14). Tests named after a VEE-VALIDATE-FINDINGS.md
+// entry check the gap that entry describes; every one now passes.
 
 interface Screen {
   isDirty: boolean
@@ -183,8 +184,8 @@ describe('new project sheet (vee-validate + zod)', () => {
     expect(screen().formDirty).toBe(true)
   })
 
-  // The screen dispatches an `input` event after `setValues` (VV-08). Before it did, this passed
-  // only because reka-ui's hidden <select> dispatches `change` when the plan changes.
+  // The container watches `form.values` (VV-14). With the DOM as the source, this passed only
+  // because reka-ui's hidden <select> dispatches `change` when the plan changes (VV-08).
   it('reports a template applied from script as unsaved', async () => {
     const { screen } = await open()
 
@@ -214,9 +215,11 @@ describe('new project sheet (vee-validate + zod)', () => {
     expect(await axeViolations(dialog)).toEqual([])
   })
 
-  // Found because Escape closed the sheet and the ticked box was lost, so check that too.
+  // Found because Escape closed the sheet and the ticked box was lost, so check that too. The
+  // Checkbox has no `name`, as in shadcn's documented field: the value comes from `form.values`.
   it('reports a ticked terms checkbox as unsaved (VV-02)', async () => {
     const { screen, dialog, updateOpen } = await open()
+    expect(terms().element().hasAttribute('name')).toBe(false)
 
     await terms().click()
     await expect.element(terms()).toHaveAttribute('data-state', 'checked')

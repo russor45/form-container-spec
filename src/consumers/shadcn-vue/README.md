@@ -18,7 +18,7 @@ A local path to [`form-container.json`](../../reference-implementations/shadcn-v
 - adds the shadcn `button` component in `src/components/ui/button/`,
 - installs `reka-ui`, `class-variance-authority` and `@lucide/vue`.
 
-The screens import it from `@/components/base/form-container`. Nothing imports from the reference, and an ESLint rule keeps it that way.
+This app keeps the component in `src/components/ui/form-container/`, beside the other shadcn components, so `pnpm registry:sync` moves the installed copy there ([`scripts/move-registry-item.mjs`](scripts/move-registry-item.mjs)). The screens import it from `@/components/ui/form-container`. Nothing imports from the reference, and an ESLint rule keeps it that way.
 
 ### Copied files are synced, not edited
 
@@ -26,7 +26,7 @@ The copied source is committed, as in any shadcn project. In this repository it 
 
 | Script | Does |
 | --- | --- |
-| `pnpm registry:sync` | Copies the current registry item over the installed files. |
+| `pnpm registry:sync` | Copies the current registry item over the installed files in `src/components/ui/form-container/`. |
 | `pnpm registry:check` | Syncs, then fails if a committed file differs from the item. It does not report files that the item has newly added or removed, so check `git status` too. On Windows, Git may print line-ending warnings; they are harmless. |
 
 ## Screens
@@ -37,7 +37,7 @@ The copied source is committed, as in any shadcn project. In this repository it 
 | [`EditProfilePanel`](src/screens/EditProfilePanel.vue) | Side panel, bottom sheet on narrow viewports, guarded while dirty | A keyboard-operable "Discard changes" control (§8); a descriptive title (§8.1). |
 | [`SignUpDialog`](src/screens/SignUpDialog.vue) | Browser validation, field errors, custom notifications | Every message appears as text, next to its field or in the notifications slot (§6); a server that never answers still settles (§8). |
 | [`RecordEditor`](src/screens/RecordEditor.vue) | Inline editor with values loaded after opening, held by the component | Reset held values before each opening, call `resetDirtyBaseline()` once loaded values are in place (§8); confirm before discarding with `onCloseStart`. |
-| [`NewProjectSheet`](src/screens/NewProjectSheet.vue) | vee-validate + zod with shadcn `form` components, a `Select`, a `Checkbox` and a cross-field rule, in a guarded side panel | The reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) pattern, applied in full: a pattern to copy. Every control has a `name` and an initial value, field errors show only under their fields (§6), script value changes dispatch an `input` event and held values are reset before each opening and restart (§8). Browser validation is turned off with `:native-validation="false"`, so zod reports every error (VV-06). No exceptions remain: every test passes, with no `it.fails`. The friction that led here is in [VEE-VALIDATE-FINDINGS.md](VEE-VALIDATE-FINDINGS.md). |
+| [`NewProjectSheet`](src/screens/NewProjectSheet.vue) | vee-validate + zod with shadcn `form` components, a `Select`, a `Checkbox` and a cross-field rule, in a guarded side panel | The reference README's [Using a form library](../../reference-implementations/shadcn-vue/README.md#using-a-form-library) pattern, applied in full: a pattern to copy. The container reads vee-validate's values through `:get-values="() => form.values"` (§6, Custom Form Values), so changes from code count and the Checkbox needs no `name`. Every field has an initial value, field errors show only under their fields (§6), and held values are reset before each opening and restart (§8). Browser validation is turned off with `:native-validation="false"`, so zod reports every error (VV-06). No exceptions remain: every test passes, with no `it.fails`. The friction that led here is in [VEE-VALIDATE-FINDINGS.md](VEE-VALIDATE-FINDINGS.md). |
 
 All submissions go through [`settle`](src/lib/submit.ts), which adds a timeout and turns failures into messages. A timeout does not cancel the request, so the server may still complete it. [`fakeApi`](src/lib/fakeApi.ts) stands in for the server; sign up with `taken@example.com`, or name a new project `Taken`, to see a field error.
 
