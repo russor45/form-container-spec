@@ -149,6 +149,10 @@ interface FormContainerProps {
   preventCloseWhenDirty?: boolean // default: false
   dirtyInactivityMs?: number // default: undefined (off)
 
+  // Custom form values (optional feature; §6, Custom Form Values)
+  getValues?: () => Record<string, unknown> // default: undefined (values come from the <form>)
+  valuesEqual?: (baseline: Record<string, unknown>, current: Record<string, unknown>) => boolean // default: undefined (§8 comparison)
+
   // Event handlers (optional)
   onDirtyChange?: (isDirty: boolean) => void // default: undefined
   onDirtyInactivity?: () => void // default: undefined
@@ -163,7 +167,7 @@ interface FormContainerProps {
 
 Implementations MAY accept additional framework-specific properties, for example for styling or stacking order. Such properties are not part of this specification.
 
-A framework MAY deliver a callback's arguments through more than one event, for example `onOpenChange`'s `open` and `reason`. A callback whose presence or return value matters (`onSubmit`, `onCloseStart`, `onDirtyInactivity`) MUST be expressed in a way that lets the container tell whether it was provided and read what it returns: a function-valued property, or an equivalent. An event that cannot report listeners or return a value does not satisfy this. A component whose host element has a global `title` attribute or property, such as a custom element, SHOULD NOT reuse it for the container's title, because it shows a tooltip over the element.
+A framework MAY deliver a callback's arguments through more than one event, for example `onOpenChange`'s `open` and `reason`. A callback whose presence or return value matters (`onSubmit`, `onCloseStart`, `onDirtyInactivity`, `getValues`, `valuesEqual`) MUST be expressed in a way that lets the container tell whether it was provided and read what it returns: a function-valued property, or an equivalent. An event that cannot report listeners or return a value does not satisfy this. A component whose host element has a global `title` attribute or property, such as a custom element, SHOULD NOT reuse it for the container's title, because it shows a tooltip over the element.
 
 ### Default Values
 
@@ -176,6 +180,10 @@ A framework MAY deliver a callback's arguments through more than one event, for 
 | `debounceMs`            | `300`         | Debounce duration for dirty state change notifications         |
 | `title`                 | `"Form"`      | Default header title, or its equivalent in the user's language |
 | `formKey`               | `undefined`   | Identifies what the form shows; a change while open restarts the container (§8, #14) |
+| `getValues`             | `undefined`   | Form values come from the container's `<form>` (§6, Submit Data) |
+| `valuesEqual`           | `undefined`   | Form values are compared as defined in §8, Dirty Tracking        |
+
+`getValues` and `valuesEqual` belong to the optional Custom Form Values feature (§6). An implementation that does not support it does not accept them.
 
 A property whose value is `undefined` is treated as not given, and takes its default.
 
@@ -254,7 +262,30 @@ The `data` argument passed to `onSubmit` is the form's current values: the entri
 
 The shape depends only on the number of entries, not on the controls that produced them. For example, a checkbox group or a `<select multiple>` yields a single value when one option is selected and an array when several are.
 
-An implementation that integrates a form library MAY pass that library's values instead. It MUST then use the same source for dirty tracking (§8, Dirty Tracking).
+When `getValues` is provided, `data` is its value instead (Custom Form Values).
+
+### Custom Form Values
+
+Form values can live outside the DOM, for example in component state or in a form library's instance. Custom form values let the consumer supply them. The feature has three parts:
+
+- the `getValues` property, a **value source** that returns the current form values;
+- the `valuesEqual` property, which replaces the comparison of §8, Dirty Tracking;
+- the `notifyValueChange()` action (§7, Actions), which reports a value change made through code.
+
+An implementation MAY support custom form values. An implementation that supports them MUST support all three parts. An implementation that does not support them SHOULD say so in its documentation.
+
+When `getValues` is provided:
+
+- "Form values" means the value that `getValues()` returns, wherever this specification uses the term: the submit `data`, the dirty baseline, and every comparison (§8, Dirty Tracking). `data` is that value, as returned.
+- Implementations MUST store the dirty baseline as a copy, so that later changes to the returned object cannot change it. Plain objects and arrays are copied recursively; other values, such as `Date` and `File` objects, are kept as they are.
+- The value source in effect when the baseline is captured stays in use until the next capture. A change of `getValues` between captures does not change which values the baseline holds, and implementations MAY keep using the previous source until the next capture.
+- If `getValues` throws while `data` is collected in #2 (§8), `onSubmit` is not called, and the submission settles at once, interpreted as Throws (Result Handling), so #10 applies. If it throws while `isDirty` is evaluated, `isDirty` is unchanged, and the implementation reports the error, for example to the console. If it throws while the baseline is captured, the baseline is unchanged and the error is reported.
+- Native constraint validation still runs on the controls in the `<form>` (§8, Native Submission), whatever the value source.
+- Consumers SHOULD make `getValues` return plain data cheaply and synchronously, because it can be called on every observable value change.
+
+An implementation that builds in support for a particular form library MAY do so as a built-in value source: it then behaves as though `getValues` returned that library's values, and all of the above applies.
+
+> **Note:** `valuesEqual` works with or without `getValues`. Without it, both arguments are in the shape of `data` described above.
 
 ### Submit Details
 
@@ -350,6 +381,7 @@ Implementations MUST expose the following actions to the consumer, through the s
 | `requestClose(reason: 'cancel' \| 'close-button')` | Issues a close request with the given reason (§8, Control Model). It is subject to the same guards and transitions as any other close request, and has no effect in `closing` and `closed`. For example, call it from a cancel button in a custom footer. |
 | `retry()` | Submits the form again. It takes effect only in `idle`, while `submitResult` is an `error` with `retryable: true`; otherwise it has no effect. For example, call it from a button in a custom `notifications` slot. |
 | `restart()` | Starts the container over, as transition #14 (§8). It takes effect in `idle`, `submitting`, and `confirmingClose`, and has no effect in `closing` and `closed`. For example, call it to discard the edits and load the same record again. |
+| `notifyValueChange()` | Reports that the form values changed through code (§6, Custom Form Values). It is an observable value change (§8, Dirty Tracking). It takes effect in `idle`, `submitting`, and `confirmingClose`, and has no effect in `closing` and `closed`. Implementations that support custom form values MUST expose it; other implementations do not. For example, call it after a button fills a field held in component state. |
 
 `retry()` submits the form as #2 does, by calling `form.requestSubmit(s)` on the container's `<form>`:
 
@@ -412,12 +444,28 @@ Implementations are not required to reset values that the consumer holds, such a
 - Content has rendered when the implementation's own pending renders have been applied, including writes that the framework itself defers, such as a forms library setting the control values after a render. For content that renders, or sets its values, later than that, consumers call `resetDirtyBaseline()`.
 - The recapture after a `success` result MUST include every value change the consumer made before the settlement, including changes the framework has not yet written to the DOM. An implementation MAY defer the capture until pending renders are applied, including the render that reflects `isSubmitting=false`. In #8, the call to `onOpenChange` follows the capture. If the container has left `idle` or started another submission before a deferred capture happens, the implementation MUST skip the capture and that call. This applies to every deferred capture, including one that `resetDirtyBaseline()` started. The capture on entering `idle` is never skipped while that opening lasts. The conditions of #8 and #9 are evaluated at settlement. A deferred capture SHOULD run before further user input is processed.
 - `isDirty` is `true` while the current form values differ from the baseline. In every open state, it MUST update synchronously with each **observable value change**, except as described below for `reset`:
-  - an `input`, `change`, or `reset` event dispatched within the container's `<form>`, or
-  - a value change made through the implementation's API or, when one is integrated (§6, Submit Data), the form library's API.
+  - an `input`, `change`, or `reset` event dispatched within the container's `<form>`,
+  - a value change made through the implementation's API, including a call to `notifyValueChange()` (§7, Actions), or
+  - when `getValues` is provided, a change in its values that the implementation detects by its own means, for example through the framework's reactivity. Implementations MAY detect such changes; consumers that need portable behavior call `notifyValueChange()`.
 - An event is dispatched within the `<form>` when its composed path includes the form. Custom controls SHOULD dispatch a composed `input` event when their value changes.
 - A change that dispatches no event is not an observable value change, for example adding, removing, or disabling a control, or a form-associated custom element calling `setFormValue` without dispatching an event.
 - A `reset` event is dispatched before the control values are restored, and it can be canceled. Implementations MUST NOT rely on the values read while the event is being dispatched. Instead, they MUST update `isDirty` in a task queued from the event (for example with `setTimeout(update, 0)`), which runs after any reset has been applied. A microtask is not sufficient: when the user activates a reset button, microtasks can run before the values are restored.
-- Values are compared by value. Two sets of form values are equal when they have the same names and each name has equal entries in the same order. Strings are equal when they are identical. Files are equal when their name, size, type, and last-modified time match; their contents need not be read. Any two files with an empty name and a size of zero, which represent a file input with no selection, are equal. An implementation that uses a form library's values MUST also compare them by value, not by object identity.
+- Values are compared by value. When the form values come from the `<form>`, two sets of form values are equal when they have the same names and each name has equal entries in the same order. Strings are equal when they are identical. Files are equal when their name, size, type, and last-modified time match; their contents need not be read. Any two files with an empty name and a size of zero, which represent a file input with no selection, are equal. This is the **file rule**.
+- When `getValues` is provided (§6, Custom Form Values) and `valuesEqual` is not, implementations MUST compare the supplied values by value, as follows. Two values are equal when:
+
+  | Value | Equal when |
+  | --- | --- |
+  | Primitives | They are the same value under SameValueZero (so `NaN` equals `NaN`, and `0` equals `-0`) |
+  | `Date` objects | They have the same time value |
+  | `File` objects | They are equal under the file rule |
+  | Arrays | They have the same length and equal elements in the same order |
+  | Plain objects (prototype `Object.prototype` or `null`) | They have the same own enumerable string keys, and equal values for each key |
+  | Anything else | They are the same object |
+
+  Values of different kinds, such as an array and a plain object, are not equal. Implementations SHOULD treat an own key whose value is `undefined` as equal to a missing key, because form state often holds optional fields that way.
+- When `valuesEqual` is provided, implementations MUST use it for every comparison of form values, in place of the rules above: `isDirty` is `!valuesEqual(baseline, current)`. The first argument is the dirty baseline and the second the current form values. Without `getValues`, both are in the shape of the submit data (§6, Submit Data).
+  - Consumers MUST make `valuesEqual` synchronous, deterministic, and free of side effects, and MUST NOT mutate either argument.
+  - If `valuesEqual` throws, implementations MUST treat the values as not equal, so that unsaved work stays protected, and report the error, for example to the console.
 - Assigning a control's value directly from script (for example `input.value = 'x'`) dispatches no event, so it is not an observable value change. Implementations are not required to detect it before the next observable value change. Consumers that change values from script SHOULD do so through one of the APIs above, or dispatch an `input` event on the control afterwards.
 - `resetDirtyBaseline()` (§7, Actions) recaptures the baseline from the current form values:
   - It takes effect in `idle` and `confirmingClose`. Implementations MUST ignore it in `submitting`, where the submission's outcome determines the baseline (#8–#10), and in `closing` and `closed`.
@@ -732,6 +780,7 @@ Implementations MUST provide the following to slot content, in the way that is i
 | `requestClose` | All slots | Closing from a custom cancel or close control without bypassing close guards (§7, Actions; §8, Control Model) |
 | `retry` | All slots | Submitting again from a custom retry control after a retryable error (§7, Actions) |
 | `restart` | All slots | Discarding the edits and starting over, for example to load the same record again (§7, Actions; §8, #14) |
+| `notifyValueChange` | All slots, when the implementation supports custom form values | Reporting a value change made through code (§6, Custom Form Values; §7, Actions) |
 
 ---
 

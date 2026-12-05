@@ -14,6 +14,7 @@ Resolves the findings of two clean-room implementations built from the specifica
 - Dirty inactivity (§4, §8): an opt-in `dirtyInactivityMs` and `onDirtyInactivity`. The container calls `onDirtyInactivity()` once the form has stayed dirty with no value change for that time. Each value change restarts the timer, and it stops when the form becomes clean or leaves `idle`. Appendix D shows a reminder pattern.
 - Submit details (§4, §6): `onSubmit` receives `{ submitter }` as a second argument, the element that started the submission or `null`, so that several submit buttons can be told apart. Appendix D shows a pattern.
 - Restart while open (§4, §7, §8, §8.1): a `formKey` property and a `restart()` action start the container over (transition #14), so that one record's edits, result, or submission never carry into another. Focus outside the container is left alone.
+- Custom form values (§4, §6, §7, §8, §11), an optional feature (MAY): a `getValues` value source, a `valuesEqual` comparison override, and a `notifyValueChange()` action. When values live in component state or a form library, the container reads, compares, and submits them without hidden inputs or synthetic `input` events. A built-in comparison for supplied values treats an `undefined` key like a missing one. It replaces the "integrates a form library MAY" paragraph of §6 (VV-02, VV-07, VV-08, VV-09).
 
 ### Changed
 - Escape on an `inline` container is not a close request (NG-01). An open `auto` popover inside the container consumes Escape wherever focus is (NG-06).
