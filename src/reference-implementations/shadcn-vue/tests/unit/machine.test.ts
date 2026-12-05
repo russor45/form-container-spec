@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { FormEntries } from '../../src/components/base/form-container/formValues.js'
+import { toSubmitData, valuesEqual, type FormEntries } from '../../src/components/base/form-container/formValues.js'
 import { createFormContainerMachine } from '../../src/components/base/form-container/machine.js'
 import type { CloseRequestReason, FormValues, SubmitDetails } from '../../src/components/base/form-container/types.js'
 
@@ -41,10 +41,12 @@ function setup() {
     callOnSubmit: onSubmit,
     closeStartHandler: () => closeStart.handler,
     dirtyInactivityHandler: () => inactivity.handler,
-    captureValues: vi.fn(() => {
-      world.log.push('capture')
+    captureValues: vi.fn((purpose: 'baseline' | 'current' | 'submit'): unknown => {
+      world.log.push(purpose === 'baseline' ? 'capture' : `read:${purpose}`)
       return world.values.map((entry): [string, FormDataEntryValue] => [...entry])
     }),
+    compareValues: vi.fn((a: unknown, b: unknown): boolean => valuesEqual(a as FormEntries, b as FormEntries)),
+    toSubmitData: vi.fn((values: unknown) => toSubmitData((values ?? []) as FormEntries)),
     afterRender: (fn: () => void) => void world.rendered.push(fn),
     whenContentReady: (fn: () => void) => void world.ready.push(fn),
     moveFocus: vi.fn(),
@@ -1034,6 +1036,111 @@ describe('machine', () => {
       t.machine.setOpen(false)
       t.machine.setOpen(false)
       expect(t.snapshot.state).toBe('closing')
+    })
+  })
+
+  describe('custom form values (spec §6, §8)', () => {
+    beforeEach(() => t.openNow())
+
+    it('reads a baseline on capture and current values on a change', () => {
+      expect(t.effects.captureValues.mock.calls).toEqual([['baseline']])
+      t.type('Grace')
+      expect(t.effects.captureValues).toHaveBeenLastCalledWith('current')
+    })
+
+    it('compares the baseline and the current values through compareValues', () => {
+      t.effects.compareValues.mockImplementation(() => true)
+      t.type('Grace')
+      expect(t.snapshot.isDirty).toBe(false)
+      const [baseline, current] = t.effects.compareValues.mock.calls.at(-1)!
+      expect(baseline).toEqual([['name', 'Ada']])
+      expect(current).toEqual([['name', 'Grace']])
+    })
+
+    it('treats a throwing comparison as not equal and reports it', () => {
+      const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+      t.effects.compareValues.mockImplementation(() => {
+        throw new Error('cannot compare')
+      })
+      t.machine.updateDirty()
+      expect(t.snapshot.isDirty).toBe(true)
+      expect(errors).toHaveBeenCalled()
+    })
+
+    it('keeps isDirty when reading the values throws', () => {
+      const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+      t.type('Grace')
+      t.effects.captureValues.mockImplementationOnce(() => {
+        throw new Error('unavailable')
+      })
+      t.machine.updateDirty()
+      expect(t.snapshot.isDirty).toBe(true)
+      expect(errors).toHaveBeenCalledOnce()
+    })
+
+    it('keeps the baseline when a capture throws', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      t.type('Grace')
+      t.effects.captureValues.mockImplementationOnce(() => {
+        throw new Error('unavailable')
+      })
+      t.machine.resetDirtyBaseline()
+      t.flush()
+      expect(t.snapshot.isDirty).toBe(true)
+      t.type('Ada')
+      expect(t.snapshot.isDirty).toBe(false)
+    })
+
+    it('builds the submit data from a submit read', () => {
+      t.onSubmit.mockReturnValue(new Promise(() => {}))
+      t.effects.toSubmitData.mockImplementation(() => ({ supplied: 'yes' }))
+      t.machine.submit()
+      expect(t.effects.captureValues).toHaveBeenLastCalledWith('submit')
+      expect(t.onSubmit.mock.calls[0]![0]).toEqual({ supplied: 'yes' })
+    })
+
+    it('settles as a thrown error when reading the submit data throws', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      t.effects.captureValues.mockImplementationOnce(() => {
+        throw new Error('unavailable')
+      })
+      expect(t.machine.submit()).toBe(true)
+      await flushPromises()
+      expect(t.onSubmit).not.toHaveBeenCalled()
+      expect(t.snapshot).toMatchObject({
+        state: 'idle',
+        isSubmitting: false,
+        submitResult: { status: 'error', errors: { global: ['Generic failure'] } },
+      })
+    })
+
+    it('recaptures with a baseline read after success and on resetDirtyBaseline', async () => {
+      t.config.closeOnSuccess = false
+      t.type('Grace')
+      t.machine.submit()
+      await flushPromises()
+      t.effects.captureValues.mockClear()
+      t.flush()
+      expect(t.effects.captureValues.mock.calls).toEqual([['baseline']])
+      t.machine.resetDirtyBaseline()
+      t.flush()
+      expect(t.effects.captureValues.mock.calls).toEqual([['baseline'], ['baseline']])
+    })
+
+    it('notifyValueChange is an observable value change', () => {
+      t.inactivity.handler = vi.fn()
+      t.world.values = [['name', 'Grace']]
+      t.machine.notifyValueChange()
+      expect(t.snapshot.isDirty).toBe(true)
+      vi.advanceTimersByTime(1000)
+      expect(t.inactivity.handler).toHaveBeenCalledOnce()
+    })
+
+    it('notifyValueChange has no effect once closed', () => {
+      t.machine.setOpen(false)
+      t.effects.captureValues.mockClear()
+      t.machine.notifyValueChange()
+      expect(t.effects.captureValues).not.toHaveBeenCalled()
     })
   })
 })

@@ -8,13 +8,12 @@ import type {
   CloseReason,
   CloseRequestReason,
   ContainerState,
-  FormValues,
+  SubmitData,
   SubmitDetails,
   SubmitResult,
 } from './types.js'
 import { createDirtyNotifier } from './dirtyNotifier.js'
 import { createInactivityTimer, isTimerDuration } from './inactivityTimer.js'
-import { toSubmitData, valuesEqual, type FormEntries } from './formValues.js'
 
 export interface MachineSnapshot {
   state: ContainerState
@@ -25,6 +24,12 @@ export interface MachineSnapshot {
   openingId: number
 }
 
+/**
+ * Why the values are read: to capture the dirty baseline, to compare the current values with it,
+ * or to build the submit data (spec §6, §8).
+ */
+export type ValuesPurpose = 'baseline' | 'current' | 'submit'
+
 /** How the container started over: by opening (#1, #13) or by a restart (#14). */
 export type EntryKind = 'opening' | 'restart'
 
@@ -32,13 +37,20 @@ export interface MachineEffects {
   emitOpenChange(reason: CloseReason): void
   emitDirtyChange(isDirty: boolean): void
   emitCloseComplete(): void
-  callOnSubmit(data: FormValues, details: SubmitDetails): unknown
+  callOnSubmit(data: SubmitData, details: SubmitDetails): unknown
   /** The consumer's `onCloseStart`, if one is provided right now. */
   closeStartHandler(): ((reason: CloseRequestReason) => unknown) | undefined
   /** The consumer's `onDirtyInactivity`, if one is provided right now. */
   dirtyInactivityHandler(): (() => void) | undefined
-  /** The current form values, or `null` when there is no form to read. */
-  captureValues(): FormEntries | null
+  /**
+   * The current form values, or `null` when there is nothing to read. Opaque to the machine. A read
+   * for the baseline or a comparison must not change when the consumer later mutates its values.
+   */
+  captureValues(purpose: ValuesPurpose): unknown
+  /** Whether two reads are equal (spec §8, Dirty Tracking). May throw; a throw means "not equal". */
+  compareValues(baseline: unknown, current: unknown): boolean
+  /** The submit data for a read made for `submit` (spec §6). */
+  toSubmitData(values: unknown): SubmitData
   /** Runs `fn` once pending renders have been applied. */
   afterRender(fn: () => void): void
   /** Runs `fn` once the content of the current opening has rendered. */
@@ -72,6 +84,8 @@ export interface FormContainerMachine {
   restart(): void
   /** Re-evaluates `isDirty` after an observable value change. */
   updateDirty(): void
+  /** The `notifyValueChange` action: a value change made through code (spec §7). */
+  notifyValueChange(): void
   /**
    * Reads the values again after a change already reported, for example once the framework has
    * put a rejected edit back. Counts as activity only if they differ.
@@ -99,12 +113,12 @@ export function createFormContainerMachine(
     openingId: 0,
   },
 ): FormContainerMachine {
-  let baseline: FormEntries | null = null
+  let baseline: unknown = null
   let submissionCounter = 0
   let currentSubmission: number | null = null
   let confirmToken = 0
   /** The values as last read after a value change. */
-  let observed: FormEntries | null = null
+  let observed: unknown = null
   /** Increments whenever the container leaves `idle` or starts over. */
   let idleEpoch = 0
   let unmounted = false
@@ -147,8 +161,28 @@ export function createFormContainerMachine(
     notifier.update(isDirty)
   }
 
+  /** A throwing comparison counts as "not equal", so that unsaved work stays protected. */
+  function compare(a: unknown, b: unknown): boolean {
+    try {
+      return effects.compareValues(a, b)
+    } catch (error) {
+      console.error(error)
+      return false
+    }
+  }
+
+  /** `null` when there is nothing to read, or when reading threw, which is reported. */
+  function read(purpose: ValuesPurpose): unknown {
+    try {
+      return effects.captureValues(purpose) ?? null
+    } catch (error) {
+      console.error(error)
+      return null
+    }
+  }
+
   function recaptureBaseline(): void {
-    const values = effects.captureValues()
+    const values = read('baseline')
     if (values === null) return
     baseline = values
     snapshot.isDirty = false
@@ -232,11 +266,11 @@ export function createFormContainerMachine(
 
   function evaluateDirty(isRecheck: boolean): void {
     if (unmounted || !isOpenState() || baseline === null) return
-    const values = effects.captureValues()
+    const values = read('current')
     if (values === null) return
-    const unchanged = observed !== null && valuesEqual(observed, values)
+    const unchanged = observed !== null && compare(observed, values)
     observed = values
-    setDirty(!valuesEqual(baseline, values))
+    setDirty(!compare(baseline, values))
     // Every value change counts as activity, also one that leaves `isDirty` as it was.
     if (!snapshot.isDirty) inactivity.stop()
     else if (snapshot.state === 'idle' && !(isRecheck && unchanged)) inactivity.restart()
@@ -315,7 +349,13 @@ export function createFormContainerMachine(
     submit(submitter = null) {
       if (unmounted || snapshot.state !== 'idle') return false
 
-      const data = toSubmitData(effects.captureValues() ?? [])
+      let data: SubmitData | undefined
+      try {
+        data = effects.toSubmitData(effects.captureValues('submit'))
+      } catch (error) {
+        // Spec §6, Custom Form Values: treated as a throwing `onSubmit`, which is not called.
+        console.error(error)
+      }
       const submission = ++submissionCounter
       currentSubmission = submission
       idleEpoch++
@@ -323,6 +363,11 @@ export function createFormContainerMachine(
       snapshot.isSubmitting = true
       snapshot.submitResult = null
       snapshot.state = 'submitting'
+
+      if (data === undefined) {
+        settle(submission, failure)
+        return true
+      }
 
       let outcome: unknown
       try {
@@ -372,6 +417,7 @@ export function createFormContainerMachine(
     },
 
     updateDirty: () => evaluateDirty(false),
+    notifyValueChange: () => evaluateDirty(false),
     recheckDirty: () => evaluateDirty(true),
 
     syncDirtyInactivity() {

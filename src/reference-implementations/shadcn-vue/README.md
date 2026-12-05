@@ -61,7 +61,7 @@ Pass the submit handler as `:on-submit`. It is a function property whose return 
 | --- | --- | --- | --- |
 | `position` | `'center' \| 'left' \| 'right' \| 'top' \| 'bottom' \| 'inline'` | required | An invalid value is ignored. |
 | `open` | `boolean` | required | Controlled by you. |
-| `onSubmit` | `(data: FormValues, details: SubmitDetails) => void \| SubmitResult \| Promise<…>` | required | `details.submitter` is the button that submitted, or `null`. Make sure the promise settles. |
+| `onSubmit` | `(data: TValues, details: SubmitDetails) => void \| SubmitResult \| Promise<…>` | required | `data` is the form's values, or the result of `getValues`. `details.submitter` is the button that submitted, or `null`. Make sure the promise settles. |
 | `onCloseStart` | `(reason) => boolean \| Promise<boolean>` | — | Answer `false` to stay open. |
 | `title` | `string` | `labels.title` ("Form") | Default header title. |
 | `formKey` | `string \| number` | — | What the form shows. A change while open restarts the container. |
@@ -73,6 +73,10 @@ Pass the submit handler as `:on-submit`. It is a function property whose return 
 | `debounceMs` | `number` | `300` | Delay for `dirtyChange`. |
 | `dirtyInactivityMs` | `number` | — | A positive number turns `dirtyInactivity` on, while something listens for it. |
 | `onDirtyInactivity` | `() => void` | — | The listener for `dirtyInactivity` (below). |
+| `getValues` | `() => TValues` | — | Where the values come from when they are not in the form, such as component state or a form library. Its result is `data` and what dirty tracking compares. Changes to reactive values are seen; report others with `notifyValueChange()`. |
+| `valuesEqual` | `(baseline: TValues, current: TValues) => boolean` | — | Replaces the built-in comparison, with or without `getValues`. Synchronous and free of side effects; a throw counts as "not equal". |
+
+`TValues` is inferred from `getValues`, so `onSubmit` receives the type it returns. Without `getValues` it is `FormValues`.
 
 Additional, framework-specific props:
 
@@ -108,7 +112,7 @@ Other attributes are applied to the container element.
 | `footer` | Replaces the default Cancel and Save buttons. |
 | `notifications` | Replaces the default error and blocked messages. Present every message as text, here or next to its field. |
 
-Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose`, `retry` and `restart`.
+Every slot receives `formId`, `titleId`, `descriptionId`, `isDirty`, `isSubmitting`, `submitResult`, `resetDirtyBaseline`, `requestClose`, `retry`, `restart` and `notifyValueChange`.
 
 ### State and actions
 
@@ -119,7 +123,8 @@ The same state is available in three ways.
 const container = useTemplateRef('container')
 container.value?.isDirty
 container.value?.resetDirtyBaseline()
-// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose, retry, restart.
+// Also: isSubmitting, submitResult, state, effectivePosition, formId, titleId, requestClose, retry, restart,
+// notifyValueChange. The type of the ref is FormContainerExposed.
 
 // 2. Slot props:  <template #footer="{ isSubmitting, requestClose }">
 
@@ -129,6 +134,26 @@ context.requestClose('cancel')
 ```
 
 To offer a retry, return `{ status: 'error', errors, retryable: true }`. The default notifications then show a button that submits the form again, with the current values and the same submit button. A custom `notifications` slot calls `retry()`.
+
+### Values outside the form
+
+Values can live in your own state instead of named inputs. Pass `getValues`, and the container submits and compares what it returns. It keeps a copy of the baseline, so changing the returned object in place is fine.
+
+```vue
+<FormContainer
+  v-model:open="open" position="center" title="Edit tags"
+  :get-values="() => ({ name: state.name, tags: state.tags })" :on-submit="save"
+>
+  <template #content>
+    <label>Name <input v-model="state.name"></label>
+    <Button type="button" @click="state.tags.push('urgent')">Add tag</Button>
+  </template>
+</FormContainer>
+```
+
+The built-in comparison treats `Date`s by time, `File`s by name, size, type and date, arrays in order, plain objects key by key, and a key holding `undefined` like a missing key. Anything else is compared by identity. To ignore what doesn't matter, such as surrounding spaces or the order of tags, pass `valuesEqual`.
+
+Changes to reactive values are noticed on their own. Values that Vue does not track, such as a plain object, need a call to `notifyValueChange()` after each change.
 
 ### Showing another record
 
@@ -236,12 +261,12 @@ Keep error text outside the `<label>`: the default notifications identify each f
 
 ### Using a form library
 
-No form library is integrated: the container reads its values, and its dirty state, from the `<form>` in the DOM. A library such as vee-validate holds its own copy of the values, so the two have to be kept in step. With vee-validate and zod, through shadcn-vue's `form` components, trimmed from the consumer example's [`NewProjectSheet`](../../consumers/shadcn-vue/src/screens/NewProjectSheet.vue), whose tests check each point below:
+A library such as vee-validate holds the values, so pass them with `:get-values="() => form.values"`. vee-validate's values are reactive, so every change counts, including `setFieldValue` from code. With vee-validate and zod, through shadcn-vue's `form` components, trimmed from the consumer example's [`NewProjectSheet`](../../consumers/shadcn-vue/src/screens/NewProjectSheet.vue), whose tests check each point below:
 
 ```vue
 <FormContainer
-  ref="container" v-model:open="open" position="right" title="New project"
-  prevent-close-when-dirty :native-validation="false" :form-key="projectId" :on-submit="create"
+  v-model:open="open" position="right" title="New project" prevent-close-when-dirty
+  :native-validation="false" :form-key="projectId" :get-values="() => form.values" :on-submit="create"
 >
   <template #content="{ restart }">
     <FormField v-slot="{ componentField }" name="name">
@@ -255,15 +280,15 @@ No form library is integrated: the container reads its values, and its dirty sta
       <FormItem>
         <FormLabel>Billing email</FormLabel>
         <FormControl><Input type="email" v-bind="componentField" /></FormControl>
-        <Button type="button" variant="link" @click="useAccountEmail">Use my account email</Button>
+        <Button type="button" variant="link" @click="form.setFieldValue('email', account.email)">
+          Use my account email
+        </Button>
         <FormMessage />
       </FormItem>
     </FormField>
     <FormField v-slot="{ value, handleChange }" type="checkbox" name="terms">
       <FormItem>
-        <FormControl>
-          <Checkbox name="terms" value="on" :model-value="value" @update:model-value="handleChange" />
-        </FormControl>
+        <FormControl><Checkbox :model-value="value" @update:model-value="handleChange" /></FormControl>
         <FormLabel>I accept the terms of service</FormLabel>
         <FormMessage />
       </FormItem>
@@ -289,7 +314,6 @@ const schema = z.object({
   terms: z.boolean().refine((accepted): accepted is true => accepted, 'Accept the terms to continue.'),
 })
 
-const container = useTemplateRef('container')
 const form = useForm({
   validationSchema: toTypedSchema(schema),
   initialValues: { name: '', email: '', terms: false },
@@ -299,12 +323,6 @@ watch(open, (isOpen) => {
   if (isOpen) form.resetForm()
 })
 watch(projectId, () => form.resetForm(), { flush: 'post' })
-
-async function useAccountEmail(): Promise<void> {
-  form.setFieldValue('email', account.email)
-  await nextTick()
-  document.getElementById(container.value!.formId)!.dispatchEvent(new Event('input', { bubbles: true }))
-}
 
 async function create(): Promise<void | SubmitResult> {
   let invalid: SubmitResult | undefined
@@ -329,11 +347,10 @@ async function create(): Promise<void | SubmitResult> {
 `settle` and `api` are application code: `api.createProject` is the server call, and `settle` turns it into a `SubmitResult` that always settles, with a timeout and the server's messages. The consumer example's [`submit.ts`](../../consumers/shadcn-vue/src/lib/submit.ts) is one way to write it.
 
 - **No second `<form>`.** Use `useForm()`, not vee-validate's `<Form>` component (re-exported by shadcn-vue's `form`), which renders a `<form>` of its own.
-- **Submit the library's values.** `onSubmit` receives the DOM's strings as `data`; ignore it and submit through `handleSubmit`, which gives the parsed, typed values. Its invalid callback's return value is discarded, so keep the error result in a variable, as above. Its `errors` is typed `Partial`, but holds only the fields that failed, so it can be cast to `fields`. `setFieldError` takes a field path, not any string, hence the cast on a server field name.
-- **A `name` on every control.** Dirty tracking only sees named controls. `componentField` brings the `name` for `Input` and `Select`, but shadcn-vue's documented Checkbox field has none, so without one, ticking it is not an unsaved change.
-- **An initial value for every field the user can change back.** vee-validate compares with `initialValues`, the container with the values it found on opening. A field that starts `undefined` stays dirty in vee-validate after the user changes it back. Use the container's `isDirty` for anything about closing. Two consequences for the schema: zod's `required_error` fires only for `undefined`, so an empty string needs `.min(1, …)`; and a checkbox that must be ticked is `z.boolean().refine(…)`, since `z.literal(true)` does not accept `false` as an initial value. A `Select` can be left without one, as the user cannot go back to no choice.
+- **Submit the parsed values.** `data` is `form.values` as they are, before zod parses them. Submit through `handleSubmit` instead, which gives the parsed, typed values. Its invalid callback's return value is discarded, so keep the error result in a variable, as above. Its `errors` is typed `Partial`, but holds only the fields that failed, so it can be cast to `fields`. `setFieldError` takes a field path, not any string, hence the cast on a server field name.
+- **An initial value for every field the user can change back.** The container compares `form.values` with the values it captured on opening. A field that starts `undefined` and is cleared becomes `''`, which differs. (A key that holds `undefined` and a missing key are equal, so `resetForm()` cannot leave a stray difference.) Two consequences for the schema: zod's `required_error` fires only for `undefined`, so an empty string needs `.min(1, …)`; and a checkbox that must be ticked is `z.boolean().refine(…)`, since `z.literal(true)` does not accept `false` as an initial value.
 - **Field errors once.** The default notifications repeat every field error, and keep showing an error after vee-validate has cleared it: `submitResult` describes the last submission, and later edits do not update it (spec §6, Result Handling). Show only global messages there, as above, and a screen-reader summary when there are only field errors. A server field error goes to `setFieldError`, so it shows under its field like the others.
-- **Script changes.** `setFieldValue` and `setValues` write the inputs without an event, so the container does not see the change. Dispatch an `input` event on the form after the next tick. Do not call `resetDirtyBaseline()`: that makes the change the new baseline.
+- **Changes from code count.** `setFieldValue` and `setValues` change `form.values`, which the container watches, so no event is needed. Do not call `resetDirtyBaseline()` after them: that makes the change the new baseline.
 - **Openings and restarts.** The container discards the values that the DOM holds, not vee-validate's. Call `resetForm()` when `open` becomes `true`, and before `restart()`. If you change `formKey`, reset in a watcher on it with `flush: 'post'`: a field that still has focus fires its pending `change` as it is removed, which would write the old value back after an earlier reset.
 - **Browser validation runs first.** Constraints such as `type="email"` or `required` block the submission before `onSubmit`, so zod does not run for them (spec §8, Native Submission). `:native-validation="false"` sets `novalidate` on the form, as above, so zod reports every error in one style. The input types still give mobile keyboards and autofill their hints.
 
@@ -342,7 +359,7 @@ async function create(): Promise<void | SubmitResult> {
 - **Initial values.** Use `v-model`, or `:defaultValue` for an uncontrolled field. A one-way `:value` binding is written back on every re-render, and slots re-render when `isDirty` or `isSubmitting` changes, so it overwrites what the user typed.
 - **Values between openings.** Values held only by the DOM are discarded on every opening. Values you hold (`v-model`) are re-applied, so reset them before reopening unless you want a draft.
 - **One form.** Do not nest a `<form>`, and put every named field in the content slot. Both are warned about in development.
-- **Script changes.** Setting `input.value` from script is not observed. Change your own state and call `resetDirtyBaseline()`, or dispatch an `input` event.
+- **Script changes.** Setting `input.value` from script is not observed. Dispatch an `input` event afterwards, or keep the values in your own state and pass `getValues`.
 - **Inline focus.** Closing an inline container removes it without moving focus. Move focus yourself if the user was inside it.
 
 ## Internationalization

@@ -7,7 +7,7 @@ import { expectMessage } from './console.js'
 import { button, closed, mount, opened, query, type, unmountAll } from './harness.js'
 
 const SLOT_KEYS = [
-  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'requestClose', 'resetDirtyBaseline', 'restart', 'retry',
+  'descriptionId', 'formId', 'isDirty', 'isSubmitting', 'notifyValueChange', 'requestClose', 'resetDirtyBaseline', 'restart', 'retry',
   'submitResult', 'titleId',
 ]
 

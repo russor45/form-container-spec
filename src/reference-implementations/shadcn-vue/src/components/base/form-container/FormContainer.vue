@@ -15,7 +15,7 @@
   </Teleport>
 </template>
 
-<script setup lang="ts">
+<script setup lang="ts" generic="TValues extends Record<string, unknown> = FormValues">
 import { computed, h, useSlots, type VNode } from 'vue'
 import { devWarn } from './dev.js'
 import ContainerRegions from './ContainerRegions.vue'
@@ -26,11 +26,14 @@ import InlineShell from './InlineShell.vue'
 import PositionedShell from './PositionedShell.vue'
 import SurfaceHost from './SurfaceHost.vue'
 import { useFormContainer } from './useFormContainer.js'
-import type { CloseReason, FormContainerProps, FormContainerSlotProps } from './types.js'
+import type { CloseReason, FormContainerProps, FormContainerSlotProps, FormValues } from './types.js'
+import type { ResolvedProps } from './useFormContainer.js'
 
 defineOptions({ inheritAttrs: false })
 
-const props = withDefaults(defineProps<FormContainerProps>(), {
+const props = withDefaults(defineProps<FormContainerProps<TValues>>(), {
+  getValues: undefined,
+  valuesEqual: undefined,
   onCloseStart: undefined,
   onDirtyInactivity: undefined,
   title: undefined,
@@ -72,7 +75,8 @@ const slots = useSlots()
 if (!slots.content && !slots.default) devWarn('FormContainer needs a content slot (or a default slot).')
 
 const { context, machine, snapshot, effectivePosition, positioned, setSurfaceMounted, surface, exposed } = useFormContainer(
-  props,
+  // The values' type only matters to the consumer; the container handles them as opaque data.
+  props as unknown as ResolvedProps,
   {
     openChange: (reason) => {
       emit('openChange', false, { reason })

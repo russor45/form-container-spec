@@ -27,7 +27,11 @@ Each row names a test file under `tests/` and a test title in it. A title with `
 | Default notifications render every message, identified with its field | `component/submission.test.ts` — "renders every error message as text, identified with its field", "names a hidden stand-in control by the label of the visible control beside it", "lists field messages in the order of their fields, then messages for unknown names", "renders the blocked reason" |
 | Nothing resubmits automatically; the retry control submits again | `component/submission.test.ts` — "submits again from the retry button and keeps focus, %s" |
 
-Form-library values (§6, Submit Data) do not apply: no form library is integrated.
+| Custom form values (§6, MAY): `data` is the `getValues` result | `component/values.test.ts` — "submits the getValues result as data"; `unit/machine.test.ts` — "builds the submit data from a submit read" |
+| Custom form values: the baseline is a copy | `unit/formValues.test.ts` — "copies plain objects and arrays recursively", "unwraps reactive proxies and refs" |
+| Custom form values: a throwing `getValues` | `unit/machine.test.ts` — "settles as a thrown error when reading the submit data throws", "keeps isDirty when reading the values throws", "keeps the baseline when a capture throws"; `component/values.test.ts` — "keeps the baseline from a getValues that throws" |
+| Custom form values: the source in effect at a capture stays until the next | `useFormContainer.ts` keeps the source chosen at each baseline capture; `unit/machine.test.ts` — "reads a baseline on capture and current values on a change", "recaptures with a baseline read after success and on resetDirtyBaseline" |
+| Custom form values: guard, recapture, restart and inactivity use the supplied values | `component/values.test.ts` — "blocks Escape after a change made by code", "recaptures the supplied values after success", "ignores the reset a restart makes, and captures the new record", "does not count a re-render with an equal value as activity" |
 
 ### §7 State and actions
 
@@ -36,6 +40,7 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 | State is exposed to the consumer | `component/api.test.ts` — "exposes state and actions on the component instance", "injects the context into nested components" |
 | State and actions are available to slots | `component/api.test.ts` — "provides state, ids and actions to every slot", "lets slots reset the baseline" |
 | `requestClose` and `resetDirtyBaseline` are exposed | `component/api.test.ts` — "exposes state and actions on the component instance"; `component/close.test.ts` — "provides requestClose to slots, subject to the same guards" |
+| `notifyValueChange` is exposed and is an observable value change | `component/values.test.ts` — "takes a change reported through notifyValueChange"; `unit/machine.test.ts` — "notifyValueChange is an observable value change", "notifyValueChange has no effect once closed" |
 
 ### §8 Lifecycle
 
@@ -49,6 +54,9 @@ Form-library values (§6, Submit Data) do not apply: no form library is integrat
 | `isDirty` updates synchronously on observable changes | `component/dirty.test.ts` — "updates isDirty synchronously on input and back on revert", "sees events that consumer handlers stop from propagating" |
 | `reset` is evaluated in a later task | `component/dirty.test.ts` — "updates after a reset has been applied", "stays dirty when a reset is cancelled" |
 | Values are compared by value | `unit/formValues.test.ts` — "treats files with the same name, size, type and last-modified time as equal", "treats any two empty file selections as equal", "compares the order of entries with the same name" |
+| Supplied values are compared by value; an `undefined` key equals a missing one | `unit/formValues.test.ts` — "compares dates by time value", "compares arrays element by element, in order", "compares plain objects by own enumerable keys", "treats an undefined key as missing", "compares anything else by identity" |
+| `valuesEqual` replaces the comparison; a throw counts as not equal | `component/values.test.ts` — "a valuesEqual that ignores surrounding spaces keeps the form clean"; `unit/machine.test.ts` — "compares the baseline and the current values through compareValues", "treats a throwing comparison as not equal and reports it" |
+| Changes to reactive supplied values are detected (MAY) | `component/values.test.ts` — "detects a change in reactive values without notifyValueChange" |
 | The success recapture includes pending consumer changes, and is skipped after leaving `idle` | `component/submission.test.ts` — "stays open and clean when closeOnSuccess is false, including values the consumer changed"; `unit/machine.test.ts` — "skips the deferred capture and success call when %s first" |
 | `resetDirtyBaseline` includes pending changes and is ignored in `submitting`, `closing`, `closed` | `component/dirty.test.ts` — "resetDirtyBaseline includes values set just before the call"; `unit/machine.test.ts` — "is ignored while submitting", "is ignored in closing and closed" |
 | `onDirtyChange` never repeats the last value; cancellation on recapture and closing | `unit/dirtyNotifier.test.ts` — "never repeats the last notified value, which starts as false", "on recapture notifies false immediately if true was last notified"; `unit/machine.test.ts` — "cancels a pending notification on entering closing" |
@@ -134,5 +142,4 @@ All SHOULD requirements addressed to implementations are followed, with the qual
 ## Not implemented (optional)
 
 - Non-blocking rendering of edge-anchored positions (§10, MAY). They are overlays.
-- Form-library integration (§6, MAY).
 - A choice of initial focus target other than `autofocus` (§8.1, MAY).

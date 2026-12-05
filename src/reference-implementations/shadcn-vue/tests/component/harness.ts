@@ -1,8 +1,9 @@
 import { expect, vi } from 'vitest'
-import { createApp, h, nextTick, reactive, shallowRef, type Slots, type VNodeChild } from 'vue'
+import { createApp, h, nextTick, reactive, shallowRef, type Component, type Slots, type VNodeChild } from 'vue'
 import { FormContainer } from '../../src/components/base/form-container/index.js'
 import type {
   CloseReason,
+  FormContainerExposed,
   FormContainerProps,
   FormContainerSlotProps,
   FormValues,
@@ -12,7 +13,7 @@ import type {
 export type SlotFn = (props: FormContainerSlotProps) => VNodeChild
 export type TestSlots = Partial<Record<'header' | 'content' | 'footer' | 'notifications' | 'default', SlotFn>>
 
-export type Instance = InstanceType<typeof FormContainer>
+export type Instance = FormContainerExposed
 
 export interface MountOptions {
   props?: Partial<FormContainerProps>
@@ -58,7 +59,8 @@ export function mount(options: MountOptions = {}) {
   const app = createApp({
     render: () =>
       h(
-        FormContainer,
+        // Generic components do not infer through `h`; the props are checked by the tests that set them.
+        FormContainer as Component,
         {
           ref: instance,
           ...(props as unknown as FormContainerProps),

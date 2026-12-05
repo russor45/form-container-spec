@@ -35,16 +35,26 @@ export type FormValue = FormDataEntryValue | FormDataEntryValue[]
 /** Submit data: one key per entry name; an array when a name has two or more entries (spec §6). */
 export type FormValues = Record<string, FormValue>
 
+/** Submit data in general: `FormValues`, or whatever `getValues` returns (spec §6). */
+export type SubmitData = Record<string, unknown>
+
 /** The second argument of `onSubmit` (spec §6, Submit Details). */
 export interface SubmitDetails {
   /** What submitted the form: the submit button, or `null` for `requestSubmit()` without one. */
   submitter: HTMLElement | null
 }
 
-export type SubmitHandler = (
-  data: FormValues,
+export type SubmitHandler<TValues extends SubmitData = FormValues> = (
+  data: TValues,
   details: SubmitDetails,
 ) => void | SubmitResult | Promise<void | SubmitResult>
+
+/**
+ * Replaces the built-in comparison of form values (spec §8, Dirty Tracking). Must be synchronous,
+ * deterministic and free of side effects, and must not mutate either argument. A throw counts as
+ * "not equal".
+ */
+export type ValuesEqual<TValues extends SubmitData = FormValues> = (baseline: TValues, current: TValues) => boolean
 
 export type CloseStartHandler = (reason: CloseRequestReason) => boolean | Promise<boolean>
 
@@ -58,10 +68,19 @@ export interface FormContainerLabels {
   genericError: string
 }
 
-export interface FormContainerProps {
+export interface FormContainerProps<TValues extends SubmitData = FormValues> {
   position: Position
   open: boolean
-  onSubmit: SubmitHandler
+  onSubmit: SubmitHandler<TValues>
+  /**
+   * Where the form values come from when they are not in the form, such as component state or a
+   * form library (spec §6, Custom Form Values). Its result is the submit data and what dirty
+   * tracking compares. Changes to reactive values are detected; report others with
+   * `notifyValueChange()`. Return plain data, cheaply and synchronously.
+   */
+  getValues?: () => TValues
+  /** Replaces the built-in comparison, with or without `getValues` (spec §8, Dirty Tracking). */
+  valuesEqual?: ValuesEqual<TValues>
   /** Asked before a close request is honoured; answer `false` to keep the container open. */
   onCloseStart?: CloseStartHandler
   /**
@@ -109,6 +128,22 @@ export interface FormContainerProps {
   contentClass?: HTMLAttributes['class']
 }
 
+/** What a template ref to `FormContainer` exposes (spec §7). */
+export interface FormContainerExposed {
+  readonly isDirty: boolean
+  readonly isSubmitting: boolean
+  readonly submitResult: SubmitResult | null
+  readonly state: ContainerState
+  readonly effectivePosition: Position
+  readonly formId: string
+  readonly titleId: string
+  resetDirtyBaseline(): void
+  requestClose(reason: ActionCloseReason): void
+  retry(): void
+  restart(): void
+  notifyValueChange(): void
+}
+
 /** Data passed to every slot and available through `useFormContainerContext()` (spec §11). */
 export interface FormContainerSlotProps {
   formId: string
@@ -123,4 +158,6 @@ export interface FormContainerSlotProps {
   retry: () => void
   /** Discards the edits and starts over; takes effect only while open (spec §8, #14). */
   restart: () => void
+  /** Reports a value change made through code; takes effect only while open (spec §7). */
+  notifyValueChange: () => void
 }

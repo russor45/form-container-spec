@@ -8,11 +8,11 @@ import {
   type SlotData,
   type SlotRenderer,
 } from '@form-container-spec/conformance'
-import { createApp, h, nextTick, reactive, ref, shallowRef, type Slots, type VNodeChild } from 'vue'
-import { FormContainer, type FormContainerProps } from '../../src/components/base/form-container/index.js'
+import { createApp, h, nextTick, reactive, ref, shallowRef, type Component, type Slots, type VNodeChild } from 'vue'
+import { FormContainer, type FormContainerExposed } from '../../src/components/base/form-container/index.js'
 import '../../playground/styles.css'
 
-type Instance = InstanceType<typeof FormContainer>
+type Instance = FormContainerExposed
 
 /** `^name` forces an attribute, so user edits survive re-renders and values are dirty-tracking defaults. */
 function toVNode(spec: NodeSpec): VNodeChild {
@@ -40,6 +40,7 @@ export const adapter: Adapter = {
     retryLabel: 'Try again',
     mobileBreakpoint: 768,
     locateRegion: (container, name) => container.querySelector(`[data-fc-region="${name}"]`),
+    customFormValues: true,
   },
   async mount({ host, props: initial, slots }) {
     const props = reactive<Record<string, unknown>>({ ...initial })
@@ -58,7 +59,7 @@ export const adapter: Adapter = {
 
     const app = createApp({
       render: () =>
-        h(FormContainer, { ref: instance, ...(props as unknown as FormContainerProps) }, vueSlots as unknown as Slots),
+        h(FormContainer as Component, { ref: instance, ...props }, vueSlots as unknown as Slots),
     })
     app.mount(host)
     await nextTick()
@@ -83,6 +84,7 @@ export const adapter: Adapter = {
         requestClose: (reason: ActionCloseReason) => exposed.requestClose(reason),
         retry: () => exposed.retry(),
         restart: () => exposed.restart(),
+        notifyValueChange: () => exposed.notifyValueChange(),
       },
       flush: () => nextTick(),
       async unmount() {

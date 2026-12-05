@@ -116,6 +116,38 @@
       </FormContainer>
     </section>
 
+    <section class="flex flex-col gap-3" aria-labelledby="held">
+      <h2 id="held" class="font-semibold">Values outside the form (getValues, valuesEqual)</h2>
+      <p class="text-sm text-muted-foreground">
+        The tags live in component state, with no named input. Spaces around the name do not count as a change.
+      </p>
+      <div><Button variant="outline" @click="openHeld">Edit tags</Button></div>
+      <FormContainer
+        v-model:open="heldOpen" position="center" title="Edit tags"
+        prevent-close-when-dirty
+        :get-values="() => ({ name: held.name, tags: held.tags })" :values-equal="heldEqual"
+        :on-submit="submitHeld" @open-change="logClose" @dirty-change="(isDirty) => log(`dirtyChange(${isDirty})`)"
+      >
+        <template #content="{ isDirty }">
+          <label class="flex flex-col gap-1 text-sm">Name <input v-model="held.name"></label>
+          <ul class="flex flex-wrap gap-2 text-sm" aria-label="Tags">
+            <li v-for="(tag, index) in held.tags" :key="tag" class="flex items-center gap-1 rounded bg-muted px-2">
+              {{ tag }}
+              <button type="button" :aria-label="`Remove ${tag}`" @click="held.tags.splice(index, 1)">×</button>
+            </li>
+            <li v-if="!held.tags.length" class="text-muted-foreground">No tags</li>
+          </ul>
+          <div><Button type="button" variant="outline" @click="addSampleTag">Add sample tag</Button></div>
+          <p class="text-sm text-muted-foreground">isDirty: {{ isDirty }}</p>
+        </template>
+        <template #footer="{ requestClose, isSubmitting }">
+          <Button type="button" variant="ghost" @click="heldOpen = false">Discard changes</Button>
+          <Button type="button" variant="outline" @click="requestClose('cancel')">Cancel</Button>
+          <Button type="submit" :aria-disabled="isSubmitting || undefined">Save</Button>
+        </template>
+      </FormContainer>
+    </section>
+
     <section class="flex flex-col gap-2" aria-labelledby="events">
       <h2 id="events" class="font-semibold">Events</h2>
       <ol class="rounded-md bg-muted p-3 font-mono text-xs">
@@ -127,7 +159,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, reactive, ref, useTemplateRef } from 'vue'
 import {
   FormContainer,
   FormContainerContent,
@@ -221,5 +253,37 @@ async function openLoaded(): Promise<void> {
   record.value = { city: 'London' }
   loading.value = false
   loadedContainer.value?.resetDirtyBaseline()
+}
+
+interface HeldValues extends Record<string, unknown> {
+  name: string
+  tags: string[]
+}
+
+const heldOpen = ref(false)
+const held = reactive<HeldValues>({ name: 'Ada', tags: ['design'] })
+const SAMPLE_TAGS = ['urgent', 'review', 'backend', 'docs']
+
+function openHeld(): void {
+  // The consumer resets the values it holds before each opening (spec §8, Values Between Openings).
+  Object.assign(held, { name: 'Ada', tags: ['design'] })
+  heldOpen.value = true
+}
+
+function addSampleTag(): void {
+  const tag = SAMPLE_TAGS.find((candidate) => !held.tags.includes(candidate))
+  if (tag) held.tags.push(tag)
+}
+
+const heldEqual = (baseline: HeldValues, current: HeldValues): boolean =>
+  baseline.name.trim() === current.name.trim()
+  && baseline.tags.length === current.tags.length
+  && baseline.tags.every((tag, index) => tag === current.tags[index])
+
+/** `data` is typed from `getValues`. */
+async function submitHeld(data: HeldValues): Promise<SubmitResult> {
+  log(`onSubmit(${JSON.stringify(data)})`)
+  await wait(800)
+  return { status: 'success' }
 }
 </script>
