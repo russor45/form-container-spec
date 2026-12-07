@@ -1,32 +1,90 @@
 # Form Container Specification
 
-A framework-agnostic web specification for accessible form containers across modal, inline, and side-panel contexts. Designed to unify interaction boundaries, reduce cognitive overhead, and give developers and LLMs a component whose behavior is already built and tested.
+_A framework-agnostic web specification for form workflows across dialogs, side panels, drawers, and inline forms._
+
+FormContainer standardizes the behavior surrounding forms: dirty tracking, submission, unsaved-changes protection, accessibility, close behavior, and state exposure. It allows the same workflow to be presented in different ways without changing how the form behaves.
 
 ---
 
 ## 🚧 Draft Spec - Feedback Welcome
 
-This branch contains a **draft of the Form Container Specification**.  
-We're actively seeking feedback from framework authors, accessibility experts, and UI architects.  
-Please share thoughts via [GitHub Issues](https://github.com/russor45/form-container-spec/issues) or [Discussions](https://github.com/russor45/form-container-spec/discussions).
+This branch contains a draft of the Form Container Specification.
 
-> Note: This is a working draft and subject to change.
+We're actively seeking feedback from framework authors, accessibility experts, UI architects, and application developers.
+
+Please share thoughts via GitHub Issues or Discussions.
+
+> **Note:** This is a working draft and subject to change.
 
 ---
 
-## 🚀 Purpose
+## 🚀 Why This Exists
 
-This specification formalizes the behavioral contract for form containers—how they open, submit, close, and communicate state—without prescribing implementation details. It empowers design systems to remain flexible while ensuring consistency, accessibility, and composability.
+The web platform already standardizes many layers of form behavior:
+
+- HTML forms
+- FormData
+- DOM events
+- Focus management
+- WAI-ARIA semantics
+
+UI libraries standardize presentation patterns:
+
+- Dialogs
+- Drawers
+- Sheets
+- Side panels
+- Inline editors
+
+What remains largely application-specific is the form workflow itself:
+
+- When is a form dirty?
+- What happens when a submission succeeds, fails, or is blocked?
+- How are unsaved changes handled?
+- How are duplicate submissions prevented?
+- What happens when responses arrive out of order?
+- How are submission results exposed to the UI?
+
+As a result, most applications rebuild the same behavior repeatedly across different containers.
+
+FormContainer defines a common contract for that layer.
+
+It does **not** replace forms, dialogs, accessibility guidance, validation libraries, or design systems. It standardizes how the workflow surrounding a form behaves.
 
 ---
 
 ## 📐 Core Principles
 
-- Contract over pattern: Abstracts common form behaviors into a reproducible, testable contract.
-- Accessibility-first: Aligns with ARIA roles and WCAG standards.
-- Slot-aware: Supports declarative slot contracts for header, body, footer, and affordances.
-- LLM-friendly: An LLM that generates a form uses a component whose lifecycle, accessibility and submission behavior are already specified and tested, so it does not have to build that behavior, or forget to. It writes `onSubmit` and picks a `position`; close guards, stale-submission handling, focus and error announcements come with the component.
-- Framework-neutral on the web: The contract is not tied to any web UI framework. It is defined in terms of the DOM, HTML forms and ARIA, so it targets browsers, not native UI platforms. Reference implementations are provided for shadcn-vue, for shadcn (React), as a Lit custom element and as an Angular standalone component.
+### Form-first architecture
+
+The workflow is the abstraction. Dialogs, drawers, side panels, and inline forms are presentation choices.
+
+### Contract over pattern
+
+Common form behaviors are defined once as a reproducible, testable contract.
+
+### Accessibility-first
+
+Aligns with ARIA roles, dialog guidance, and WCAG requirements.
+
+### Framework-neutral on the web
+
+Defined in terms of HTML forms, FormData, DOM events, focus, and ARIA rather than any individual framework.
+
+### Composable
+
+Allows design systems and applications to maintain their existing visual design while sharing the same behavioral model.
+
+### LLM-friendly
+
+An LLM that generates a form uses a component whose lifecycle, accessibility, and submission behavior are already specified and tested, so it does not have to build that behavior, or forget to. It writes `onSubmit` and picks a position; close guards, stale-submission handling, focus management, and error announcements come with the component.
+
+Reference implementations are currently provided for:
+
+- shadcn-vue
+- shadcn (React)
+- Angular
+- Lit Web Components
 
 ---
 
@@ -34,98 +92,191 @@ This specification formalizes the behavioral contract for form containers—how 
 
 ```text
 /index.html                       # Landing page: what FormContainer is, with a live demo
-/spec/                            # Canonical spec and appendices A–K
-/src/conformance/                 # Conformance suite for any implementation
-/src/reference-implementations/   # Reference implementations (shadcn-vue, shadcn, lit, angular)
-/src/consumers/                   # Example applications that use them (shadcn-vue, shadcn, angular)
-/src/tour/                        # A Tour of FormContainer: guided, problem-first lessons on a real implementation
-/docs/                            # Specification at a glance, FAQ, changelog, history, diagrams
+/spec/                            # Canonical specification and appendices A–K
+/src/conformance/                 # Conformance suite for implementations
+/src/reference-implementations/   # Reference implementations
+/src/consumers/                   # Example consuming applications
+/src/tour/                        # Guided problem-first learning tour
+/docs/                            # FAQ, changelog, diagrams, summaries, and history
 ```
 
-New here? Open [index.html](index.html) in a browser for a developer-facing overview and an interactive demo.
+### New here?
+
+Open `index.html` in a browser for an overview of the mental model, architecture, and interactive demo.
 
 ---
 
 ## 📜 Specification
 
-The full specification is in [spec/specification.md](spec/specification.md), covering:
+The specification defines a behavioral contract rather than a visual component.
 
-- §1–2: Purpose, conformance and scope
-- §3: Position-based containers
-- §4: API contract
-- §5: Responsive positioning
-- §6: Submission contract
-- §7: State exposure
-- §8: Container lifecycle
-- §8.1: Region requirements, including accessibility and focus
-- §9: Performance behavior
-- §10: Implementation requirements and guidelines
-- §11: Slots
-- §12: Versioning
+It covers:
 
-See appendices for migration guides, mental models, and implementation examples.
+- Position-based containers
+- Form lifecycle management
+- Dirty tracking
+- Submission contracts
+- Accessibility requirements
+- Responsive positioning
+- State exposure
+- Slots and composition
+- Conformance requirements
+
+The full specification is available at:
+
+➡️ `spec/specification.md`
+
+See the appendices for migration guides, implementation examples, mental models, testing guidance, and accessibility mapping.
 
 ---
 
 ## 🧪 Implementations
 
-**[Reference implementations](src/reference-implementations)**, for library authors building a `FormContainer` and for application developers installing one:
+### Reference Implementations
 
-- [shadcn-vue registry item `form-container`](src/reference-implementations/shadcn-vue)
-- [shadcn (React) registry item `form-container`](src/reference-implementations/shadcn)
-- [Lit custom element `<fcs-form-container>`](src/reference-implementations/lit)
-- [Angular standalone component `FcsFormContainer`](src/reference-implementations/angular)
+Reference implementations exist both as examples for library authors and as installable starting points for application teams.
 
-**Consumer examples**, for application developers using one:
+```text
+src/reference-implementations/shadcn-vue
+src/reference-implementations/shadcn
+src/reference-implementations/lit
+src/reference-implementations/angular
+```
 
-- [shadcn-vue app](src/consumers/shadcn-vue), installed from the registry item, with a vee-validate + zod form
-- [shadcn app](src/consumers/shadcn) (React), installed from the registry item
-- [Angular app](src/consumers/angular), with the component copied in from the reference
+### Consumer Examples
+
+Example applications demonstrate how the implementations are used in practice.
+
+```text
+src/consumers/shadcn-vue
+src/consumers/shadcn
+src/consumers/angular
+```
+
+Including:
+
+- vee-validate + zod integration
+
+### One Specification, Multiple Implementations
+
+Each implementation follows the same specification-defined contract:
+
+- Lifecycle
+- Dirty tracking
+- Submission behavior
+- Accessibility requirements
+- State exposure
+- Position semantics
+
+The goal is behavioral consistency across frameworks, rather than API parity for a particular framework.
 
 ---
 
 ## 🧠 Mental Model
 
-Form containers are treated as orchestrators—not just wrappers. They expose the same predictable interface in every position and framework, so whoever writes the form, a developer or an LLM, gets consistent behavior, accessibility, and composability without sacrificing flexibility.
+Most UI libraries are container-first:
 
-See [Appendix F](spec/appendices/F-mental-model.md) for a deep dive.
+```text
+Dialog
+└─ Form
+
+Drawer
+└─ Form
+
+Sheet
+└─ Form
+```
+
+FormContainer is form-first:
+
+```text
+Form Workflow
+├─ Dialog
+├─ Drawer
+├─ Side Panel
+└─ Inline Form
+```
+
+The workflow becomes the reusable abstraction.
+
+Presentation becomes a choice.
+
+See `spec/appendices/F-mental-model.md` for a deeper explanation.
 
 ---
 
 ## ✅ Conformance
 
-Check your implementation against the specification with the **[conformance suite](src/conformance)**. It is framework-agnostic: you write a small adapter, and it tests the rendered DOM in a real browser.
+Use `src/conformance` to verify whether an implementation follows the specification.
 
-Some requirements can't be tested automatically; the [coverage table](src/conformance/COVERAGE.md) marks them. See [Appendix E](spec/appendices/E-testing-guidelines.md) for what passing means, and [Appendix I](spec/appendices/I-compliance-checklist.md) for the manual checklist.
+The suite is framework-agnostic:
+
+1. Implement a small adapter.
+2. Run the tests against a real browser.
+3. Verify behavior against specification requirements.
+
+Some requirements require human review and cannot be fully automated.
+
+See:
+
+```text
+src/conformance/COVERAGE.md
+spec/appendices/E-testing-guidelines.md
+spec/appendices/I-compliance-checklist.md
+```
 
 ---
 
 ## 🤝 Contributing
 
-We welcome feedback, critique, and reference implementations. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Feedback, critique, implementation experience, and alternative implementations are all welcome.
+
+See `CONTRIBUTING.md` for contribution guidelines.
 
 ---
 
-## 🗓️ [History](docs/History.md)
+## 🗓️ History
 
-Evolution, milestones, and version rationale.
+See `docs/History.md`.
 
-- **v0.9.0 draft (current)** — Resolves the ambiguities found by clean-room Lit and Angular implementations; adds Appendix K (custom elements), `formKey`/`restart()`, `retry()`, submit details and dirty inactivity. See the [changelog](docs/CHANGELOG.md).
-- **Planned** — v1.0 stable release after community review.
+### v0.9.0 Draft (Current)
+
+Resolved ambiguities discovered by independent Lit and Angular implementations
+
+Added:
+
+- Appendix K (custom elements)
+- `formKey`
+- `restart()`
+- `retry()`
+- submit details
+- dirty inactivity tracking
+- support for custom form values
+
+See `docs/CHANGELOG.md` for details.
+
+### Planned
+
+- v1.0 stable release following community review and implementation feedback
 
 ---
 
 ## 📄 License & Attribution
 
-This project is licensed under the **Apache 2.0 License** — you are free to use, modify, and distribute, but **must provide attribution** to the original author.
-When referencing this specification, please cite:
+Licensed under the Apache 2.0 License.
 
-> Form Container Specification — Created by Richard, 2025
+When referencing the specification, please cite:
+
+> **Form Container Specification (FCS) — Richard Russoniello, 2025**
 
 ---
 
 ## 🧭 Learn More
 
-- [Specification at a Glance](docs/specification-at-a-glance.md)
-- [FAQ](docs/FAQ.md)
-- [Changelog](docs/CHANGELOG.md)
+```text
+docs/specification-at-a-glance.md
+docs/FAQ.md
+docs/CHANGELOG.md
+spec/appendices/F-mental-model.md
+spec/appendices/C-migration-guide.md
+```
