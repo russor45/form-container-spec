@@ -278,9 +278,9 @@
       <p class="eyebrow">Form Container Specification · Draft v0.9</p>
       <h1>Build the form.<br><em>Not the plumbing.</em></h1>
       <p class="lede">
-        <strong>FormContainer</strong> is a component for complete form workflows. It handles dirty state,
-        submission, errors, unsaved-changes protection, accessibility, and state exposure for you,
-        so your code only contains what the form actually does.
+        <strong>FormContainer</strong> standardizes the entire form workflow. Build the fields and business logic. Dirty tracking, submission,
+        error handling, accessibility, close behavior, and lifecycle management are already defined by the specification and
+        behave the same way across dialogs, drawers, side panels, and inline forms.
       </p>
       <div class="cta">
         <a class="btn primary" href="#demo">Try the live demo</a>
@@ -415,6 +415,136 @@
   </div>
 </section>
 
+<!-- ================= MISSING LAYER ================= -->
+<section id="layer">
+  <div class="wrap">
+    <p class="eyebrow">Why this exists</p>
+
+    <h2>The platform standardizes forms. UI libraries standardize containers.</h2>
+
+    <p class="lede">
+      The web platform already defines forms, FormData, focus behavior,
+      DOM events, and accessibility requirements. UI libraries provide dialogs,
+      drawers, sheets, side panels, and other presentation patterns.
+    </p>
+
+    <div class="layers-wrap">
+      <div class="layers" role="list" aria-label="Application layers">
+        <div class="layer app" role="listitem">
+          <b>Your application</b>
+          <span>business rules, validation, and data</span>
+        </div>
+
+        <div class="layer fcs" role="listitem">
+          <b>FormContainer</b>
+          <span>form workflow contract</span>
+        </div>
+
+        <div class="layer" role="listitem">
+          <b>Dialogs, drawers, sheets</b>
+          <span>presentation patterns</span>
+        </div>
+
+        <div class="layer" role="listitem">
+          <b>WAI-ARIA</b>
+          <span>accessibility semantics</span>
+        </div>
+
+        <div class="layer" role="listitem">
+          <b>HTML Forms &amp; FormData</b>
+          <span>platform primitives</span>
+        </div>
+      </div>
+
+      <div>
+        <p>
+          What remains largely application-specific is the form workflow itself.
+          Every team eventually has to answer the same questions:
+        </p>
+
+        <ul class="questions">
+          <li>When is a form dirty?</li>
+          <li>What happens if a save succeeds, fails, or is blocked?</li>
+          <li>How are unsaved changes handled?</li>
+          <li>What happens when multiple submissions overlap?</li>
+          <li>How are submission results exposed to the UI?</li>
+          <li>Should a dialog, drawer, and side panel behave differently?</li>
+        </ul>
+
+        <p>
+          FormContainer standardizes that layer. It does not replace forms,
+          dialogs, drawers, or accessibility guidance. It defines how the
+          workflow surrounding a form behaves, regardless of how the form is
+          presented.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY FORM FIRST ================= -->
+<section id="why-form-first">
+  <div class="wrap">
+    <p class="eyebrow">The inversion</p>
+
+    <h2>
+      Most UI libraries are container-first.
+      FormContainer is form-first.
+    </h2>
+
+    <p class="lede">
+      Traditional UI libraries treat dialogs, drawers, sheets, and sidebars
+      as separate abstractions, with forms placed inside them.
+      FormContainer treats the workflow as the abstraction and the
+      presentation as a detail.
+    </p>
+
+    <div class="compare">
+      <figure>
+        <figcaption>
+          <span class="tag bad">Container-first</span>
+          Traditional approach
+        </figcaption>
+
+        <pre><code>Dialog
+└─ Form
+
+Drawer
+└─ Form
+
+Sheet
+└─ Form
+
+Inline editor
+└─ Form</code></pre>
+
+        <p class="note">
+          Each presentation usually reimplements the same lifecycle:
+          dirty tracking, submissions, close handling, and error states.
+        </p>
+      </figure>
+
+      <figure>
+        <figcaption>
+          <span class="tag good">Form-first</span>
+          FormContainer
+        </figcaption>
+
+        <pre><code>Form Workflow
+├─ position="center"
+├─ position="right"
+├─ position="bottom"
+└─ position="inline"</code></pre>
+
+        <p class="note">
+          One behavior model. Multiple presentations.
+          The workflow remains the same while the presentation changes.
+        </p>
+      </figure>
+    </div>
+  </div>
+</section>
+
 <!-- ================= FEATURES ================= -->
 <section id="features">
   <div class="wrap">
@@ -492,6 +622,11 @@
   <div class="wrap">
     <p class="eyebrow">The core idea</p>
     <h2>Make the form the primary abstraction.</h2>
+    <p class="lede">
+      Once the workflow is standardized, presentation becomes a choice.
+      A form can be shown as a dialog, drawer, side panel, or inline editor
+      without changing its lifecycle.
+    </p>
     <p class="lede">Most UI libraries make the <em>container</em> the primary abstraction, and the form is something you put inside it. FormContainer flips that around.</p>
 
     <div class="idea">
@@ -519,6 +654,70 @@
     <div class="punch">
       <p>The <strong>workflow</strong> is the first-class concern.</p>
       <p>The <strong>presentation</strong> is simply how that workflow is displayed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= Workflow Standardized ================= -->
+<section id="standardized">
+  <div class="wrap">
+    <p class="eyebrow">One workflow. Multiple frameworks.</p>
+
+    <h2>
+      A form workflow specification, with multiple implementations.
+    </h2>
+
+    <p class="lede">
+      FormContainer is more than a single component implementation.
+      The specification defines the lifecycle, submission contract,
+      dirty tracking behavior, accessibility requirements, and state model.
+      Multiple implementations follow the same behavioral contract.
+    </p>
+
+    <div class="grid">
+      <article class="card">
+        <h3>React</h3>
+        <p>
+          Built with shadcn/ui and Radix primitives.
+          Uses the same lifecycle and submission contract defined
+          by the specification.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Vue</h3>
+        <p>
+          Built with shadcn-vue and reka-ui.
+          Supports native forms and external form-state solutions.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Angular</h3>
+        <p>
+          Angular implementation of the same workflow specification,
+          using Angular patterns while preserving identical behavior.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Web Components</h3>
+        <p>
+          Lit-based implementation derived directly from the
+          specification.
+        </p>
+      </article>
+    </div>
+
+    <div class="punch">
+      <p>
+        <strong>One specification.</strong>
+        Multiple implementations.
+      </p>
+      <p>
+        <strong>Same workflow.</strong>
+        Different frameworks.
+      </p>
     </div>
   </div>
 </section>
@@ -645,7 +844,14 @@
 <section id="matters">
   <div class="wrap">
     <p class="eyebrow">Why the specification matters</p>
-    <h2>You'll probably never read it. That's fine.</h2>
+    <h2>
+      The specification exists so implementations behave the same.
+    </h2>
+    <p class="lede">
+      Most consumers will never read the specification.
+      They benefit from it when a form behaves the same way
+      across frameworks, positions, and implementations.
+    </p>
     <p class="lede">
       The specification is written for people who <em>implement</em> FormContainer. It makes every implementation expose the same lifecycle,
       accessibility behavior, submission contract, and state model. As someone who <em>uses</em> it, you get the same behavior in every framework.
