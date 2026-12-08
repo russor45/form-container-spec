@@ -39,6 +39,7 @@ export const adapter: Adapter = {
     mobileBreakpoint: 768,
     retryLabel: 'Retry',
     locateRegion: (container, name) => container.querySelector(`[data-fcs-region="${name}"]`),
+    customFormValues: true,
   },
   async mount({ host, props, slots }) {
     const element = document.createElement('fcs-form-container')
@@ -63,6 +64,7 @@ export const adapter: Adapter = {
         requestClose: (reason) => element.requestClose(reason),
         retry: () => element.retry(),
         restart: () => element.restart(),
+        notifyValueChange: () => element.notifyValueChange(),
       },
       async flush() {
         await element.updateComplete

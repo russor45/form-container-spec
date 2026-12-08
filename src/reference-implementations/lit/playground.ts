@@ -109,3 +109,59 @@ for (const position of ['center', 'left', 'right', 'top', 'bottom', 'inline'] sa
   })
   byId('openers').append(button)
 }
+
+// ── Values outside the form (spec §6, Custom Form Values) ─────────────────
+const held = byId('held') as HTMLElementTagNameMap['fcs-form-container']
+const SAMPLE_TAGS = ['urgent', 'review', 'backend', 'docs']
+let values = { name: 'Ada', tags: ['design'] }
+
+/** Plain script state: tell the element about each change, and render the slots again. */
+const changeValues = (next: typeof values) => {
+  values = next
+  held.notifyValueChange()
+  held.requestUpdate()
+}
+
+held.getValues = () => values
+held.valuesEqual = (baseline, current) =>
+  String(baseline['name']).trim() === String(current['name']).trim() &&
+  JSON.stringify(baseline['tags']) === JSON.stringify(current['tags'])
+held.slots = {
+  content: ({ isDirty }: SlotData) => html`
+    <label>Name <input .value=${values.name} @input=${(event: Event) =>
+      changeValues({ ...values, name: (event.target as HTMLInputElement).value })} /></label>
+    <ul aria-label="Tags">
+      ${values.tags.map(
+        (tag) => html`<li>${tag}
+          <button type="button" aria-label=${`Remove ${tag}`}
+            @click=${() => changeValues({ ...values, tags: values.tags.filter((other) => other !== tag) })}>×</button>
+        </li>`,
+      )}
+      ${values.tags.length ? nothing : html`<li>No tags</li>`}
+    </ul>
+    <button type="button" @click=${() => {
+      const tag = SAMPLE_TAGS.find((candidate) => !values.tags.includes(candidate))
+      if (tag) changeValues({ ...values, tags: [...values.tags, tag] })
+    }}>Add sample tag</button>
+    <p>isDirty: ${isDirty}</p>
+  `,
+  footer: ({ formId, isSubmitting, requestClose }: SlotData) => html`
+    <button type="button" @click=${() => (held.open = false)}>Discard changes</button>
+    <button type="button" @click=${() => requestClose('cancel')}>Cancel</button>
+    <button type="submit" form=${formId}>${isSubmitting ? 'Saving…' : 'Save'}</button>
+  `,
+}
+held.onSubmit = async (data) => {
+  log(`held onSubmit ${JSON.stringify(data)}`)
+  await wait(800)
+}
+held.onOpenChange = (open, details) => {
+  log(`held onOpenChange(${open}, ${details?.reason})`)
+  held.open = open
+}
+held.onDirtyChange = (isDirty) => log(`held onDirtyChange(${isDirty})`)
+byId('held-open').addEventListener('click', () => {
+  // The consumer resets the values it holds before each opening (spec §8, Values Between Openings).
+  values = { name: 'Ada', tags: ['design'] }
+  held.open = true
+})

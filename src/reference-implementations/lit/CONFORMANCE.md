@@ -13,22 +13,22 @@ mobile device was done.
 
 ## 2. Automated requirements
 
-Run in `src/reference-implementations/lit/`. Results of 2026-12-02, for v0.9.0. [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
+Run in `src/reference-implementations/lit/`. Results of 2026-12-04, for v0.9.0, with custom form values (§6). [RUN-LOG.md](RUN-LOG.md) records the v0.2.0 clean-room runs.
 
 | Run | Command | Passed | Failed | Skipped |
 | --- | --- | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 396 | 0 | 40 |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 35 | 0 | 401 |
+| MUST (blocking) | `pnpm test:conformance` | 418 | 0 | 41 |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 36 | 0 | 423 |
 
 Skips:
 
-- MUST run: 36 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
+- MUST run: 37 SHOULD-level tests (level not selected) and 4 `FCS-10-non-blocking` tests (left, right,
   top, bottom). The adapter reports every edge position as an overlay.
-- SHOULD run: the 396 MUST-level tests, the same 4 non-blocking tests, and one
+- SHOULD run: the 418 MUST-level tests, the same 4 non-blocking tests, and one
   `FCS-8.1-restart-focus-default` test (held during a submission, inline): this inline container does
   not hold focus while submitting, so a restart then removes no focus from it.
 
-Own tests: `pnpm test` (164 passed) and `pnpm typecheck` (strict, no errors).
+Own tests: `pnpm test` (180 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 
@@ -37,11 +37,11 @@ Test paths are relative to `tests/`.
 | ID | Level | Requirement | Attestation |
 | --- | --- | --- | --- |
 | `FCS-4-default-lazy` | MUST | `lazy` defaults to `false`, which permits rendering content before the first opening | `component/structure.test.ts`, "renders content while closed without lazy": a container mounted closed has its content controls in the DOM, hidden. |
-| `FCS-6-library-same-source` | MUST | A form library source is also used for dirty tracking | Does not apply: no form library is integrated (§6, MAY). Submit data and dirty tracking both read `new FormData(form)`. |
 | `FCS-7-standard-patterns` | MUST | State is exposed through the framework's standard patterns | Read-only element properties `isDirty`, `isSubmitting`, `submitResult`, methods for the actions, an `fcs-state-change` event, and Lit render-function arguments for slots. `component/behaviour.test.ts`, "announces state changes and close requests as events". See A-26. |
 | `FCS-7-react-to-changes` | SHOULD | The consumer can react to state changes | The `fcs-state-change` event. |
 | `FCS-8-capture-before-input` | SHOULD | A deferred capture runs before further user input | The capture awaits the element's update and the `updateComplete` of custom elements in the content: microtasks with native content. A custom element with a slower update leaves a window (A-17). |
-| `FCS-8-library-api-changes` | MUST | Changes through an implementation or form library API are observed | Does not apply: the element has no API that changes form values, and no library is integrated. |
+| `FCS-8-library-api-changes` | MUST | Changes through the implementation's API are observed | `notifyValueChange()` is the element's only API that reports a value change; the conformance suite tests it under `FCS-8-notify-observable`, and `component/values.test.ts`, "notifyValueChange makes the form dirty, and clean again on revert". |
+| `FCS-6-values-document-support` | SHOULD | An implementation without custom form values says so | Does not apply: custom form values are supported (`getValues`, `valuesEqual`, `notifyValueChange()`), tested by the conformance `values` suite and `component/values.test.ts`. The element has no change detection of its own (§8 MAY): changes are reported with `notifyValueChange()` or an `input` event. |
 | `FCS-8-recapture-skipped` | MUST | A deferred capture is skipped once the container has moved on | `unit/machine.test.ts`, "skips the deferred capture once idle has been left" and "…once another submission started": neither the capture nor `onOpenChange` happens. |
 | `FCS-5-mixed-warning` | SHOULD | Mixed positions warn during development | `console.warn` once per `mobilePosition` value when the two kinds are mixed (`FcsFormContainer.effectivePosition`). The warning is not removed from production builds; the package has no build-mode switch. The fallback itself is tested in `unit/position.test.ts`. |
 | `FCS-8.1-non-landmark-elements` | SHOULD | Regions are rendered as non-landmark elements | All four regions are `<div>` elements (`#surfaceTemplate` in `src/form-container.ts`). |
@@ -104,7 +104,6 @@ All entries are in [AMBIGUITY-LOG.md](AMBIGUITY-LOG.md).
 
 ## 6. Not implemented (optional features)
 
-- Form library integration (§6).
 - Non-blocking rendering of edge positions (§10): all are overlays.
 - `alertdialog` role (§10).
 - A title component for header slots (§8.1); `titleId` is provided instead.

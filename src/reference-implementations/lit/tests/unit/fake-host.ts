@@ -34,8 +34,11 @@ export class FakeHost implements MachineHost {
     this.log.push(`closeStart:${reason}`)
     return this.closeStart?.(reason)
   }
+  /** Makes `collectData` throw, as a throwing `getValues` does (spec §6, Custom Form Values). */
+  collectThrows = false
   collectData(): unknown {
     this.log.push('collect')
+    if (this.collectThrows) throw new Error('values unavailable')
     return { value: this.values }
   }
   callSubmit(data: unknown, details: SubmitDetails): unknown {

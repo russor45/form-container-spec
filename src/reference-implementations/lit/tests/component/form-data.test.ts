@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { snapshot, sameValues, toSubmitData } from '../../src/form-data.js'
+import { cloneValues, snapshot, sameValues, structuredEqual, toSubmitData } from '../../src/form-data.js'
 
 function data(...entries: Array<[string, string | File]>): FormData {
   const result = new FormData()
@@ -47,5 +47,50 @@ describe('sameValues', () => {
     const empty = (time: number) => data(['f', new File([], '', { lastModified: time })])
     expect(same(empty(1), empty(2))).toBe(true)
     expect(same(empty(1), data(['f', '']))).toBe(false)
+  })
+})
+
+describe('structuredEqual (spec §8, supplied values)', () => {
+  const file = (name: string, body = 'xx', time = 1) => new File([body], name, { type: 'text/plain', lastModified: time })
+
+  it('compares primitives with SameValueZero, dates by time and files by metadata', () => {
+    expect(structuredEqual(Number.NaN, Number.NaN)).toBe(true)
+    expect(structuredEqual(0, -0)).toBe(true)
+    expect(structuredEqual(1, '1')).toBe(false)
+    expect(structuredEqual(new Date(5), new Date(5))).toBe(true)
+    expect(structuredEqual(new Date(5), new Date(6))).toBe(false)
+    expect(structuredEqual(file('a'), file('a', 'yy'))).toBe(true)
+    expect(structuredEqual(file('a'), file('b'))).toBe(false)
+  })
+
+  it('compares arrays in order and plain objects key by key', () => {
+    expect(structuredEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] })).toBe(true)
+    expect(structuredEqual([1, 2], [2, 1])).toBe(false)
+    expect(structuredEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false)
+    expect(structuredEqual([], {})).toBe(false)
+  })
+
+  it('treats an undefined key as missing', () => {
+    expect(structuredEqual({ a: 1, b: undefined }, { a: 1 })).toBe(true)
+  })
+
+  it('compares anything else by identity', () => {
+    expect(structuredEqual(new Map(), new Map())).toBe(false)
+  })
+})
+
+describe('cloneValues', () => {
+  it('copies plain objects and arrays, keeping other values', () => {
+    const at = new Date(1)
+    const original = { tags: ['a'], meta: { at } }
+    const copy = cloneValues(original)
+    original.tags.push('b')
+    expect(copy.tags).toEqual(['a'])
+    expect(copy.meta.at).toBe(at)
+  })
+
+  it('keeps __proto__ as an ordinary key', () => {
+    const copy = cloneValues(JSON.parse('{"__proto__": {"x": 1}}') as Record<string, unknown>)
+    expect(Object.keys(copy)).toEqual(['__proto__'])
   })
 })

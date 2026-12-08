@@ -70,6 +70,7 @@ html`<fcs-form-container
 | `headingLevel` | `heading-level` | `2` |
 | `submitLabel`, `cancelLabel` | `submit-label`, `cancel-label` | `"Save"`, `"Cancel"` |
 | `onSubmit`, `onOpenChange`, `onCloseStart`, `onDirtyChange`, `onDirtyInactivity`, `onCloseComplete` | property only | — |
+| `getValues`, `valuesEqual` | property only | values from the form, built-in comparison |
 | `slots` | property only | — |
 
 - **`onSubmit(data, { submitter })`:** `submitter` is the button that submitted the form, or `null` for
@@ -78,7 +79,15 @@ html`<fcs-form-container
   before it submits, so `onSubmit` is not called for a form it finds invalid. `false` sets `novalidate` on the
   form, for forms that validate in script (spec §8, Native Submission).
 - **State:** `isDirty`, `isSubmitting`, `submitResult` (read-only).
-- **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`, `restart()`.
+- **Actions:** `resetDirtyBaseline()`, `requestClose('cancel' | 'close-button')`, `retry()`, `restart()`,
+  `notifyValueChange()`.
+- **Values outside the form** (spec §6, Custom Form Values): set `getValues` to a function that returns
+  your values, and the element submits and compares those instead of the form's. It keeps a copy of the
+  baseline, so changing the returned object in place is fine. Plain JavaScript has no change detection,
+  so call `notifyValueChange()` after each change (an `input` event inside the form also counts).
+  `valuesEqual(baseline, current)` replaces the comparison, with or without `getValues`: for example, to
+  ignore surrounding spaces or the order of tags. It must not have side effects; a throw counts as "not
+  equal".
 - **Showing another record:** change `formKey` (or call `restart()`) to discard the edits, the result and
   any submission in progress while the element stays open. Focus outside the element stays where it is.
   Both skip the close guards, so check `isDirty` first if the changes matter.
@@ -94,7 +103,7 @@ html`<fcs-form-container
 
 `slots` holds render functions `(data) => renderable` named `header`, `content`, `footer` and
 `notifications`. Each receives `formId`, `titleId`, `isDirty`, `isSubmitting`, `submitResult`,
-`resetDirtyBaseline`, `requestClose`, `retry` and `restart`. HTML `<slot>` and child elements are **not** used.
+`resetDirtyBaseline`, `requestClose`, `retry`, `restart` and `notifyValueChange`. HTML `<slot>` and child elements are **not** used.
 
 ### Things to know
 
@@ -108,7 +117,7 @@ html`<fcs-form-container
 - **`this` in slot listeners** is the container, because Lit binds listeners to the rendering host. Use
   arrow functions.
 - **Custom form controls** must be form-associated and dispatch a bubbling `input` event (A-40).
-- **Values set from script** are not observed until you dispatch `input` or reset the baseline.
+- **Values set from script** are not observed until you dispatch `input` or call `notifyValueChange()`.
 - **Styling:** the element renders into light DOM, so your CSS applies. Hooks:
   `[data-fcs-container]`, `[data-position]`, `[data-state]`, `[data-fcs-region]`.
 - **Shadow roots:** the element works inside your component's shadow root; `formId` and `titleId`

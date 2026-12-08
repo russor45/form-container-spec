@@ -125,13 +125,26 @@ export class ContainerMachine {
   submit(submitter: HTMLElement | null = null): void {
     if (this.destroyed || this.current !== 'idle') return
     // Collected before any state change can cause a re-render (A-08).
-    const data = this.host.collectData()
+    let data: unknown
+    let collected = true
+    try {
+      data = this.host.collectData()
+    } catch (error) {
+      // A throwing value source is treated as a throwing `onSubmit`, which is not called (spec §6).
+      console.error(error)
+      collected = false
+    }
     const id = ++this.submissions
     this.currentSubmission = id
     this.leaveIdle('submitting')
     this.submitting = true
     this.result = null
     this.host.changed()
+
+    if (!collected) {
+      this.settle(id, failure)
+      return
+    }
 
     let returned: unknown
     try {

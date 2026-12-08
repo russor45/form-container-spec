@@ -43,6 +43,13 @@
 
     <fcs-form-container id="demo" position="center"></fcs-form-container>
 
+    <h2>Values outside the form (getValues, valuesEqual)</h2>
+    <p>
+      The tags live in script, with no named input. Spaces around the name do not count as a change.
+    </p>
+    <p><button type="button" id="held-open">Edit tags</button></p>
+    <fcs-form-container id="held" position="center" form-title="Edit tags" prevent-close-when-dirty></fcs-form-container>
+
     <h2>Events</h2>
     <pre id="log" aria-live="off"></pre>
 

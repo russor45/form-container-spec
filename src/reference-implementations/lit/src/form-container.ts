@@ -7,7 +7,15 @@ import { html, LitElement, nothing, render, type PropertyValues, type TemplateRe
 import { keyed } from 'lit/directives/keyed.js'
 import { EditLock } from './edit-lock.js'
 import { activeElement, contains, initialFocusTarget, tabbables } from './focus.js'
-import { sameValues, snapshot, toSubmitData, type Snapshot } from './form-data.js'
+import {
+  cloneValues,
+  sameValues,
+  snapshot,
+  snapshotToData,
+  structuredEqual,
+  toSubmitData,
+  type Snapshot,
+} from './form-data.js'
 import { ContainerMachine, type MachineHost } from './machine.js'
 import { defaultNotifications } from './messages.js'
 import { DEFAULT_MOBILE_BREAKPOINT, isPosition, resolvePosition } from './position.js'
@@ -23,8 +31,10 @@ import type {
   SlotData,
   SlotRenderer,
   Slots,
+  SubmitData,
   SubmitHandler,
   SubmitResult,
+  ValuesEqual,
 } from './types.js'
 
 const DEFAULT_TITLE = 'Form'
@@ -82,6 +92,8 @@ export class FcsFormContainer extends LitElement {
     onDirtyInactivity: { attribute: false },
     onCloseStart: { attribute: false },
     onCloseComplete: { attribute: false },
+    getValues: { attribute: false },
+    valuesEqual: { attribute: false },
   }
 
   declare formTitle?: string
@@ -115,6 +127,14 @@ export class FcsFormContainer extends LitElement {
   declare onDirtyInactivity?: () => void
   declare onCloseStart?: CloseStartHandler
   declare onCloseComplete?: () => void
+  /**
+   * Where the form values come from when they are not in the form, such as script state
+   * (spec §6, Custom Form Values). Its result is the submit data and what dirty tracking compares.
+   * Report each change with `notifyValueChange()`, or with an `input` event inside the form.
+   */
+  declare getValues?: () => SubmitData
+  /** Replaces the built-in comparison, with or without `getValues` (spec §8, Dirty Tracking). */
+  declare valuesEqual?: ValuesEqual
 
   readonly formId: string
   readonly titleId: string
@@ -127,7 +147,10 @@ export class FcsFormContainer extends LitElement {
 
   #machine = this.#createMachine()
   #mounted = false
-  #baseline: Snapshot = new Map()
+  /** A snapshot of the form, or a copy of what `getValues` returned. */
+  #baseline: unknown = new Map()
+  /** The `getValues` in effect at the last baseline capture, or `null` for the form (spec §6). */
+  #source: (() => SubmitData) | null = null
   #announced: [boolean, boolean, SubmitResult | null] = [false, false, null]
 
   /** Holds the header and form. Moved, never re-created, when the container element changes. */
@@ -279,6 +302,65 @@ export class FcsFormContainer extends LitElement {
     this.#machine.restart()
   }
 
+  /** Reports a value change made through code; takes effect only while open (spec §7). */
+  notifyValueChange(): void {
+    this.#machine.valuesChanged()
+  }
+
+  // ── Value source (spec §6, Custom Form Values) ─────────────────────────
+
+  /** The current values: a form snapshot, or a copy of `getValues()`. `null` without a form. */
+  #readValues(): unknown {
+    if (this.#source) return cloneValues(this.#source())
+    return this.#form ? snapshot(new FormData(this.#form)) : null
+  }
+
+  #compareValues(baseline: unknown, current: unknown): boolean {
+    const custom = this.valuesEqual
+    try {
+      if (this.#source) {
+        return custom
+          ? custom(baseline as SubmitData, current as SubmitData)
+          : structuredEqual(baseline, current)
+      }
+      const [a, b] = [baseline as Snapshot, current as Snapshot]
+      return custom ? custom(snapshotToData(a), snapshotToData(b)) : sameValues(a, b)
+    } catch (error) {
+      // Unsaved work stays protected (spec §8).
+      console.error(error)
+      return false
+    }
+  }
+
+  #captureBaseline(): void {
+    this.#source = typeof this.getValues === 'function' ? this.getValues : null
+    try {
+      const values = this.#readValues()
+      if (values !== null) this.#baseline = values
+    } catch (error) {
+      // The baseline is unchanged (spec §6).
+      console.error(error)
+    }
+  }
+
+  #computeDirty(): boolean {
+    let current: unknown
+    try {
+      current = this.#readValues()
+    } catch (error) {
+      // `isDirty` is unchanged (spec §6).
+      console.error(error)
+      return this.isDirty
+    }
+    return current !== null && !this.#compareValues(this.#baseline, current)
+  }
+
+  #collectData(): SubmitData {
+    // The value as returned (spec §6); a throw is handled by the machine.
+    if (this.#source) return this.#source()
+    return toSubmitData(new FormData(this.#form!))
+  }
+
   // ── Mounting ─────────────────────────────────────────────────────────
 
   override connectedCallback(): void {
@@ -384,7 +466,7 @@ export class FcsFormContainer extends LitElement {
         const handler = this.onCloseStart!
         return handler(reason)
       },
-      collectData: () => toSubmitData(new FormData(this.#form!)),
+      collectData: () => this.#collectData(),
       callSubmit: (data, details) => {
         const handler = this.onSubmit
         if (!handler) throw new Error('fcs-form-container: onSubmit is not set.')
@@ -395,10 +477,8 @@ export class FcsFormContainer extends LitElement {
         guarded(() => this.onDirtyChange?.(isDirty))
         this.#emit('fcs-dirty-change', { isDirty })
       },
-      captureBaseline: () => {
-        if (this.#form) this.#baseline = snapshot(new FormData(this.#form))
-      },
-      computeDirty: () => !!this.#form && !sameValues(this.#baseline, snapshot(new FormData(this.#form))),
+      captureBaseline: () => this.#captureBaseline(),
+      computeDirty: () => this.#computeDirty(),
       afterRender: (task) => this.#afterRender(task),
       opening: () => this.#opening(),
       restarting: () => this.#restarting(),
@@ -590,6 +670,7 @@ export class FcsFormContainer extends LitElement {
       requestClose: (reason) => this.requestClose(reason),
       retry: () => this.retry(),
       restart: () => this.restart(),
+      notifyValueChange: () => this.notifyValueChange(),
     }
   }
 

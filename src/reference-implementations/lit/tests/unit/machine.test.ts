@@ -784,3 +784,16 @@ describe('resetDirtyBaseline', () => {
     expect(host.count('capture')).toBe(1)
   })
 })
+
+describe('custom form values (spec §6)', () => {
+  it('a throw while collecting data settles as a thrown error, without calling onSubmit', async () => {
+    const { host, machine } = opened()
+    host.collectThrows = true
+    machine.submit()
+    await settle()
+    expect(host.count('submit')).toBe(0)
+    expect(machine.state).toBe('idle')
+    expect(machine.isSubmitting).toBe(false)
+    expect(machine.submitResult).toMatchObject({ status: 'error' })
+  })
+})

@@ -276,18 +276,44 @@
   <div class="wrap">
     <div>
       <p class="eyebrow">Form Container Specification · Draft v0.9</p>
+      
       <h1>Build the form.<br><em>Not the plumbing.</em></h1>
+      
       <p class="lede">
-        <strong>FormContainer</strong> standardizes the entire form workflow. Build the fields and business logic. Dirty tracking, submission,
-        error handling, accessibility, close behavior, and lifecycle management are already defined by the specification and
-        behave the same way across dialogs, drawers, side panels, and inline forms.
+        Build a form once.
+        Present it anywhere.
+        The lifecycle never changes.
       </p>
+      
+      <p class="lede">
+        The web platform standardizes forms.
+        Accessibility standards define dialogs.
+        UI libraries standardize containers.
+      </p>
+      
+      <p class="lede">
+        Yet every application still invents its own form lifecycle:
+        dirty tracking, submissions, unsaved changes, close behavior,
+        accessibility, async handling, and error management.
+      </p>
+      
+      <p class="lede">
+        <strong>FormContainer is a specification for that missing layer.</strong>
+        It defines a shared behavioral contract so forms behave consistently
+        regardless of presentation or framework.
+      </p>
+      
       <div class="cta">
         <a class="btn primary" href="#demo">Try the live demo</a>
         <a class="btn" href="spec/specification.md">Read the specification</a>
       </div>
+      
       <ul class="pills" aria-label="Works with">
-        <li>React</li><li>Vue</li><li>Angular</li><li>Web Components</li><li>any web framework</li>
+        <li>React</li>
+        <li>Vue</li>
+        <li>Angular</li>
+        <li>Web Components</li>
+        <li>any web framework</li>
       </ul>
     </div>
 
@@ -316,14 +342,47 @@
   </div>
 </section>
 
+<!-- ================= Thesis ================= -->
+<section id="thesis">
+  <div class="wrap">
+    <p class="eyebrow">The idea in one sentence</p>
+
+    <h2>
+      HTML standardized forms.
+      WAI‑ARIA standardized dialogs.
+      FormContainer standardizes form behavior.
+    </h2>
+
+    <p class="lede">
+      Every team eventually designs its own form lifecycle.
+      When is a form dirty? What happens when a save fails?
+      How are unsaved changes handled? What happens when submissions overlap?
+    </p>
+    
+    <p class="lede">
+      <strong>FormContainer</strong> proposes a common answer.
+      A reusable behavioral contract that makes form behavior predictable
+      across applications, frameworks, and presentations.
+    </p>
+  </div>
+</section>
+
 <!-- ================= WHY ================= -->
 <section id="why">
   <div class="wrap">
     <p class="eyebrow">The problem</p>
-    <h2>A form is much more than its fields.</h2>
+    <h2>Most form complexity isn't in the fields.</h2>
     <p class="lede">
-      Collecting values is the easy part. Almost every form in an application also needs the same
-      infrastructure, and each team rebuilds it, usually slightly differently each time.
+      <strong>Every team invents a form lifecycle. Most teams invent roughly the same one.</strong>
+    </p>
+    <p class="lede">
+      Collecting values is the easy part. Most form code actually lives in the surrounding workflow:
+      dirty tracking, submissions, close behavior, accessibility, error handling, and lifecycle management.
+    </p>
+    
+    <p class="lede">
+      Every application needs those capabilities, yet most teams rebuild them repeatedly and
+      slightly differently for every dialog, drawer, side panel, and inline editor.
     </p>
 
     <ul class="concerns">
@@ -420,12 +479,18 @@
   <div class="wrap">
     <p class="eyebrow">Why this exists</p>
 
-    <h2>The platform standardizes forms. UI libraries standardize containers.</h2>
+    <h2>The form workflow is the missing standard.</h2>
 
     <p class="lede">
-      The web platform already defines forms, FormData, focus behavior,
-      DOM events, and accessibility requirements. UI libraries provide dialogs,
-      drawers, sheets, side panels, and other presentation patterns.
+      The web platform already standardizes forms, FormData, focus behavior,
+      DOM events, and accessibility requirements.
+      UI libraries standardize dialogs, drawers, sheets, and other presentation patterns.
+    </p>
+    
+    <p>
+      The platform leaves one important layer undefined:
+      the behavior surrounding a form.
+      Every application eventually answers the same questions:
     </p>
 
     <div class="layers-wrap">
@@ -473,9 +538,9 @@
 
         <p>
           FormContainer standardizes that layer. It does not replace forms,
-          dialogs, drawers, or accessibility guidance. It defines how the
-          workflow surrounding a form behaves, regardless of how the form is
-          presented.
+          dialogs, drawers, or accessibility guidance.
+          It defines a common lifecycle for forms so behavior remains
+          consistent regardless of how the form is presented.
         </p>
       </div>
     </div>
@@ -493,10 +558,14 @@
     </h2>
 
     <p class="lede">
-      Traditional UI libraries treat dialogs, drawers, sheets, and sidebars
-      as separate abstractions, with forms placed inside them.
-      FormContainer treats the workflow as the abstraction and the
-      presentation as a detail.
+      Traditional UI libraries make the container the primary abstraction.
+      A dialog contains a form. A drawer contains a form. An inline editor contains a form.
+    </p>
+    
+    <p class="lede">
+      <strong>FormContainer</strong> reverses that relationship.
+      The workflow is the abstraction.
+      The presentation becomes a configuration choice.
     </p>
 
     <div class="compare">
@@ -545,13 +614,59 @@ Inline editor
   </div>
 </section>
 
+<section id="ecosystem">
+  <div class="wrap">
+
+    <p class="eyebrow">How it fits</p>
+
+    <h2>FormContainer complements existing tools.</h2>
+
+    <div class="grid">
+
+      <article class="card">
+        <h3>Form libraries</h3>
+        <p>
+          React Hook Form, Formik, vee-validate,
+          Angular Forms, and similar tools manage
+          validation and form state.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>UI libraries</h3>
+        <p>
+          Radix, shadcn/ui, Material UI, Chakra,
+          and similar libraries provide presentation
+          primitives such as dialogs and drawers.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>FormContainer</h3>
+        <p>
+          FormContainer standardizes the lifecycle
+          between them: submissions, dirty tracking,
+          unsaved changes, accessibility behavior,
+          and close handling.
+        </p>
+      </article>
+
+    </div>
+
+  </div>
+</section>
+
 <!-- ================= FEATURES ================= -->
 <section id="features">
   <div class="wrap">
     <p class="eyebrow">What it provides</p>
-    <h2>A predictable, reusable form lifecycle.</h2>
-    <p class="lede">Every behavior below is defined by the specification and tested by the reference implementations, so it works the same way in every form you build.</p>
-
+    <h2>A reusable workflow contract for forms.</h2>
+    <p class="lede">
+      These capabilities are not the goal.
+      They are the evidence that a common lifecycle can exist.
+      Every compliant implementation exposes the same behavior,
+      regardless of framework or presentation.
+    </p>
     <div class="grid">
       <article class="card">
         <h3>Dirty state tracking</h3>
@@ -609,9 +724,15 @@ Inline editor
         <div class="api"><code>&lt;form&gt;</code><code>FormData</code></div>
       </article>
       <article class="card">
-        <h3>Friendly to AI-generated code</h3>
-        <p>An LLM writes the fields and the submit handler. The lifecycle is already specified, so it can't be forgotten.</p>
-        <div class="api"><code>small API</code></div>
+        <h3>Behavior portability</h3>
+        <p>
+          React, Vue, Angular, and Web Components implementations can differ internally
+          while exposing the same workflow contract to consumers.
+        </p>
+        <div class="api">
+          <code>specification</code>
+          <code>compliance</code>
+        </div>
       </article>
     </div>
   </div>
@@ -627,7 +748,7 @@ Inline editor
       A form can be shown as a dialog, drawer, side panel, or inline editor
       without changing its lifecycle.
     </p>
-    <p class="lede">Most UI libraries make the <em>container</em> the primary abstraction, and the form is something you put inside it. FormContainer flips that around.</p>
+    <p class="lede">Most UI libraries make the <em>container</em> the primary abstraction, and the form is something you put inside it. <strong>FormContainer</strong> flips that around.</p>
 
     <div class="idea">
       <div class="tree">
@@ -664,16 +785,36 @@ Inline editor
     <p class="eyebrow">One workflow. Multiple frameworks.</p>
 
     <h2>
-      A form workflow specification, with multiple implementations.
+      One specification.
+      Multiple implementations.
     </h2>
 
-    <p class="lede">
-      FormContainer is more than a single component implementation.
-      The specification defines the lifecycle, submission contract,
-      dirty tracking behavior, accessibility requirements, and state model.
-      Multiple implementations follow the same behavioral contract.
-    </p>
+  <p class="lede">
+    The goal is not implementation portability.
+  </p>
 
+  <p class="lede">
+    The goal is behavior portability.
+  </p>
+
+  <p class="lede">
+    A developer moving from React to Vue should not need
+    to relearn how a form behaves.
+    A design system should not need to define the same
+    lifecycle four different times.
+  </p>
+
+  <p class="lede">
+    <strong>FormContainer</strong> is more than a component implementation.
+    The specification defines the lifecycle, submission contract,
+    dirty tracking behavior, accessibility requirements, and state model.
+  </p>
+  
+  <p class="lede">
+    Implementations are free to use different frameworks,
+    libraries, and internal architecture.
+  </p>
+  
     <div class="grid">
       <article class="card">
         <h3>React</h3>
@@ -845,16 +986,17 @@ Inline editor
   <div class="wrap">
     <p class="eyebrow">Why the specification matters</p>
     <h2>
-      The specification exists so implementations behave the same.
+      The specification exists so form behavior is predictable.
     </h2>
     <p class="lede">
       Most consumers will never read the specification.
-      They benefit from it when a form behaves the same way
-      across frameworks, positions, and implementations.
+      Their benefit comes from knowing that a form behaves the same way
+      across frameworks, implementations, and presentations.
     </p>
     <p class="lede">
-      The specification is written for people who <em>implement</em> FormContainer. It makes every implementation expose the same lifecycle,
-      accessibility behavior, submission contract, and state model. As someone who <em>uses</em> it, you get the same behavior in every framework.
+      The specification provides a shared behavioral contract.
+      Every compliant implementation exposes the same lifecycle,
+      accessibility behavior, submission model, and workflow semantics.
     </p>
 
     <div class="fw">
@@ -889,8 +1031,21 @@ Inline editor
 <!-- ================= FINAL CTA ================= -->
 <section class="final">
   <div class="wrap">
-    <h2>Focus on what your form does,<br>not how it behaves.</h2>
-    <p class="lede">Copy a reference implementation into your project, or build your own from the specification.</p>
+    <h2>
+      Every application has forms.<br>
+      Most applications reinvent how they behave.
+    </h2>
+    <p class="lede">
+      HTML standardized forms.
+      WAI-ARIA standardized dialogs.
+      FormContainer standardizes the lifecycle between them.
+    </p>
+    
+    <p class="lede">
+      Use one of the reference implementations or build your own.
+      Either way, every FormContainer exposes the same behavioral contract,
+      accessibility model, and submission lifecycle.
+    </p>
     <div class="cta">
       <a class="btn primary" href="src/reference-implementations/README.md">Get a reference implementation</a>
       <a class="btn" href="spec/specification.md">Read the specification</a>

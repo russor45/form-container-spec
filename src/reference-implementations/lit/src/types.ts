@@ -36,6 +36,12 @@ export type SubmitHandler = (
   details: SubmitDetails,
 ) => void | SubmitResult | Promise<void | SubmitResult>
 
+/**
+ * Replaces the built-in comparison of form values (spec §8, Dirty Tracking). Synchronous,
+ * deterministic and free of side effects; must not mutate either argument. A throw means "not equal".
+ */
+export type ValuesEqual = (baseline: SubmitData, current: SubmitData) => boolean
+
 export type OpenChangeHandler = (open: boolean, details?: { reason: CloseReason }) => void
 
 export type CloseStartHandler = (reason: RequestReason) => Promise<boolean> | boolean
@@ -57,6 +63,8 @@ export interface SlotData extends ContainerState {
   retry(): void
   /** Discards the edits and starts over; takes effect only while open (spec §8, #14). */
   restart(): void
+  /** Reports a value change made through code (spec §7); takes effect only while open. */
+  notifyValueChange(): void
 }
 
 /** Returns any Lit renderable. */
