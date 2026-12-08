@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { h, nextTick, reactive } from 'vue'
-import type { FormContainerSlotProps, SubmitResult } from '../../src/components/ui/form-container/index.js'
+import type { FormContainerSlotProps, SubmitResult } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { button, deferred, field, form, mount, opened, sleep, type } from './harness.js'
 
 /** Tags held in component state, with no named control (spec §6, Custom Form Values). */

@@ -8,7 +8,7 @@ import {
   PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger,
   SelectContent, SelectItem, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport,
 } from 'reka-ui'
-import { FormContainer } from '../../src/components/ui/form-container/index.js'
+import { FormContainer } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { sleep } from './harness.js'
 
 const LIMIT = 200

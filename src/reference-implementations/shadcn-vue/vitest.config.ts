@@ -5,7 +5,15 @@ import { playwright } from '@vitest/browser-playwright'
 import { searchForWorkspaceRoot } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-const resolve = { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } }
+const path = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url))
+
+const resolve = {
+  alias: {
+    // The registry's name for the button. More specific, so it comes before `@`.
+    '@/registry/new-york-v4/ui/button': path('./src/components/ui/button'),
+    '@': path('./src'),
+  },
+}
 
 // A new object for every project: Vitest writes each project's name into its browser instances.
 const browser = () => ({

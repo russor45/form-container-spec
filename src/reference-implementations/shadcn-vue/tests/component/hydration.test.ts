@@ -3,7 +3,7 @@ import { renderToString } from '@vue/server-renderer'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { createSSRApp, h } from 'vue'
-import { FormContainer } from '../../src/components/ui/form-container/index.js'
+import { FormContainer } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { control, form, sleep } from './harness.js'
 
 describe('hydration', () => {

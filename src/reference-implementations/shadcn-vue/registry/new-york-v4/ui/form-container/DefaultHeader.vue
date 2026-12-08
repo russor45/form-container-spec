@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { X } from '@lucide/vue'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/registry/new-york-v4/ui/button'
 import { useFormContainerContext, useInternals } from './context.js'
 import FormContainerDescription from './FormContainerDescription.vue'
 import FormContainerTitle from './FormContainerTitle.vue'

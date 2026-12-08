@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/registry/new-york-v4/ui/button'
 import { useFormContainerContext, useInternals } from './context.js'
 
 const context = useFormContainerContext()

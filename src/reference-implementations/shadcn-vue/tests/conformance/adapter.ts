@@ -9,7 +9,7 @@ import {
   type SlotRenderer,
 } from '@form-container-spec/conformance'
 import { createApp, h, nextTick, reactive, ref, shallowRef, type Component, type Slots, type VNodeChild } from 'vue'
-import { FormContainer, type FormContainerExposed } from '../../src/components/ui/form-container/index.js'
+import { FormContainer, type FormContainerExposed } from '../../registry/new-york-v4/ui/form-container/index.js'
 import '../../playground/styles.css'
 
 type Instance = FormContainerExposed
