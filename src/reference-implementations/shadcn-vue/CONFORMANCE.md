@@ -118,8 +118,8 @@ Each row names a test file under `tests/` and a test title in it. A title with `
 
 | Run | Command | Result |
 | --- | --- | --- |
-| MUST (blocking) | `pnpm test:conformance` | 396 passed, 40 skipped (36 SHOULD-level, 4 non-blocking). |
-| SHOULD (advisory) | `pnpm test:conformance:advisory` | 36 passed; the rest not selected or not applicable. |
+| MUST (blocking) | `pnpm test:conformance` | 418 passed, 41 skipped (37 SHOULD-level, 4 non-blocking). |
+| SHOULD (advisory) | `pnpm test:conformance:advisory` | 37 passed; the rest not selected or not applicable. |
 
 ## SHOULD requirements
 

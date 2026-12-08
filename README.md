@@ -251,7 +251,7 @@ Added:
 - `retry()`
 - submit details
 - dirty inactivity tracking
-- support for custom form values
+- support for custom form values (`getValues`, `valuesEqual`, `notifyValueChange()`)
 
 See `docs/CHANGELOG.md` for details.
 

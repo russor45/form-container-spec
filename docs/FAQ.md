@@ -72,6 +72,14 @@ Yes. The specification is compatible with Radix, Material, Carbon, and other sys
 
 ---
 
+## 📝 Can I use a form library / keep values in state?
+
+Yes. By default the container reads the controls in its `<form>`, so a library whose fields are named native controls needs nothing extra for submission. If your values live elsewhere, such as in component state or a form library's instance, use [custom form values](../spec/specification.md#custom-form-values): `getValues` returns them, `valuesEqual` optionally says what counts as a change, and `notifyValueChange()` reports a change made through code.
+
+The feature is optional, so check your implementation: the shadcn-vue and Lit reference implementations support it, and the Angular and shadcn React ones do not.
+
+---
+
 ## 🧠 How do I contribute?
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for guidelines. We welcome spec refinements, accessibility audits, new implementations, and documentation improvements.

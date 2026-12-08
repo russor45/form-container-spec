@@ -17,6 +17,7 @@ The specification applies to custom elements as it does to any web UI framework.
 - A boolean attribute can only turn a `false` default on. Properties whose default is `true`, such as `closeOnSuccess`, need a string-valued attribute or a property only.
 - `formKey` (§4) is a property, so that it keeps numbers. An element can also accept a string-valued `form-key` attribute. Handle a change with the other changes of the same render batch, so that setting `open` and `formKey` together is one opening.
 - A callback whose presence turns behaviour on, such as `onDirtyInactivity` (§8, Dirty Inactivity), is a property. An element cannot tell whether an event has listeners, so an event cannot turn the behaviour on. An implementation that also dispatches an event for it dispatches the event only while the property is set.
+- `getValues` and `valuesEqual` (§6, Custom Form Values) are properties only. They are functions, which an attribute cannot hold. `notifyValueChange()` is a method of the element.
 
 ### The `open` property
 

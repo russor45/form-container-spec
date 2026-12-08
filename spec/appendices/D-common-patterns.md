@@ -274,6 +274,72 @@ const EditItemForm = ({ itemId, open, onOpenChange, loadItem, saveItem }) => {
 }
 ```
 
+### Values Held Outside the Form
+
+Some controls keep their value in script, such as a tag picker, a map or a rich editor, and so does a form that keeps its values in component state. Where the implementation supports custom form values (spec §6, Custom Form Values):
+
+1. Return the values from `getValues`, as plain data. They become the submit `data`, and what dirty tracking compares.
+2. Call `notifyValueChange()` after changing a value through code, such as in a button's handler. Typing in a control inside the form is already observed.
+3. The values are the consumer's, so reset them before each opening (spec §8, Values Between Openings).
+
+```tsx
+const EditTaskForm = ({ open, onOpenChange, savedTask, saveTask }) => {
+  const containerRef = useRef(null)
+  // A ref is current as soon as it is assigned, so getValues never returns the previous render's values.
+  const task = useRef(savedTask)
+  const [, render] = useState(0)
+
+  // The values are held here, so reset them on each opening, then capture them as the baseline.
+  useEffect(() => {
+    if (!open) return
+    task.current = savedTask
+    render((count) => count + 1)
+    containerRef.current?.resetDirtyBaseline()
+  }, [open])
+
+  const change = (next) => {
+    task.current = next
+    containerRef.current?.notifyValueChange()
+    render((count) => count + 1)
+  }
+
+  return (
+    <FormContainer
+      ref={containerRef}
+      title="Edit task"
+      preventCloseWhenDirty
+      open={open}
+      onOpenChange={onOpenChange}
+      getValues={() => task.current}
+      onSubmit={(data) => saveTask(data)}
+    >
+      <FormContainerContent>
+        <TagPicker value={task.current.tags} onChange={(tags) => change({ ...task.current, tags })} />
+      </FormContainerContent>
+    </FormContainer>
+  )
+}
+```
+
+Replacing the object, as above, leaves `savedTask` as it was. Changing a returned object in place is also detected, because the baseline is a copy. Native constraint validation still applies only to the controls in the form.
+
+### Custom Equality
+
+The default comparison treats any difference in the values as a change (spec §8, Dirty Tracking). `valuesEqual` says what counts instead, here ignoring the order and case of tags and the spaces around a title. It also works without `getValues`, and then compares the submit `data`.
+
+```tsx
+const sorted = (tags) => JSON.stringify(tags.map((tag) => tag.toLowerCase()).sort())
+
+const sameTask = (baseline, current) =>
+  baseline.title.trim() === current.title.trim() && sorted(baseline.tags) === sorted(current.tags)
+
+<FormContainer getValues={() => task.current} valuesEqual={sameTask} onSubmit={saveTask}>
+  {/* fields */}
+</FormContainer>
+```
+
+Keep it pure and cheap: it can run on every value change. It returns `true` for no change, and is used for every comparison with the baseline. If it throws, the values count as changed.
+
 ### Native Constraint Validation
 
 The container renders the only `<form>` element, so do not nest another form inside it. Put constraint attributes directly on the fields. Unless the implementation sets `novalidate` on its form, the browser checks them before it dispatches `submit`, and `onSubmit` is not called while a field is invalid. Return an `error` result for checks that attributes cannot express.
