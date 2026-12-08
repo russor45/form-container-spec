@@ -174,4 +174,24 @@ describe('§6 custom form values', () => {
     await vi.waitFor(() => expect(t.api.isSubmitting).toBe(false))
     expect(t.api.isDirty).toBe(true)
   })
+
+  it('keeps the baseline, its source and isDirty when a recapture throws', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const tags = tagState()
+    const t = mount({ props: { getValues: tags.getValues }, slots: { content: tags.content } })
+    await opened(t)
+    tags.state.tags.push('x')
+    t.props.getValues = () => {
+      throw new Error('unavailable')
+    }
+    await nextTick()
+    t.api.resetDirtyBaseline()
+    await sleep(50)
+    expect(errors).toHaveBeenCalled()
+    expect(t.api.isDirty).toBe(true)
+    tags.state.tags.pop()
+    t.api.notifyValueChange()
+    expect(t.api.isDirty, 'still read from the source of the baseline').toBe(false)
+    errors.mockRestore()
+  })
 })

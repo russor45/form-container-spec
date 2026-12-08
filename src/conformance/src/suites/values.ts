@@ -271,6 +271,11 @@ export function values(ctx: Context): void {
     fail = true
     notify(h)
     expect(h.state().isDirty, 'dirty stays dirty').toBe(true)
+    // A capture that throws leaves the baseline, and so isDirty, as they were.
+    h.actions.resetDirtyBaseline()
+    await h.flush()
+    await settle()
+    expect(h.state().isDirty, 'a failed recapture keeps it dirty').toBe(true)
     fail = false
     form.set({ name: 'Ada' })
     notify(h)

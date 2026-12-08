@@ -28,7 +28,7 @@ Skips:
   `FCS-8.1-restart-focus-default` test (held during a submission, inline): this inline container does
   not hold focus while submitting, so a restart then removes no focus from it.
 
-Own tests: `pnpm test` (180 passed) and `pnpm typecheck` (strict, no errors).
+Own tests: `pnpm test` (182 passed) and `pnpm typecheck` (strict, no errors).
 
 ## 3. Manual requirements
 

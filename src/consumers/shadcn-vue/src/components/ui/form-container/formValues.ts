@@ -83,7 +83,7 @@ export function structuredEqual(left: unknown, right: unknown): boolean {
   if (a instanceof Date && b instanceof Date) return sameValueZero(a.getTime(), b.getTime())
   if (a instanceof File && b instanceof File) return filesEqual(a, b)
   if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((value, index) => structuredEqual(value, b[index]))
+    return a.length === b.length && Array.from(a).every((value, index) => structuredEqual(value, b[index]))
   }
   if (isPlainObject(a) && isPlainObject(b)) {
     const keys = definedKeys(a)

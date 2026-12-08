@@ -152,4 +152,24 @@ describe('custom form values', () => {
     expect(element.isDirty).toBe(true)
     errors.mockRestore()
   })
+
+  it('keeps the baseline, its source and isDirty when a recapture throws', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const tags = tagState()
+    const { element } = await mount({ getValues: tags.getValues, slots: unnamed })
+    tags.state.tags.push('x')
+    element.notifyValueChange()
+    element.getValues = () => {
+      throw new Error('unavailable')
+    }
+    await element.updateComplete
+    element.resetDirtyBaseline()
+    await wait(50)
+    expect(errors).toHaveBeenCalled()
+    expect(element.isDirty).toBe(true)
+    tags.state.tags.pop()
+    element.notifyValueChange()
+    expect(element.isDirty, 'still read from the source of the baseline').toBe(false)
+    errors.mockRestore()
+  })
 })

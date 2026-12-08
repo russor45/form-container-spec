@@ -310,8 +310,8 @@ export class FcsFormContainer extends LitElement {
   // ── Value source (spec §6, Custom Form Values) ─────────────────────────
 
   /** The current values: a form snapshot, or a copy of `getValues()`. `null` without a form. */
-  #readValues(): unknown {
-    if (this.#source) return cloneValues(this.#source())
+  #readValues(source = this.#source): unknown {
+    if (source) return cloneValues(source())
     return this.#form ? snapshot(new FormData(this.#form)) : null
   }
 
@@ -332,14 +332,17 @@ export class FcsFormContainer extends LitElement {
     }
   }
 
-  #captureBaseline(): void {
-    this.#source = typeof this.getValues === 'function' ? this.getValues : null
+  /** `false` when reading threw: the baseline and its source are unchanged (spec §6). */
+  #captureBaseline(): boolean {
+    const source = typeof this.getValues === 'function' ? this.getValues : null
     try {
-      const values = this.#readValues()
+      const values = this.#readValues(source)
+      this.#source = source
       if (values !== null) this.#baseline = values
+      return true
     } catch (error) {
-      // The baseline is unchanged (spec §6).
       console.error(error)
+      return false
     }
   }
 

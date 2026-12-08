@@ -52,9 +52,10 @@ export class FakeHost implements MachineHost {
   notifyDirty(isDirty: boolean): void {
     this.log.push(`dirty:${isDirty}`)
   }
-  captureBaseline(): void {
+  captureBaseline(): boolean {
     this.log.push('capture')
     this.baseline = this.values
+    return true
   }
   computeDirty = () => this.values !== this.baseline
   afterRender(task: () => void): void {

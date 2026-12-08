@@ -94,3 +94,12 @@ describe('cloneValues', () => {
     expect(Object.keys(copy)).toEqual(['__proto__'])
   })
 })
+
+describe('structuredEqual with sparse arrays', () => {
+  it('reads a hole as undefined, so filling one is a change', () => {
+    expect(structuredEqual(new Array(2), ['1', '2'])).toBe(false)
+    expect(structuredEqual(['1', '2'], new Array(2))).toBe(false)
+    expect(structuredEqual(cloneValues(new Array(2)), ['1', undefined])).toBe(false)
+    expect(structuredEqual(new Array(2), [undefined, undefined])).toBe(true)
+  })
+})

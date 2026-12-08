@@ -235,11 +235,14 @@ export function useFormContainer(props: ResolvedProps, events: FormContainerEven
   let source = currentSource()
 
   function captureValues(purpose: 'baseline' | 'current' | 'submit'): unknown {
-    if (purpose === 'baseline') source = currentSource()
-    if (!source) return form.value ? collectFormValues(form.value) : null
-    const values = source.getValues()
+    const reading = purpose === 'baseline' ? currentSource() : source
+    let values: unknown
+    if (!reading) values = form.value ? collectFormValues(form.value) : null
     // Submit data is the value as returned; anything kept is a copy the consumer cannot change.
-    return purpose === 'submit' ? values : cloneValues(values)
+    else values = purpose === 'submit' ? reading.getValues() : cloneValues(reading.getValues())
+    // A new source takes over only once a baseline has been read from it: a throw keeps the old one.
+    source = reading
+    return values
   }
 
   function compareValues(baseline: unknown, current: unknown): boolean {

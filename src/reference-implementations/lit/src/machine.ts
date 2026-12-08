@@ -26,7 +26,8 @@ export interface MachineHost {
   notifyDirty(isDirty: boolean): void
   notifyDirtyInactivity(): void
   // Form values.
-  captureBaseline(): void
+  /** `false` when the values could not be read, which leaves the baseline as it was. */
+  captureBaseline(): boolean
   computeDirty(): boolean
   // Rendering.
   /** Runs `task` once pending renders are applied. */
@@ -314,7 +315,8 @@ export class ContainerMachine {
   }
 
   private recapture(): void {
-    this.host.captureBaseline()
+    // Without a new baseline, `isDirty` still describes the old one, so unsaved work stays protected.
+    if (!this.host.captureBaseline()) return
     this.baselineReady = true
     const was = this.dirty
     this.dirty = false
