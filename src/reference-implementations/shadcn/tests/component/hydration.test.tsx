@@ -3,7 +3,7 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { FormContainer } from '../../src/components/ui/form-container/index.js'
+import { FormContainer } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { appendHost, control, form, sleep, track } from './harness.js'
 
 describe('hydration', () => {

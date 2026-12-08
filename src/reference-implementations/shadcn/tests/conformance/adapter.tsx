@@ -15,7 +15,7 @@ import {
   FormContainer,
   type FormContainerHandle,
   type FormContainerProps,
-} from '../../src/components/ui/form-container/index.js'
+} from '../../registry/new-york-v4/ui/form-container/index.js'
 import '../../playground/styles.css'
 
 /** HTML attributes that React spells differently. */

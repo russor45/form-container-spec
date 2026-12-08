@@ -15,9 +15,10 @@
     "skipLibCheck": true,
     "types": ["vite/client"],
     "paths": {
+      "@/registry/new-york-v4/ui/button": ["./src/components/ui/button"],
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx", "playground/**/*.ts", "playground/**/*.tsx"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "registry/**/*.ts", "registry/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx", "playground/**/*.ts", "playground/**/*.tsx"],
   "exclude": ["tests/unit/registry.test.ts"]
 }

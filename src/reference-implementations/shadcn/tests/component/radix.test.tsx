@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { FormContainerDescription } from '../../src/components/ui/form-container/index.js'
+import { FormContainerDescription } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { button, closed, control, deferred, dialog, mount, opened, query, region, sleep } from './harness.js'
 
 const overlay = (): HTMLElement => query('[data-fc-overlay]')

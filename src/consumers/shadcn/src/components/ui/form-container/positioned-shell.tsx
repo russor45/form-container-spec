@@ -3,9 +3,9 @@ import { useEffect, useRef, type ComponentProps, type HTMLAttributes, type React
 import { cn } from '@/lib/utils'
 import { useFormContainerContext, useInternals } from './context'
 import { escapeIsCloseRequest } from './escape'
-import { overlayClasses, positionVariants } from './positionVariants'
-import { RadixTitleAnchor } from './RadixTitleAnchor'
-import { SurfaceLifetime } from './SurfaceLifetime'
+import { overlayClasses, positionVariants } from './position-variants'
+import { RadixTitleAnchor } from './radix-title-anchor'
+import { SurfaceLifetime } from './surface-lifetime'
 import type { Position } from './types'
 
 type ContentProps = ComponentProps<typeof Dialog.Content>

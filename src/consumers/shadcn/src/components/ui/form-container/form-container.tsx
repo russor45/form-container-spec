@@ -1,11 +1,11 @@
 import { createPortal } from 'react-dom'
-import { ContainerRegions } from './ContainerRegions'
+import { ContainerRegions } from './container-regions'
 import { InternalsContext, SlotContext } from './context'
-import { InlineShell } from './InlineShell'
-import { PositionedShell } from './PositionedShell'
-import { SurfaceHost } from './SurfaceHost'
+import { InlineShell } from './inline-shell'
+import { PositionedShell } from './positioned-shell'
+import { SurfaceHost } from './surface-host'
 import type { FormContainerProps } from './types'
-import { useFormContainer } from './useFormContainer'
+import { useFormContainer } from './use-form-container'
 
 /** A form in a modal, sheet, drawer or inline (Form Container Specification v0.9.0). */
 export function FormContainer(props: FormContainerProps) {

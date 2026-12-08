@@ -8,9 +8,9 @@ import type {
   SubmitDetails,
   SubmitResult,
 } from './types'
-import { createDirtyNotifier } from './dirtyNotifier'
-import { createInactivityTimer, isTimerDuration } from './inactivityTimer'
-import { toSubmitData, valuesEqual, type FormEntries } from './formValues'
+import { createDirtyNotifier } from './dirty-notifier'
+import { createInactivityTimer, isTimerDuration } from './inactivity-timer'
+import { toSubmitData, valuesEqual, type FormEntries } from './form-values'
 
 export interface MachineSnapshot {
   state: ContainerState

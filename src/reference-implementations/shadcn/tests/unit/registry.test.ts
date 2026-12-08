@@ -13,6 +13,7 @@ interface RegistryFile {
 
 interface RegistryItem {
   name: string
+  type: string
   dependencies: string[]
   registryDependencies: string[]
   files: RegistryFile[]
@@ -36,13 +37,13 @@ function importsOf(path: string): string[] {
 
 describe('registry item form-container', () => {
   it('lists every file of the form-container folder, in order, and nothing else', () => {
-    expect(item.files.map((f) => f.path)).toEqual(listFiles('src/components/ui/form-container').sort())
+    expect(item.files.map((f) => f.path)).toEqual(listFiles('registry/new-york-v4/ui/form-container').sort())
     expect(new Set(item.files.map((f) => f.type))).toEqual(new Set(['registry:ui']))
   })
 
   it('imports only relative files, declared packages, and aliases the CLI rewrites', () => {
     const packages = item.dependencies.map((d) => d.replace(/(?<=.)@.*$/, ''))
-    const allowed = new Set(['react', 'react-dom', ...packages, '@/lib/utils', '@/components/ui/button'])
+    const allowed = new Set(['react', 'react-dom', ...packages, '@/lib/utils', '@/registry/new-york-v4/ui/button'])
     for (const file of item.files) {
       for (const specifier of importsOf(join(root, file.path))) {
         if (!specifier.startsWith('.')) expect(allowed, `${file.path} imports ${specifier}`).toContain(specifier)
@@ -50,10 +51,10 @@ describe('registry item form-container', () => {
     }
   })
 
-  // Without a target, the CLI (4.23.1) does not keep the files in their own folder.
+  // Without a target, the CLI (4.23.1) writes every file into the root of a renamed `ui` folder.
   it('targets one folder under the consumer ui alias', () => {
     for (const file of item.files) {
-      expect(file.target).toBe(file.path.replace('src/components/ui/', '@ui/'))
+      expect(file.target).toBe(file.path.replace('registry/new-york-v4/ui/', '@ui/'))
     }
   })
 
@@ -70,13 +71,18 @@ describe('registry item form-container', () => {
   // files, which breaks the relative imports between them. One folder stays together everywhere.
   it('keeps every file in one folder, so the CLI cannot scatter them', () => {
     for (const file of item.files) {
-      expect(file.path.replace('src/components/ui/form-container/', ''), file.path).not.toContain('/')
+      expect(file.path.replace('registry/new-york-v4/ui/form-container/', ''), file.path).not.toContain('/')
     }
   })
 
   // The button asks for `radix-ui` too. The CLI only merges identical requests.
   it('requests radix-ui the same way the button does', () => {
     expect(item.dependencies.filter((d) => d.startsWith('radix-ui'))).toEqual(['radix-ui'])
+  })
+
+  it('is a ui item with kebab-case file names, as shadcn’s own components are', () => {
+    expect(item.type).toBe('registry:ui')
+    for (const file of item.files) expect(file.path).toMatch(/\/[a-z0-9-]+\.tsx?$/)
   })
 
   it('declares the button it depends on', () => {

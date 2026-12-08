@@ -3,8 +3,8 @@ import { Activity } from 'react'
 import { flushSync } from 'react-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { FormContainer } from '../../src/components/ui/form-container/index.js'
-import type { FormContainerHandle, Position, SubmitResult } from '../../src/components/ui/form-container/index.js'
+import { FormContainer } from '../../registry/new-york-v4/ui/form-container/index.js'
+import type { FormContainerHandle, Position, SubmitResult } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { appendHost, button, createTestRoot, deferred, region, sleep } from './harness.js'
 
 describe('a container hidden while confirming a close', () => {

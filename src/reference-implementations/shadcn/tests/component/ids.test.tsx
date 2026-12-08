@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { FormContainer } from '../../src/components/ui/form-container/index.js'
+import { FormContainer } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { appendHost, createTestRoot, flush, track } from './harness.js'
 
 const element = (title: string) => (

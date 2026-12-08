@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/registry/new-york-v4/ui/button'
 import { useFormContainerContext, useInternals } from './context'
-import { resultMessages } from './fieldMessages'
+import { resultMessages } from './field-messages'
 
 export function DefaultNotifications() {
   const { submitResult, retry } = useFormContainerContext()

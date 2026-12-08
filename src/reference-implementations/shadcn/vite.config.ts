@@ -8,5 +8,11 @@ const resolvePath = (path: string): string => fileURLToPath(new URL(path, import
 export default defineConfig({
   root: resolvePath('./playground'),
   plugins: [react(), tailwindcss()],
-  resolve: { alias: { '@': resolvePath('./src') } },
+  resolve: {
+    alias: {
+      // The registry's name for the button. More specific, so it comes before `@`.
+      '@/registry/new-york-v4/ui/button': resolvePath('./src/components/ui/button'),
+      '@': resolvePath('./src'),
+    },
+  },
 })

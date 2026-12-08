@@ -1,9 +1,9 @@
 import { useCallback } from 'react'
 import { useFormContainerContext, useInternals } from './context'
-import { DefaultFooter } from './DefaultFooter'
-import { DefaultHeader } from './DefaultHeader'
-import { DefaultNotifications } from './DefaultNotifications'
-import { FormContainerForm } from './FormContainerForm'
+import { DefaultFooter } from './default-footer'
+import { DefaultHeader } from './default-header'
+import { DefaultNotifications } from './default-notifications'
+import { FormContainerForm } from './form-container-form'
 import type { FormContainerProps } from './types'
 
 interface ContainerRegionsProps extends Pick<FormContainerProps, 'header' | 'footer' | 'notifications'> {

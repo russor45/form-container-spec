@@ -4,7 +4,7 @@ import { StrictMode, useState, type ReactNode } from 'react'
 import { Dialog, DropdownMenu, Popover, Select } from 'radix-ui'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { FormContainer } from '../../src/components/ui/form-container/index.js'
+import { FormContainer } from '../../registry/new-york-v4/ui/form-container/index.js'
 import { createTestRoot, sleep } from './harness.js'
 
 const LIMIT = 200

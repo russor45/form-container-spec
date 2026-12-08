@@ -5,7 +5,7 @@
   "items": [
     {
       "name": "form-container",
-      "type": "registry:block",
+      "type": "registry:ui",
       "title": "Form Container",
       "description": "A form in a modal, sheet, drawer or inline, implementing Form Container Specification v0.9.0.",
       "dependencies": [
@@ -18,174 +18,174 @@
       ],
       "files": [
         {
-          "path": "src/components/ui/form-container/ContainerRegions.tsx",
+          "path": "registry/new-york-v4/ui/form-container/container-regions.tsx",
           "type": "registry:ui",
-          "target": "@ui/form-container/ContainerRegions.tsx"
+          "target": "@ui/form-container/container-regions.tsx"
         },
         {
-          "path": "src/components/ui/form-container/DefaultFooter.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/DefaultFooter.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/DefaultHeader.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/DefaultHeader.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/DefaultNotifications.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/DefaultNotifications.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/FormContainer.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/FormContainer.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/FormContainerContent.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/FormContainerContent.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/FormContainerDescription.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/FormContainerDescription.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/FormContainerForm.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/FormContainerForm.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/FormContainerTitle.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/FormContainerTitle.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/InlineShell.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/InlineShell.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/PositionedShell.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/PositionedShell.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/RadixTitleAnchor.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/RadixTitleAnchor.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/SurfaceHost.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/SurfaceHost.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/SurfaceLifetime.tsx",
-          "type": "registry:ui",
-          "target": "@ui/form-container/SurfaceLifetime.tsx"
-        },
-        {
-          "path": "src/components/ui/form-container/context.ts",
+          "path": "registry/new-york-v4/ui/form-container/context.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/context.ts"
         },
         {
-          "path": "src/components/ui/form-container/dev.ts",
+          "path": "registry/new-york-v4/ui/form-container/default-footer.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/default-footer.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/default-header.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/default-header.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/default-notifications.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/default-notifications.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/dev-checks.ts",
+          "type": "registry:ui",
+          "target": "@ui/form-container/dev-checks.ts"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/dev.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/dev.ts"
         },
         {
-          "path": "src/components/ui/form-container/devChecks.ts",
+          "path": "registry/new-york-v4/ui/form-container/dirty-notifier.ts",
           "type": "registry:ui",
-          "target": "@ui/form-container/devChecks.ts"
+          "target": "@ui/form-container/dirty-notifier.ts"
         },
         {
-          "path": "src/components/ui/form-container/dirtyNotifier.ts",
-          "type": "registry:ui",
-          "target": "@ui/form-container/dirtyNotifier.ts"
-        },
-        {
-          "path": "src/components/ui/form-container/escape.ts",
+          "path": "registry/new-york-v4/ui/form-container/escape.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/escape.ts"
         },
         {
-          "path": "src/components/ui/form-container/fieldMessages.ts",
+          "path": "registry/new-york-v4/ui/form-container/field-messages.ts",
           "type": "registry:ui",
-          "target": "@ui/form-container/fieldMessages.ts"
+          "target": "@ui/form-container/field-messages.ts"
         },
         {
-          "path": "src/components/ui/form-container/focus.ts",
+          "path": "registry/new-york-v4/ui/form-container/focus.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/focus.ts"
         },
         {
-          "path": "src/components/ui/form-container/formValues.ts",
+          "path": "registry/new-york-v4/ui/form-container/form-container-content.tsx",
           "type": "registry:ui",
-          "target": "@ui/form-container/formValues.ts"
+          "target": "@ui/form-container/form-container-content.tsx"
         },
         {
-          "path": "src/components/ui/form-container/ids.ts",
+          "path": "registry/new-york-v4/ui/form-container/form-container-description.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/form-container-description.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/form-container-form.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/form-container-form.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/form-container-title.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/form-container-title.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/form-container.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/form-container.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/form-values.ts",
+          "type": "registry:ui",
+          "target": "@ui/form-container/form-values.ts"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/ids.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/ids.ts"
         },
         {
-          "path": "src/components/ui/form-container/inactivityTimer.ts",
+          "path": "registry/new-york-v4/ui/form-container/inactivity-timer.ts",
           "type": "registry:ui",
-          "target": "@ui/form-container/inactivityTimer.ts"
+          "target": "@ui/form-container/inactivity-timer.ts"
         },
         {
-          "path": "src/components/ui/form-container/index.ts",
+          "path": "registry/new-york-v4/ui/form-container/index.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/index.ts"
         },
         {
-          "path": "src/components/ui/form-container/labels.ts",
+          "path": "registry/new-york-v4/ui/form-container/inline-shell.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/inline-shell.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/labels.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/labels.ts"
         },
         {
-          "path": "src/components/ui/form-container/machine.ts",
+          "path": "registry/new-york-v4/ui/form-container/machine.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/machine.ts"
         },
         {
-          "path": "src/components/ui/form-container/positionVariants.ts",
+          "path": "registry/new-york-v4/ui/form-container/position-variants.ts",
           "type": "registry:ui",
-          "target": "@ui/form-container/positionVariants.ts"
+          "target": "@ui/form-container/position-variants.ts"
         },
         {
-          "path": "src/components/ui/form-container/positions.ts",
+          "path": "registry/new-york-v4/ui/form-container/positioned-shell.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/positioned-shell.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/positions.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/positions.ts"
         },
         {
-          "path": "src/components/ui/form-container/store.ts",
+          "path": "registry/new-york-v4/ui/form-container/radix-title-anchor.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/radix-title-anchor.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/store.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/store.ts"
         },
         {
-          "path": "src/components/ui/form-container/types.ts",
+          "path": "registry/new-york-v4/ui/form-container/surface-host.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/surface-host.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/surface-lifetime.tsx",
+          "type": "registry:ui",
+          "target": "@ui/form-container/surface-lifetime.tsx"
+        },
+        {
+          "path": "registry/new-york-v4/ui/form-container/types.ts",
           "type": "registry:ui",
           "target": "@ui/form-container/types.ts"
         },
         {
-          "path": "src/components/ui/form-container/useFormContainer.ts",
+          "path": "registry/new-york-v4/ui/form-container/use-form-container.ts",
           "type": "registry:ui",
-          "target": "@ui/form-container/useFormContainer.ts"
+          "target": "@ui/form-container/use-form-container.ts"
         },
         {
-          "path": "src/components/ui/form-container/useMobileViewport.ts",
+          "path": "registry/new-york-v4/ui/form-container/use-mobile-viewport.ts",
           "type": "registry:ui",
-          "target": "@ui/form-container/useMobileViewport.ts"
+          "target": "@ui/form-container/use-mobile-viewport.ts"
         },
         {
-          "path": "src/components/ui/form-container/useScrollableTabStop.ts",
+          "path": "registry/new-york-v4/ui/form-container/use-scrollable-tab-stop.ts",
           "type": "registry:ui",
-          "target": "@ui/form-container/useScrollableTabStop.ts"
+          "target": "@ui/form-container/use-scrollable-tab-stop.ts"
         }
       ]
     }
