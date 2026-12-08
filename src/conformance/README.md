@@ -134,7 +134,7 @@ Passing the suite therefore does not by itself establish conformance: the manual
 
 ## Known reference deviations
 
-None observed: the [shadcn-vue](../reference-implementations/shadcn-vue), [shadcn React](../reference-implementations/shadcn) and [Lit](../reference-implementations/lit) references each pass every automated MUST test (396) and SHOULD test (36) that applies to them. Their edge positions are overlays, so the 4 non-blocking tests are skipped. For Lit, 35 of the SHOULD tests apply: its inline container does not hold focus during a submission, so one restart focus test does not apply to it.
+None observed: the [shadcn-vue](../reference-implementations/shadcn-vue), [shadcn React](../reference-implementations/shadcn) and [Lit](../reference-implementations/lit) references each pass every automated MUST and SHOULD test that applies to them. shadcn-vue and Lit support custom form values (418 MUST tests; 37 and 36 SHOULD tests). shadcn React does not, so the `values` tests are skipped for it (396 MUST and 36 SHOULD tests). Their edge positions are overlays, so the 4 non-blocking tests are skipped. Lit's inline container does not hold focus during a submission, so one restart focus test does not apply to it.
 
 ## Developing the suite
 
