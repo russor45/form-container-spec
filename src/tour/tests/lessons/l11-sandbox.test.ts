@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { sandbox } from '../../src/lessons/10-sandbox.ts'
+import { sandbox } from '../../src/lessons/11-sandbox.ts'
 import { demoRoot, expectNoAxeViolations, fcsIn, mountLesson, openDemo, typeInto, wait } from '../helpers.ts'
 
-describe('lesson 10: Sandbox', () => {
+describe('lesson 11: Sandbox', () => {
   it('reads its controls on Open: bottom + prevent close keeps a dirty form open on Escape', async () => {
     const { root } = await mountLesson(sandbox)
     const demo = demoRoot(root, 'fcs')

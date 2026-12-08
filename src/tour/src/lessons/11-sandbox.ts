@@ -170,16 +170,16 @@ class SandboxDemo extends FcsDemo {
     </fieldset>`
   }
 }
-customElements.define('l10-sandbox-demo', SandboxDemo)
+customElements.define('l11-sandbox-demo', SandboxDemo)
 
 export const sandbox: Lesson = {
   slug: 'sandbox',
-  number: 10,
+  number: 11,
   title: 'Sandbox: every option at once',
   why: 'Now combine them. Pick any settings, open the form, and break it any way you like: the inspector shows what the container did and why.',
   steps: [],
   bare: true,
-  demo: (ctx) => html`<div class="card p-4" data-single><l10-sandbox-demo .ctx=${ctx}></l10-sandbox-demo></div>`,
+  demo: (ctx) => html`<div class="card p-4" data-single><l11-sandbox-demo .ctx=${ctx}></l11-sandbox-demo></div>`,
   whatHappened: '',
   code: {
     source: `<FormContainer

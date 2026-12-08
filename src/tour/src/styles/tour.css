@@ -230,3 +230,10 @@
   }
   .sandbox-controls[disabled] { opacity: .6; }
 }
+
+/* Lesson 10: a tag picker that keeps its value in script. */
+.tag-picker ul { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 .5rem; padding: 0; list-style: none; }
+.tag-picker li { display: flex; align-items: center; gap: .35rem; border: 1px solid currentColor; border-radius: 999px; padding: .1rem .6rem; font-size: .875rem; }
+.tag-picker li button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 .15rem; }
+.tag-suggestions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tag-suggestions [aria-disabled='true'] { opacity: .5; cursor: default; }

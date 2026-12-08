@@ -13,10 +13,10 @@ async function mountPage() {
 }
 
 describe('the whole tour', () => {
-  it('has ten lessons and a closing section', async () => {
+  it('has eleven lessons and a closing section', async () => {
     await mountPage()
-    expect(lessons.map((l) => l.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
-    expect(document.querySelectorAll('nav[aria-label="Lessons"] a')).toHaveLength(10)
+    expect(lessons.map((l) => l.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+    expect(document.querySelectorAll('nav[aria-label="Lessons"] a')).toHaveLength(11)
     const closing = document.getElementById('use-it')!
     expect(closing.textContent).toContain('Use it in your framework')
     for (const name of ['lit', 'shadcn', 'shadcn-vue', 'angular']) {
