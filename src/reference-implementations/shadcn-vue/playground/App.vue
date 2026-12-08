@@ -168,7 +168,7 @@ import {
   type FormValues,
   type Position,
   type SubmitResult,
-} from '../src/components/base/form-container/index.js'
+} from '../src/components/ui/form-container/index.js'
 import { Button } from '../src/components/ui/button/index.js'
 
 const OUTCOMES = ['success', 'error', 'blocked', 'throw'] as const

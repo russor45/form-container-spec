@@ -1,8 +1,8 @@
 import { flushSync } from 'react-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { FormContainer, useFormContainerContext } from '../../src/components/base/form-container/index.js'
-import type { FormContainerSlotProps } from '../../src/components/base/form-container/index.js'
+import { FormContainer, useFormContainerContext } from '../../src/components/ui/form-container/index.js'
+import type { FormContainerSlotProps } from '../../src/components/ui/form-container/index.js'
 import { expectMessage } from './console.js'
 import {
   appendHost,

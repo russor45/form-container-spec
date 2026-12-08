@@ -5,7 +5,7 @@ import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
   // shadcn components follow their own upstream formatting (.roo/rules/coding-standards.md).
-  { ignores: ['dist/**', 'node_modules/**', 'src/components/ui/**', '**/__screenshots__/**'] },
+  { ignores: ['dist/**', 'node_modules/**', 'src/components/ui/button.tsx', '**/__screenshots__/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

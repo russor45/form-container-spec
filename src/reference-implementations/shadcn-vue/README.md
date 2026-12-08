@@ -17,7 +17,7 @@ pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-co
 
 A local path to [`public/r/form-container.json`](public/r/form-container.json) works in place of the URL.
 
-- The source is copied into `src/components/base/form-container/` and is yours from then on. Import from `@/components/base/form-container`. With a `components` alias other than `@/components` (for example `~/components`), the CLI puts it in `form-container/` directly under that directory.
+- The source is copied into `src/components/ui/form-container/` and is yours from then on. Import from `@/components/ui/form-container`. The CLI places it under your `ui` alias. If that alias does not end in `ui`, the files land in `ui/form-container/` below it.
 - The item installs `reka-ui` (2.5 or later is required), `class-variance-authority`, `@lucide/vue` and the shadcn `button` component.
 - Tailwind generates the classes because the source is in your project. The component uses [`tw-animate-css`](https://github.com/Wombosvideo/tw-animate-css) for transitions and the shadcn color tokens (`background`, `foreground`, `primary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`); [`playground/styles.css`](playground/styles.css) is a complete example.
 
@@ -39,7 +39,7 @@ A local path to [`public/r/form-container.json`](public/r/form-container.json) w
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import { FormContainer, type FormValues, type SubmitResult } from '@/components/base/form-container'
+import { FormContainer, type FormValues, type SubmitResult } from '@/components/ui/form-container'
 
 const open = ref(false)
 

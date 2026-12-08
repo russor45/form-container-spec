@@ -7,7 +7,7 @@ export default tseslint.config(
   // Copied in by the shadcn CLI and owned upstream: the shadcn parts and the FormContainer.
   {
     ignores: [
-      'dist/**', 'node_modules/**', 'src/components/ui/**', 'src/components/base/form-container/**',
+      'dist/**', 'node_modules/**', 'src/components/ui/**',
       '**/__screenshots__/**',
     ],
   },

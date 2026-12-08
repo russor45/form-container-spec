@@ -14,11 +14,11 @@ pnpm dlx shadcn-vue@2.9.0 add https://raw.githubusercontent.com/russor45/form-co
 
 A local path to [`form-container.json`](../../reference-implementations/shadcn-vue/public/r/form-container.json) works in place of the URL, which is what this repository uses. The command:
 
-- copies the source into `src/components/base/form-container/`,
+- copies the source into `src/components/ui/form-container/`,
 - adds the shadcn `button` component in `src/components/ui/button/`,
 - installs `reka-ui`, `class-variance-authority` and `@lucide/vue`.
 
-This app keeps the component in `src/components/ui/form-container/`, beside the other shadcn components, so `pnpm registry:sync` moves the installed copy there ([`scripts/move-registry-item.mjs`](scripts/move-registry-item.mjs)). The screens import it from `@/components/ui/form-container`. Nothing imports from the reference, and an ESLint rule keeps it that way.
+The component sits beside the other shadcn components. The screens import it from `@/components/ui/form-container`. Nothing imports from the reference, and an ESLint rule keeps it that way.
 
 ### Copied files are synced, not edited
 

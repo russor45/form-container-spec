@@ -35,8 +35,8 @@ function importsOf(path: string): string[] {
 
 describe('registry item form-container', () => {
   it('lists every file of the form-container folder, and nothing else', () => {
-    expect(item.files.map((f) => f.path).sort()).toEqual(listFiles('src/components/base/form-container').sort())
-    expect(new Set(item.files.map((f) => f.type))).toEqual(new Set(['registry:component']))
+    expect(item.files.map((f) => f.path).sort()).toEqual(listFiles('src/components/ui/form-container').sort())
+    expect(new Set(item.files.map((f) => f.type))).toEqual(new Set(['registry:ui']))
   })
 
   it('imports only relative files, declared packages, and aliases the CLI rewrites', () => {
@@ -54,7 +54,7 @@ describe('registry item form-container', () => {
   // relative imports between them. One folder is kept together under every setup.
   it('keeps every file in one folder, so the CLI cannot scatter them', () => {
     for (const file of item.files) {
-      expect(file.path.replace('src/components/base/form-container/', ''), file.path).not.toContain('/')
+      expect(file.path.replace('src/components/ui/form-container/', ''), file.path).not.toContain('/')
     }
   })
 

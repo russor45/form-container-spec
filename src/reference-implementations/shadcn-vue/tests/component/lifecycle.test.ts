@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { nextTick } from 'vue'
-import type { Position } from '../../src/components/base/form-container/index.js'
+import type { Position } from '../../src/components/ui/form-container/index.js'
 import { button, closed, deferred, mount, opened, region, type } from './harness.js'
 
 const ALL: Position[] = ['center', 'left', 'right', 'top', 'bottom', 'inline']

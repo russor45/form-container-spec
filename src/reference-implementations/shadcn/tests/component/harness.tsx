@@ -2,7 +2,7 @@ import { StrictMode, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot, type Root } from 'react-dom/client'
 import { expect, vi } from 'vitest'
-import { FormContainer } from '../../src/components/base/form-container/index.js'
+import { FormContainer } from '../../src/components/ui/form-container/index.js'
 import type {
   CloseReason,
   FormContainerHandle,
@@ -10,7 +10,7 @@ import type {
   FormContainerSlot,
   FormValues,
   SubmitDetails,
-} from '../../src/components/base/form-container/index.js'
+} from '../../src/components/ui/form-container/index.js'
 
 export interface TestSlots {
   content?: FormContainerProps['children']

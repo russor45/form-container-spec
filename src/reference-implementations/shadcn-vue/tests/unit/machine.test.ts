@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { toSubmitData, valuesEqual, type FormEntries } from '../../src/components/base/form-container/formValues.js'
-import { createFormContainerMachine } from '../../src/components/base/form-container/machine.js'
-import type { CloseRequestReason, FormValues, SubmitDetails } from '../../src/components/base/form-container/types.js'
+import { toSubmitData, valuesEqual, type FormEntries } from '../../src/components/ui/form-container/formValues.js'
+import { createFormContainerMachine } from '../../src/components/ui/form-container/machine.js'
+import type { CloseRequestReason, FormValues, SubmitDetails } from '../../src/components/ui/form-container/types.js'
 
 function deferred<T>() {
   let resolve!: (value: T) => void

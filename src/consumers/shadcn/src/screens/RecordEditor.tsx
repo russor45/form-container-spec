@@ -5,7 +5,7 @@ import {
   type FormContainerHandle,
   type FormValues,
   type SubmitResult,
-} from '@/components/base/form-container'
+} from '@/components/ui/form-container'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'

@@ -36,8 +36,8 @@ function importsOf(path: string): string[] {
 
 describe('registry item form-container', () => {
   it('lists every file of the form-container folder, in order, and nothing else', () => {
-    expect(item.files.map((f) => f.path)).toEqual(listFiles('src/components/base/form-container').sort())
-    expect(new Set(item.files.map((f) => f.type))).toEqual(new Set(['registry:component']))
+    expect(item.files.map((f) => f.path)).toEqual(listFiles('src/components/ui/form-container').sort())
+    expect(new Set(item.files.map((f) => f.type))).toEqual(new Set(['registry:ui']))
   })
 
   it('imports only relative files, declared packages, and aliases the CLI rewrites', () => {
@@ -50,10 +50,10 @@ describe('registry item form-container', () => {
     }
   })
 
-  // Without a target, the CLI (4.23.1) writes every file straight into the components directory.
-  it('targets one folder under the consumer components alias', () => {
+  // Without a target, the CLI (4.23.1) does not keep the files in their own folder.
+  it('targets one folder under the consumer ui alias', () => {
     for (const file of item.files) {
-      expect(file.target).toBe(file.path.replace('src/components/', '@components/'))
+      expect(file.target).toBe(file.path.replace('src/components/ui/', '@ui/'))
     }
   })
 
@@ -70,7 +70,7 @@ describe('registry item form-container', () => {
   // files, which breaks the relative imports between them. One folder stays together everywhere.
   it('keeps every file in one folder, so the CLI cannot scatter them', () => {
     for (const file of item.files) {
-      expect(file.path.replace('src/components/base/form-container/', ''), file.path).not.toContain('/')
+      expect(file.path.replace('src/components/ui/form-container/', ''), file.path).not.toContain('/')
     }
   })
 

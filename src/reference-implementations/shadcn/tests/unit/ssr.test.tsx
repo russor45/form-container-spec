@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FormContainer } from '../../src/components/base/form-container/FormContainer.js'
-import type { Position } from '../../src/components/base/form-container/types.js'
+import { FormContainer } from '../../src/components/ui/form-container/FormContainer.js'
+import type { Position } from '../../src/components/ui/form-container/types.js'
 
 const render = (position: Position, open: boolean): string =>
   renderToString(

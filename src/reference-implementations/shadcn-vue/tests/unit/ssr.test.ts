@@ -1,8 +1,8 @@
 import { renderToString } from '@vue/server-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
-import FormContainer from '../../src/components/base/form-container/FormContainer.vue'
-import type { Position } from '../../src/components/base/form-container/types.js'
+import FormContainer from '../../src/components/ui/form-container/FormContainer.vue'
+import type { Position } from '../../src/components/ui/form-container/types.js'
 
 const render = (position: Position, open: boolean): Promise<string> => {
   const app = createSSRApp(() =>

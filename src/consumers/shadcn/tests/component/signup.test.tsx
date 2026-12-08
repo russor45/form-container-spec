@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
-import type { SubmitResult } from '@/components/base/form-container'
+import type { SubmitResult } from '@/components/ui/form-container'
 import type { Api } from '@/lib/fakeApi'
 import { ApiError } from '@/lib/submit'
 import { SignUpDialog } from '@/screens/SignUpDialog'

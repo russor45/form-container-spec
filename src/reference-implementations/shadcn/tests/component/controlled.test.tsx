@@ -2,7 +2,7 @@ import { Checkbox, Select } from 'radix-ui'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { useFormContainerContext } from '../../src/components/base/form-container/index.js'
+import { useFormContainerContext } from '../../src/components/ui/form-container/index.js'
 import { button, control, dialog, flush, form, mount, opened, query, sleep } from './harness.js'
 
 function Controlled({ accept = () => true }: { accept?: (value: string) => boolean }) {

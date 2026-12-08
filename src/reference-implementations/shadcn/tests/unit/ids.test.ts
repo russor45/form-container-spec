@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { claimId } from '../../src/components/base/form-container/ids.js'
+import { claimId } from '../../src/components/ui/form-container/ids.js'
 
 describe('claimId', () => {
   afterEach(() => vi.unstubAllGlobals())

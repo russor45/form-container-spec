@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
 import { useId, type Ref } from 'react'
-import { FormContainer, type CloseReason, type FormContainerHandle, type FormValues } from '@/components/base/form-container'
+import { FormContainer, type CloseReason, type FormContainerHandle, type FormValues } from '@/components/ui/form-container'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'

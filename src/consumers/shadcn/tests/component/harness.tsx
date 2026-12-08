@@ -3,7 +3,7 @@ import { StrictMode, type ComponentType, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, vi } from 'vitest'
-import type { CloseReason } from '@/components/base/form-container'
+import type { CloseReason } from '@/components/ui/form-container'
 import type { Api } from '@/lib/fakeApi'
 
 const mounted: Array<() => void> = []

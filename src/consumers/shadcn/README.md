@@ -14,11 +14,11 @@ pnpm dlx shadcn@4.23.1 add https://raw.githubusercontent.com/russor45/form-conta
 
 A local path to [`form-container.json`](../../reference-implementations/shadcn/public/r/form-container.json) works in place of the URL, which is what this repository uses. The command:
 
-- copies the source into `src/components/base/form-container/`,
+- copies the source into `src/components/ui/form-container/`,
 - adds the shadcn `button` component in `src/components/ui/`, if it is not there,
 - installs `radix-ui`, `class-variance-authority` and `lucide-react`.
 
-The component imports `cn` from [`src/lib/utils.ts`](src/lib/utils.ts), so that file has to exist. The screens import the component from `@/components/base/form-container`. Nothing imports from the reference, and an ESLint rule keeps it that way.
+The component imports `cn` from [`src/lib/utils.ts`](src/lib/utils.ts), so that file has to exist. The screens import the component from `@/components/ui/form-container`. Nothing imports from the reference, and an ESLint rule keeps it that way.
 
 ### Copied files are synced, not edited
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toSubmitData, valuesEqual, type FormEntries } from '../../src/components/base/form-container/formValues.js'
+import { toSubmitData, valuesEqual, type FormEntries } from '../../src/components/ui/form-container/formValues.js'
 
 const file = (name: string, content: string, type = 'text/plain', lastModified = 1): File =>
   new File([content], name, { type, lastModified })

@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import { FormContainer } from '../../../src/components/base/form-container/index.js'
+import { FormContainer } from '../../../src/components/ui/form-container/index.js'
 
 defineProps<{ onInactive: () => void }>()
 </script>

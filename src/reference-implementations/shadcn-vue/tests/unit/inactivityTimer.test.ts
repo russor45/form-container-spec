@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createInactivityTimer } from '../../src/components/base/form-container/inactivityTimer.js'
+import { createInactivityTimer } from '../../src/components/ui/form-container/inactivityTimer.js'
 
 describe('inactivityTimer', () => {
   let fire: ReturnType<typeof vi.fn<() => void>>

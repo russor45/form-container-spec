@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createDirtyNotifier } from '../../src/components/base/form-container/dirtyNotifier.js'
+import { createDirtyNotifier } from '../../src/components/ui/form-container/dirtyNotifier.js'
 
 describe('dirtyNotifier', () => {
   let notify: ReturnType<typeof vi.fn<(isDirty: boolean) => void>>

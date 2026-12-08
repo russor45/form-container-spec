@@ -1,5 +1,5 @@
 import { useId, type ComponentProps } from 'react'
-import { FormContainer, type CloseReason, type FormValues, type SubmitResult } from '@/components/base/form-container'
+import { FormContainer, type CloseReason, type FormValues, type SubmitResult } from '@/components/ui/form-container'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api as defaultApi, type Api } from '@/lib/fakeApi'

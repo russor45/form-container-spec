@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import type { Position } from '../../src/components/base/form-container/index.js'
+import type { Position } from '../../src/components/ui/form-container/index.js'
 import { button, closed, control, dialog, flush, form, mount, opened, sleep, type } from './harness.js'
 
 const UNSUFFIXED = /^[^-]+-form$/

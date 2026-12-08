@@ -11,7 +11,7 @@
     "test:unit": "vitest run --project unit",
     "test:browser": "vitest run --project browser",
     "registry:sync": "shadcn add ../../reference-implementations/shadcn/public/r/form-container.json --yes --overwrite",
-    "registry:check": "pnpm registry:sync && git diff --exit-code -- src/components/base/form-container"
+    "registry:check": "pnpm registry:sync && git diff --exit-code -- src/components/ui/form-container"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
-import type { FormContainerHandle } from '@/components/base/form-container'
+import type { FormContainerHandle } from '@/components/ui/form-container'
 import { SettingsDialog } from '@/screens/SettingsDialog'
 import { axeViolations, mountScreen, openedDialog, stubApi } from './harness'
 

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { FormContainer, type CloseReason, type FormValues } from '@/components/base/form-container'
+import { FormContainer, type CloseReason, type FormValues } from '@/components/ui/form-container'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

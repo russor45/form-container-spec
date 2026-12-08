@@ -18,136 +18,136 @@
       ],
       "files": [
         {
-          "path": "src/components/base/form-container/ContainerRegions.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/ContainerRegions.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/DefaultFooter.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/DefaultFooter.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/DefaultHeader.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/DefaultHeader.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/DefaultNotifications.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/DefaultNotifications.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/DialogIds.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/DialogIds.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/FormContainer.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/FormContainer.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/FormContainerContent.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/FormContainerContent.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/FormContainerDescription.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/FormContainerDescription.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/FormContainerForm.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/FormContainerForm.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/FormContainerTitle.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/FormContainerTitle.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/InlineShell.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/InlineShell.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/PositionedShell.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/PositionedShell.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/SurfaceHost.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/SurfaceHost.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/SurfaceLifetime.vue",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/SurfaceLifetime.vue",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/context.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/context.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/dev.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/dev.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/devChecks.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/devChecks.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/dirtyNotifier.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/dirtyNotifier.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/escape.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/escape.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/fieldMessages.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/fieldMessages.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/focus.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/focus.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/formValues.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/formValues.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/ids.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/ids.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/inactivityTimer.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/inactivityTimer.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/index.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/index.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/labels.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/labels.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/machine.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/machine.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/positionVariants.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/positionVariants.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/positions.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/positions.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/types.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/types.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/useFormContainer.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/useFormContainer.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/useMobileViewport.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/useMobileViewport.ts",
+          "type": "registry:ui"
         },
         {
-          "path": "src/components/base/form-container/useScrollableTabStop.ts",
-          "type": "registry:component"
+          "path": "src/components/ui/form-container/useScrollableTabStop.ts",
+          "type": "registry:ui"
         }
       ]
     }
